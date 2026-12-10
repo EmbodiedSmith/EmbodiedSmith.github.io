@@ -1,0 +1,778 @@
+<!-- The world: rooms around a plaza, used twice by build.py. {{PAGE}} = "world": the walk-in page, this whole file.
+     {{PAGE}} = "home": the cover of the home page, a turntable. build.py then takes the marked parts (WORLD_CSS, WORLD_STAGE,
+     WORLD_PANEL, WORLD_SCRIPT) and sets them inside home.html; the script's COVER flag switches walking off.
+     {{NAV}}, {{TITLE}}, {{LEAD}}, {{CTA}} come from build.py; {{ROOMS}} = folder of the room models, {{WORLD}} = link to the
+     walk-in page. scenery.js (what stands between and around the rooms) is inlined at /*SCENERY*/. -->
+<!--WORLD_CSS-->
+<style>
+/* VOICE   occasion: the walk-in part of a research lab's site
+   IDEA    an architect's site model: rooms set out as open models around a small plaza on a drawn ground plane
+   PICTURE the whole screen is the model; you start on the plaza at eye height and walk into any room, and one
+           button shows the whole model from above
+   COLOUR  white paper and sky, warm paper ground with hairline grid, near-black ink, cobalt #1f45ff for marks only;
+           at night the same model on near-black paper with pale lines, marks in a lighter cobalt
+   TYPE    Geist 500 display + Geist 400 text; Chinese in the system's own sans
+   LAYOUT  laptop: capsule nav on top, title bottom-left, room list and one button along the bottom edge;
+           phone: same, the room list scrolls sideways under the title */
+:root { color-scheme: light; --paper: #fff; --ink: #0a0a0b; --mute: #62656d; --line: #dcdfe6; --hot: #1f45ff;
+  --on-ink: #fff; --soft: #33363c; --glass: rgba(255,255,255,.84); --glass-line: rgba(0,0,0,.08);
+  --display: "Geist", "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  --text: "Geist", "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  --gl: max(5vw, 16px, env(safe-area-inset-left, 0px)); --gr: max(5vw, 16px, env(safe-area-inset-right, 0px)); }
+/* Dark mode, site-wide: <html data-theme="dark">, set before paint by the init script and kept in localStorage 'es-theme'. */
+:root[data-theme="dark"] { color-scheme: dark; --paper: #0a0a0b; --ink: #f4f5f7; --mute: #9a9da6; --line: #27292e; --hot: #7189ff;
+  --on-ink: #0a0a0b; --soft: #c3c6cd; --glass: rgba(20,21,24,.78); --glass-line: rgba(255,255,255,.12); }
+* { box-sizing: border-box; min-width: 0; }
+html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
+body { background: var(--paper); color: var(--ink); font: 16px/1.55 var(--text); -webkit-font-smoothing: antialiased; }
+html[data-lang="zh"] body { line-height: 1.75; }
+html[data-lang="zh"] .en, html[data-lang="en"] .zh, html:not([data-lang]) .zh { display: none !important; }
+a { color: inherit; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--hot); outline-offset: 3px; }
+
+#c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; outline: none; }
+#c.drag { cursor: grabbing; }
+#c.over { cursor: pointer; }
+body::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: 38vh; pointer-events: none; z-index: 1;
+  background: linear-gradient(to top, color-mix(in srgb, var(--paper) 96%, transparent), color-mix(in srgb, var(--paper) 70%, transparent) 38%, transparent); }
+
+nav.top { position: fixed; z-index: 30; top: calc(14px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); width: min(1080px, calc(100% - 2 * max(16px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)))); display: flex; align-items: center; gap: clamp(12px, 2.2vw, 30px); padding: 9px 10px 9px 22px; border-radius: 999px; color: var(--ink); background: var(--glass); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); border: 1px solid var(--glass-line); box-shadow: 0 1px 2px rgba(0,0,0,.05), 0 10px 34px -12px rgba(0,0,0,.22); }
+nav.top .name { font: 600 17px/1 var(--display); letter-spacing: -.025em; text-decoration: none; margin-right: auto; white-space: nowrap; }
+nav.top a, nav.top .later { text-decoration: none; font-size: 15px; white-space: nowrap; }
+nav.top .later { opacity: .5; }
+nav.top .later sup { font-size: 11px; margin-left: 3px; }
+nav.top a:hover { color: var(--hot); }
+nav.top a[aria-current] { box-shadow: 0 2px 0 var(--hot); }
+.themebtn { display: grid; place-items: center; flex: none; width: 34px; height: 34px; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: none; color: inherit; cursor: pointer; margin-right: calc(-1 * clamp(4px, 1.4vw, 18px)); }
+.themebtn:hover { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
+.themebtn svg { width: 17px; height: 17px; }
+.themebtn .sun, :root[data-theme="dark"] .themebtn .moon { display: none; }
+:root[data-theme="dark"] .themebtn .sun { display: block; }
+.lang { font: 600 13px/1 var(--text); color: var(--on-ink); background: var(--ink); border: 0; border-radius: 999px; padding: 0 14px; cursor: pointer; min-height: 34px; white-space: nowrap; }
+.lang:hover { background: var(--hot); color: #fff; }
+
+.panel { position: fixed; z-index: 2; left: var(--gl); bottom: calc(92px + env(safe-area-inset-bottom, 0px)); max-width: min(34em, calc(100% - var(--gl) - var(--gr))); pointer-events: none; }
+h1 { font: 500 clamp(44px, 7vw, 104px)/.92 var(--display); letter-spacing: -.055em; margin: 0 0 14px -.04em; }
+html[data-lang="zh"] h1 { letter-spacing: -.01em; line-height: 1.05; }
+.panel::before { content: ""; position: absolute; z-index: -1; inset: -70px -90px -50px -120px; background: radial-gradient(closest-side, color-mix(in srgb, var(--paper) 92%, transparent), color-mix(in srgb, var(--paper) 75%, transparent) 55%, transparent); }
+.panel p { margin: 0; font-size: 17px; color: var(--soft); max-width: 30em; }
+.panel .note { margin-top: 8px; font-size: 13px; color: var(--mute); }
+.panel.in h1 { font-size: clamp(34px, 4.6vw, 68px); }                    /* inside a room the picture is the room; its name stays small */
+.panel.home h1 { font-size: clamp(38px, 5.4vw, 84px); line-height: .98; letter-spacing: -.045em; margin-bottom: 18px; }
+html[data-lang="zh"] .panel.home h1 { line-height: 1.14; letter-spacing: -.01em; }
+.panel .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; margin-top: 20px; pointer-events: auto; }
+.panel .cta a.btn { text-decoration: none; }
+.more { font-weight: 500; text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: 2px; white-space: nowrap; }
+.more:hover { color: var(--hot); }
+
+.dock { position: fixed; z-index: 3; left: var(--gl); right: var(--gr); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; gap: 10px clamp(14px, 2.2vw, 30px); border-top: 1px solid var(--line); padding-top: 10px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 20px; border-radius: 999px; font: 500 15px/1 var(--text); border: 1px solid var(--ink); background: var(--ink); color: var(--on-ink); cursor: pointer; white-space: nowrap; flex: none; transition: background .2s, border-color .2s; }
+.btn:hover { background: var(--hot); border-color: var(--hot); color: #fff; }
+.rooms { display: flex; gap: clamp(14px, 2vw, 28px); overflow-x: auto; scrollbar-width: none; flex: 1 1 auto; }
+.rooms::-webkit-scrollbar { display: none; }
+.rooms::after { content: ""; flex: none; width: 48px; }   /* room to scroll the last tab clear of the fade */
+.rooms { mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent); }   /* the fade says there are more rooms to scroll to */
+.rooms button { font: 500 16px/1 var(--text); background: none; border: 0; border-bottom: 2px solid transparent; padding: 12px 0 8px; min-height: 44px; color: var(--mute); cursor: pointer; white-space: nowrap; flex: none; }
+.rooms button:hover { color: var(--ink); }
+.rooms button[aria-pressed=true] { color: var(--ink); border-bottom-color: var(--hot); }
+.keys { margin: 0; font-size: 13px; color: var(--mute); white-space: nowrap; flex: none; }
+.keys .touch { display: none; }
+@media (hover: none) and (pointer: coarse) { .keys .mouse { display: none; } .keys .touch { display: inline; } }
+
+.tag { position: fixed; z-index: 2; left: 0; top: 0; font: 500 14px/1 var(--text); color: var(--ink); background: none; border: 0; padding: 12px 10px; cursor: pointer; white-space: nowrap; will-change: transform;
+  text-shadow: 0 0 3px var(--paper), 0 0 8px var(--paper), 0 0 14px var(--paper);
+  background: color-mix(in srgb, var(--paper) 70%, transparent); border-radius: 999px; padding: 7px 12px; margin-top: -5px; }   /* a soft pill, so the name reads over models and trees */
+.tag::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--hot); margin-right: 8px; vertical-align: 1px; }
+.tag:hover { color: var(--hot); }
+.fail { position: fixed; inset: 0; display: grid; place-items: center; margin: 0; padding: 24px; text-align: center; color: var(--mute); }
+
+@media (max-width: 860px) {
+  .dock { flex-wrap: wrap; }
+  .rooms { order: 3; flex-basis: 100%; }
+  .keys { margin-left: auto; white-space: normal; text-align: right; flex: 1 1 0; }
+  .panel { bottom: calc(138px + env(safe-area-inset-bottom, 0px)); }
+  .panel p { font-size: 15px; }
+  nav.top { gap: 14px; padding-left: 16px; } nav.top .later { display: none; }
+}
+@media (max-height: 520px) { h1, .panel.home h1 { font-size: 40px; margin-bottom: 6px; } .panel .lead { display: none; } }
+@media (max-width: 520px) { nav.top .name { display: none; } nav.top .lang { margin-left: auto; } }
+@media (max-width: 860px) { .panel.home { bottom: calc(150px + env(safe-area-inset-bottom, 0px)); } }
+@media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+</style>
+<!--/WORLD_CSS-->
+{{LANG_INIT}}
+
+<!--WORLD_STAGE-->
+<canvas id="c" tabindex="0" role="img" aria-label="A small world of rooms in 3D, seen from the ground. Drag to look around, scroll or use W A S D to walk, pick a room to walk into it."></canvas>
+<div id="tags"></div>
+<!--/WORLD_STAGE-->
+
+{{NAV}}
+
+<!--WORLD_PANEL-->
+<section class="panel {{PAGE}}" aria-live="polite">
+  <h1 id="title">{{TITLE}}</h1>
+  <p class="lead" id="lead">{{LEAD}}</p>
+{{CTA}}  <p class="note" id="note"></p>
+</section>
+<!--/WORLD_PANEL-->
+
+<div class="dock">
+  <button class="btn" type="button" id="home"><span class="zh">从上面看</span><span class="en">View from above</span></button>
+  <div class="rooms" id="rooms" role="group" aria-label="Rooms"></div>
+  <p class="keys"><span class="mouse"><span class="zh">拖动环顾 · 滚轮或 W&nbsp;A&nbsp;S&nbsp;D 走动</span><span class="en">Drag to look · scroll or W&nbsp;A&nbsp;S&nbsp;D to walk</span></span><span class="touch"><span class="zh">单指环顾 · 双指张合前后走动</span><span class="en">Drag to look · pinch to walk</span></span></p>
+</div>
+
+<!--WORLD_SCRIPT-->
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+// On the home page this scene is the cover: a turntable that turns by itself and by hand, inside a page that scrolls.
+// Nobody walks there; a room is a link to the walk-in page.
+const COVER = '{{PAGE}}' === 'home', WORLD_URL = '{{WORLD}}';
+
+// ---------------------------------------------------------------- the rooms of this world
+// Each entry needs <id>_lo2.glb (a light model, shown first) and <id>_lo.glb (the detailed one) in ROOM_BASE; <id>_hi.glb
+// (8192 atlas) is loaded for the room you are in, when present,
+// each a single baked mesh: a closed box with inward-facing walls, composed to be seen from its +z side. Scenes from the ESEnv-2k dataset, in metres; an entry whose models are missing drops out at load.
+const ROOM_BASE = '{{ROOMS}}';
+const ROOMS = [
+  { id: 'es01', zh: '厨房与餐厅', en: 'Kitchen & Dining' },
+  { id: 'es02', zh: '酒店客房', en: 'Hotel Room' },
+  { id: 'es03', zh: '客厅与书房', en: 'Living Room & Study' },
+  { id: 'es04', zh: '洗衣房', en: 'Laundry Room' },
+  { id: 'es05', zh: '会议室', en: 'Meeting Room' },
+  { id: 'es06', zh: '食堂', en: 'Cafeteria' },
+  { id: 'es07', zh: '零售店', en: 'Retail Store' },
+  { id: 'es08', zh: '工厂车间', en: 'Factory Floor' },
+  { id: 'es09', zh: '教室', en: 'Classroom' },
+  { id: 'es10', zh: '游戏室', en: 'Game Room' },
+  { id: 'es12', zh: '餐厅', en: 'Dining Room' },
+  { id: 'es13', zh: '茶水间', en: 'Tea Room & Pantry' },
+  { id: 'es14', zh: '洗衣与布草间', en: 'Laundry & Linen Room' },
+  { id: 'es15', zh: '书房', en: 'Study Room' },
+  { id: 'es16', zh: '维修车间', en: 'Repair Workshop' },
+  { id: 'es17', zh: '家居室内', en: 'Home Interior' },
+  { id: 'es18', zh: '零售市场', en: 'Retail Market' },
+  { id: 'es19', zh: '图书馆与办公室', en: 'Library & Office' },
+  { id: 'es20', zh: '咖啡馆', en: 'Cafe' },
+  { id: 'es21', zh: '餐馆', en: 'Restaurant' },
+];
+
+const T = (zh, en) => `<span class="zh">${zh}</span><span class="en">${en}</span>`;
+const $ = (id) => document.getElementById(id);
+const Q = new URLSearchParams(location.search);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const DEG = Math.PI / 180, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+const TEXT = {
+  title: $('title').innerHTML,                                      // the page's own headline, shown whenever no room is in front
+  lead: COVER ? $('lead').innerHTML : T('你站在广场上，房间围在四周。拖动环顾，选一个房间走进去。', 'You are standing on the plaza with the rooms around you. Drag to look around, and pick a room to walk into it.'),
+  above: T('从上面看整个世界。选一个房间走进去，或者回到广场。', 'The whole world from above. Pick a room to walk into it, or go back down to the plaza.'),
+  room: T('你在房间里面。拖动环顾，滚轮或 W\u00a0A\u00a0S\u00a0D 走动；一直往外走，穿过墙就回到外面。', 'You are inside the room. Drag to look around, scroll or use W\u00a0A\u00a0S\u00a0D to walk; keep walking and you pass through a wall, back outside.'),
+  note: T('这些是数据集里的场景，为网页减了面数并烘焙了光照。', 'These are scenes from the dataset, reduced and light-baked for the web.'),
+};
+$('lead').innerHTML = TEXT.lead;
+const note = (extra) => { $('note').innerHTML = TEXT.note + (extra ? ' ' + extra : ''); };
+note('');
+
+// ---------------------------------------------------------------- renderer
+const canvas = $('c');
+if (COVER) canvas.setAttribute('aria-label', 'The 20 rooms from the dataset in 3D on a slowly turning ground. Drag sideways to turn it; the room names are links to the walk-in page.');
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); }
+catch (e) {
+  const p = document.createElement('p'); p.className = 'fail'; p.innerHTML = T('这个浏览器无法显示 3D。', 'This browser cannot show 3D.');
+  document.body.append(p); throw e;
+}
+renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.localClippingEnabled = true;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(50, 1, 0.15, 600);
+camera.rotation.order = 'YXZ';
+
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);   // the World's asset GLBs are meshopt-compressed (tools/world_assets/pack_glb.py)
+async function loadGLB(u) {
+  let buf = null;
+  try { const r = await fetch(u); if (r.ok) buf = await r.arrayBuffer(); } catch (e) { /* fall through */ }
+  if (!buf) {                                   // hosts that cannot serve .glb: the same bytes as base64 text
+    const r = await fetch(u + '.txt'); if (!r.ok) throw new Error('missing ' + u);
+    const bin = atob((await r.text()).trim()), a = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+    buf = a.buffer;
+  }
+  return new Promise((res, rej) => loader.parse(buf, '', res, rej));
+}
+
+// ---------------------------------------------------------------- ground: warm paper with a drawn grid, fading to white
+// The town is drawn on it (uN = 1 once laid out): a square paved plaza (half-size uRing), a rounded-square loop road
+// (centre line at half-size uRoad, corner radius uRc, half-width uRoadW), paving from the road out to the outer rooms'
+// fronts (uRF); the corners beyond the road stay unpaved: small parks.
+const RING = { value: 6 };
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(1200, 1200), new THREE.ShaderMaterial({
+  uniforms: { uCam: { value: new THREE.Vector3() }, uRing: RING, uNear: { value: new THREE.Vector3() }, uFar: { value: new THREE.Vector3() }, uInk: { value: new THREE.Vector3() }, uK: { value: new THREE.Vector3() },
+    uPave: { value: new THREE.Vector3() }, uRF: { value: 8 }, uN: { value: 0 }, uRoad: { value: 18 }, uRoadW: { value: 1.25 }, uRc: { value: 8 } },
+  vertexShader: `varying vec3 vW; void main() { vW = (modelMatrix * vec4(position, 1.0)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(vW, 1.0); }`,
+  fragmentShader: `
+    varying vec3 vW; uniform vec3 uCam, uNear, uFar, uInk, uK, uPave; uniform float uRing, uRF, uN, uRoad, uRoadW, uRc;   // uK: strength of the fine grid, the 5 m grid, the town's lines
+    float grid(vec2 p, float s) { vec2 q = p / s; vec2 g = abs(fract(q - 0.5) - 0.5) / fwidth(q); return 1.0 - min(min(g.x, g.y), 1.0); }
+    float ln(float x, float w) { return 1.0 - smoothstep(0.0, fwidth(x) * w, abs(x)); }          // a drawn line where x crosses zero
+    float fill(float x) { float w = fwidth(x); return smoothstep(-w, w, x); }                       // 1 where x > 0, with a clean edge
+    void main() {
+      float r = length(vW.xz), d = length(vW - uCam), F = max(uRF, uRing * 2.0);
+      vec3 c = mix(uNear, uFar, smoothstep(F * 1.3, F * 3.6, r));
+      float near = 1.0 - smoothstep(F * 1.4, F * 3.4, r);
+      float plain = 1.0;
+      if (uN > 0.5) {
+        vec2 a = abs(vW.xz);
+        float sq = max(a.x, a.y) - uRing;                                // < 0 on the plaza
+        vec2 q = a - (uRoad - uRc);
+        float sd = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - uRc;   // from the road's centre line, + outwards
+        float road = fill(uRoadW - abs(sd));
+        float pave = fill(uRF - uRoad + 0.3 - sd);                     // everything up to the outer rooms' fronts
+        c = mix(c, uPave, pave); plain = 1.0 - pave;
+        c = mix(c, uInk, road * 0.035);
+        float fade = 1.0 - smoothstep(30.0, 90.0, d);
+        float plaza = fill(-sq);
+        c = mix(c, uInk, plaza * grid(vW.xz, 1.6) * uK.z * 0.3 * fade);
+        c = mix(c, uInk, ln(sq, 1.6) * uK.z);                           // the plaza's edge
+        float s = q.x > 0.0 && q.y > 0.0 ? atan(q.y, q.x) * uRc : q.x > q.y ? vW.z : vW.x;   // along the road
+        float dash = step(0.5, fract(s / 2.4));
+        c = mix(c, uInk, (ln(abs(sd) - uRoadW, 1.4) * 0.55 + ln(sd, 1.6) * dash * 0.4) * uK.z * fade);
+        c = mix(c, uInk, ln(sd - (uRF - uRoad + 0.3), 1.3) * 0.3 * uK.z * fade);   // the outer kerb of the paving
+      }
+      c = mix(c, uInk, grid(vW.xz, 1.0) * uK.x * near * plain * (1.0 - smoothstep(12.0, 46.0, d)));
+      c = mix(c, uInk, grid(vW.xz, 5.0) * uK.y * near * plain * (1.0 - smoothstep(40.0, 120.0, d)));
+      gl_FragColor = vec4(c, 1.0);
+    }`,
+}));
+ground.rotation.x = -Math.PI / 2; scene.add(ground);
+
+const SHADOW = { value: 0.22 };
+const shadowMat = (half) => new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, uniforms: { uHalf: { value: half }, uA: SHADOW },
+  vertexShader: `varying vec2 vP; void main() { vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: `varying vec2 vP; uniform vec2 uHalf; uniform float uA;
+    void main() { vec2 q = abs(vP) - uHalf; float d = length(max(q, 0.0)); float a = 1.0 - smoothstep(0.0, 2.2, d); gl_FragColor = vec4(0.03, 0.03, 0.04, uA * a * a); }`,
+});
+
+// ---------------------------------------------------------------- rooms
+// The rooms are closed boxes whose walls and ceiling face inwards. Drawing front faces only means whatever
+// stands between the viewer and the inside of a room is not drawn: from outside every room is an open model,
+// from inside it is a complete room.
+let GAIN = 1.18;                                   // the bakes are lit for a dark setting; lifted a little on white paper
+function roomMaterial(src) {
+  const map = src.material.map || src.material.emissiveMap;
+  if (map) { map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = renderer.capabilities.getMaxAnisotropy(); }
+  const mat = new THREE.MeshBasicMaterial({ map, side: THREE.FrontSide, color: new THREE.Color().setScalar(GAIN), fog: false });
+  return mat;
+}
+// The walls are single faces looking inwards, so from outside a room has none and what hangs on them floats.
+// SHELL draws their back faces in a plain tone (every floor is at y = 0): full height when the camera is on the
+// ground, cut down to SHELL_H when it is up in the air, so the inside stays in view from above.
+// polygonOffset: a back face often lies exactly on another piece's front face (a two-sided wall, a floor slab with an
+// underside); pushed back in depth, the textured face always wins instead of flickering with the plain tone.
+const SHELL_H = 1.0, SHELL = new THREE.MeshBasicMaterial({ color: 0xdde1e7, side: THREE.BackSide, fog: false, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 8, clippingPlanes: [new THREE.Plane(new THREE.Vector3(0, -1, 0), SHELL_H)] });
+function meshOf(gltf, room) {
+  let src = null;
+  gltf.scene.updateMatrixWorld(true);
+  gltf.scene.traverse((o) => { if (o.isMesh && !src) src = o; });
+  const geom = src.geometry; geom.applyMatrix4(src.matrixWorld); geom.computeBoundingBox();
+  return new THREE.Mesh(geom, roomMaterial(src));
+}
+
+const rooms = ROOMS.map((def, i) => ({
+  ...def, i, ready: false, sharp: false, mesh: null, box: new THREE.Box3(), group: new THREE.Group(), inner: new THREE.Group(),
+  centre: new THREE.Vector3(), front: new THREE.Vector3(), size: new THREE.Vector3(),
+}));
+rooms.forEach((r) => { r.group.add(r.inner); scene.add(r.group); });
+const byId = (id) => rooms.find((r) => r.id === id);
+
+// A town grid. The INNER_MAX smallest rooms line the four sides of a square plaza, open sides facing it, two a side;
+// a rounded-square loop road runs right behind them; the other rooms stand in street-front rows outside the road,
+// open sides facing it, the biggest (the factory) on the far side. The corners beyond the road are small parks.
+// Everything is sized from the rooms' real boxes once every light model is in. Side k sits at angle SIDE_A[k]:
+// its outward normal is (sin a, cos a), and a room there has rotation a + PI so its open side (+z) looks inwards.
+let WORLD_R = 16, TOWN = null;                    // TOWN: the grid's measures (P plaza half-size, R road centre, C corner centres, Rc corner radius, F outer fronts)
+const INNER_MAX = 8, SIDE_A = [0, Math.PI / 2, Math.PI, Math.PI * 1.5];
+const GAP = 1.2, CORNER = 1.8, WALK = 1.6, PARK = 4.5;   // between rooms in a row; plaza corner walk; sidewalks; corner parks (m)
+const rowLen = (row) => row.reduce((s, r) => s + r.size.x + GAP, -GAP);
+const sideAxes = (a) => [new THREE.Vector3(Math.sin(a), 0, Math.cos(a)), new THREE.Vector3(Math.cos(a), 0, -Math.sin(a))];   // outward normal, tangent
+function rowOf(row, a, front, gaps) {             // stand these rooms side by side along one side, open faces on the line `front`, centred
+  const [n, tv] = sideAxes(a);
+  let u = -rowLen(row) / 2;
+  row.forEach((r, i) => {
+    if (i) gaps.push({ a, u: u - GAP / 2, front });
+    r.a = a; r.u = u + r.size.x / 2; r.RF = front; u += r.size.x + GAP;
+    r.group.position.copy(n).multiplyScalar(front + r.size.z / 2).addScaledVector(tv, r.u).setY(0.02);
+    r.group.rotation.y = a + Math.PI;
+    r.group.updateMatrixWorld(true);
+    r.centre.set(r.group.position.x, r.size.y / 2, r.group.position.z);
+    r.front.copy(n).negate();
+  });
+}
+const centred = (row) => [...row].sort((a, b) => b.size.x - a.size.x).reduce((o, r, i) => (i % 2 ? [...o, r] : [r, ...o]), []);   // widest in the middle
+function layout() {
+  const big = (r) => Math.max(r.size.x, r.size.z), sorted = [...rooms].sort((a, b) => big(a) - big(b));
+  const inner = sorted.slice(0, INNER_MAX), outer = sorted.slice(INNER_MAX);
+  const shortest = (rows, ks) => [...ks].sort((a, b) => rowLen(rows[a]) - rowLen(rows[b]))[0];
+  // inner rows: balanced by width, at most ceil(n / 4) a side
+  const rowsIn = [[], [], [], []], cap = Math.ceil(inner.length / 4);
+  [...inner].sort((a, b) => b.size.x - a.size.x).forEach((r) => rowsIn[shortest(rowsIn, [0, 1, 2, 3].filter((k) => rowsIn[k].length < cap))].push(r));
+  const P = Math.max(5, ...rowsIn.map((row) => rowLen(row) / 2 + CORNER));       // the rows end short of the corners: a way out at each
+  const gaps = [];
+  rowsIn.forEach((row, k) => rowOf(centred(row), SIDE_A[k], P, gaps));
+  const R = P + Math.max(0, ...inner.map((r) => r.size.z)) + WALK + ROAD_W;    // the road's centre line, a sidewalk behind the inner rooms
+  const C = Math.max(1, P - CORNER + 1), Rc = R - C;                           // straight where the inner rooms are, round past them
+  // outer rows: the biggest room has the far side (k = 2) to itself, the rest balanced by width over the other three;
+  // then the far side takes the narrowest room off the longest side while that shortens it, one either side of the big one
+  const rowsOut = [[], [], [], []];
+  if (outer.length) {
+    const area = (r) => r.size.x * r.size.z, hero = outer.reduce((a, b) => (area(b) > area(a) ? b : a));
+    rowsOut[2].push(hero);
+    outer.filter((r) => r !== hero).sort((a, b) => b.size.x - a.size.x).forEach((r) => rowsOut[shortest(rowsOut, [0, 1, 3])].push(r));
+    for (let i = 0; i < 2; i++) {
+      const longest = [0, 1, 3].sort((a, b) => rowLen(rowsOut[b]) - rowLen(rowsOut[a]))[0], row = rowsOut[longest];
+      if (row.length < 2) break;
+      const r = row.reduce((a, b) => (b.size.x < a.size.x ? b : a));
+      if (rowLen(rowsOut[2]) + r.size.x + GAP >= rowLen(row)) break;            // would not help
+      row.splice(row.indexOf(r), 1);
+      if (i) rowsOut[2].push(r); else rowsOut[2].unshift(r);
+    }
+  }
+  const F = Math.max(R + ROAD_W + WALK + 1.2, ...rowsOut.map((row) => rowLen(row) / 2 + PARK));   // the square fits the longest row
+  rowsOut.forEach((row, k) => rowOf(k === 2 ? row : centred(row), SIDE_A[k], F, gaps));
+  RING.value = P;
+  TOWN = { P, R, C, Rc, F, gaps };
+  WORLD_R = F + 15;                               // the outer rows and the first street behind them
+}
+function place(room, mesh) {
+  const old = room.mesh;
+  mesh.geometry.computeBoundingBox();
+  if (!old) {                                    // the first model fixes where the room sits
+    room.box.copy(mesh.geometry.boundingBox); room.box.getSize(room.size);
+    const c = room.box.getCenter(new THREE.Vector3());
+    room.inner.position.set(-c.x, -room.box.min.y, -c.z);
+    const sh = new THREE.Mesh(new THREE.PlaneGeometry(room.size.x + 6, room.size.z + 6), shadowMat(new THREE.Vector2(room.size.x / 2, room.size.z / 2)));
+    sh.rotation.x = -Math.PI / 2; sh.position.y = -0.012; sh.renderOrder = -1; room.group.add(sh);
+  }
+  mesh.add(new THREE.Mesh(mesh.geometry, SHELL));  // the outside of the walls, cut low: a room seen from behind still reads as a room
+  room.inner.add(mesh); room.mesh = mesh;
+  if (old) { room.inner.remove(old); old.geometry.dispose(); old.material.map?.dispose(); old.material.dispose(); }
+  dirty = true;
+}
+
+// ---------------------------------------------------------------- light / dark, site-wide
+// The init script in the page sets <html data-theme>; the toggle announces a change with an 'es-theme' event.
+const THEMES = {
+  light: { paper: 0xffffff, near: [0.94, 0.95, 0.97], far: [1, 1, 1], ink: [0.05, 0.05, 0.06], k: [0.05, 0.08, 0.55], shadow: 0.22, gain: 1.18, pave: [0.9, 0.912, 0.936] },
+  dark: { paper: 0x0a0a0b, near: [0.085, 0.088, 0.098], far: [0.039, 0.039, 0.043], ink: [0.95, 0.955, 0.965], k: [0.05, 0.09, 0.5], shadow: 0.6, gain: 1.04, pave: [0.12, 0.125, 0.138] },
+};
+function applyTheme(name) {
+  const t = THEMES[name] || THEMES.light, u = ground.material.uniforms;
+  renderer.setClearColor(t.paper, 1);
+  u.uNear.value.fromArray(t.near); u.uFar.value.fromArray(t.far); u.uInk.value.fromArray(t.ink); u.uK.value.fromArray(t.k);
+  SHADOW.value = t.shadow; GAIN = t.gain; u.uPave.value.fromArray(t.pave);
+  rooms.forEach((r) => r.mesh && r.mesh.material.color.setScalar(GAIN));
+  sceneryTheme(name === 'dark' ? 'dark' : 'light', t.paper);
+  dirty = true;
+}
+document.addEventListener('es-theme', (e) => applyTheme(e.detail));
+
+/*SCENERY*/
+
+// ---------------------------------------------------------------- camera: a position, a heading and a tilt
+// yaw 0 looks down -z; forward = (-sin yaw cos pitch, sin pitch, -cos yaw cos pitch)
+const cur = { p: new THREE.Vector3(0, 20, 30), yaw: 0, pitch: -0.6 }, goal = { p: new THREE.Vector3(0, 20, 30), yaw: 0, pitch: -0.6 };
+let dirty = true, tween = null, auto = !reduce && !COVER, autoT0 = 0, autoYaw = 0, targetRoom = null, active = null, above = false;   // above: the view from the air
+const table = { az: 0.42, v: 0, drawn: NaN, seen: true };   // the cover's turntable: its angle, the speed a drag left it with, the angle last drawn
+const OFF = { x: 0, y: 0 };                           // how far the picture is pushed right and up, as fractions of the screen
+const EYE = 1.6, forward = (yaw, pitch, out) => out.set(-Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch));
+function lookFrom(p, at) { const d = at.clone().sub(p); return { p: p.clone(), yaw: Math.atan2(-d.x, -d.z), pitch: Math.atan2(d.y, Math.hypot(d.x, d.z)) }; }
+const baseFov = () => (W && W < H ? 62 : 50);        // from the air; on the ground the lens is wider (see frame)
+const fovs = () => { const v = baseFov() * DEG / 2; return [v, Math.atan(Math.tan(v) * camera.aspect)]; };
+
+function overviewPose(az = 0.42) {
+  const [v, h] = fovs(), el = 36 * DEG, dist = WORLD_R / Math.sin(Math.min(v, h)) * (camera.aspect < 1 ? 0.88 : COVER ? clamp(1.68 - camera.aspect * 0.56, 0.78, 0.98) : 0.78);   // the cover closes in on wide screens; narrower ones step back so the outer rows stay in
+  const p = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).multiplyScalar(dist);
+  return lookFrom(p, new THREE.Vector3(0, 0, 0));
+}
+// On the ground. A room's local frame: x across, z towards the plaza (its front), the floor at y = 0.
+const local = (r, x, y, z) => r.group.localToWorld(new THREE.Vector3(x, y, z));
+const roomAt = (p) => rooms.find((r) => { if (!r.mesh || p.y > r.size.y) return false; const l = r.group.worldToLocal(p.clone()); return Math.abs(l.x) < r.size.x / 2 && Math.abs(l.z) < r.size.z / 2; }) || null;
+const doorPoint = (r) => local(r, 0, EYE, r.size.z / 2 + 1.5);              // on the threshold, just outside the front wall
+const down = new THREE.Raycaster(), DOWN = new THREE.Vector3(0, -1, 0);
+const eyeRay = new THREE.Raycaster(), eyeDir = new THREE.Vector3();
+function openAt(r, x, z, ang) {                        // how far you can see at eye height from (x, z), ang radians off straight in (-z)
+  eyeDir.set(-Math.sin(ang), 0, -Math.cos(ang)).applyQuaternion(r.group.quaternion);
+  eyeRay.set(local(r, x, 1.5, z), eyeDir); eyeRay.far = 20;
+  const h = eyeRay.intersectObject(r.mesh, false)[0]; return h ? h.distance : 20;
+}
+function clearAt(r, x, z) {                           // is the floor free here? (nothing but floor under a point at head height)
+  down.set(local(r, x, 1.72, z), DOWN); down.far = 3;
+  const h = down.intersectObject(r.mesh, false)[0];
+  return !!h && h.point.y < r.group.position.y + 0.22;
+}
+function standIn(r) {                                 // a free place to stand, as near the middle of the front wall as the furniture allows
+  if (r.spot) return r.spot;
+  const hx = r.size.x / 2 - 0.7, z0 = r.size.z / 2 - 0.85, cand = [];
+  for (let z = z0; z > -r.size.z * 0.2; z -= 0.45) for (let x = 0; x <= hx; x += 0.45) { cand.push([x, z]); if (x) cand.push([-x, z]); }
+  cand.sort((a, b) => Math.hypot(a[0], (a[1] - z0) * 1.6) - Math.hypot(b[0], (b[1] - z0) * 1.6));
+  const free = (x, z) => clearAt(r, x, z) && clearAt(r, x + 0.32, z) && clearAt(r, x - 0.32, z) && clearAt(r, x, z - 0.32) && clearAt(r, x, z + 0.32);
+  const view = (x, z) => free(x, z) && clearAt(r, x * 0.8, z - 0.9) && clearAt(r, x * 0.6, z - 1.6)    // and nothing right in front of the eyes
+    && [-0.6, -0.3, 0, 0.3, 0.6, 0.9].every((a) => openAt(r, x, z, a) > (Math.abs(a) > 0.5 ? 2.6 : 1.8));                           // or filling a side of the picture (the view turns a little left, +ang)
+  for (const ok of [view, free]) { let n = 0; for (const [x, z] of cand) { if (++n > 120) break; if (ok(x, z)) return (r.spot = [x, z]); } }
+  return (r.spot = [0, z0]);
+}
+function insidePose(r) {
+  const [x, z] = standIn(r), wide = camera.aspect >= 1;
+  const pose = lookFrom(local(r, x, EYE, z), local(r, x * 0.35, 1.25, Math.min(z - 2.5, -r.size.z * 0.2)));
+  if (wide && OFF.x) pose.yaw += Math.atan(Math.tan(58 * DEG / 2) * camera.aspect) * OFF.x * 0.5;   // the picture is pushed right, so look a little left of the far wall
+  return pose;
+}
+function plazaPose() {                                // on the plaza, backs to one row: the centrepiece to the left, the far row ahead
+  const P = TOWN.P;
+  return lookFrom(new THREE.Vector3(-P * 0.12, EYE, P * 0.86), new THREE.Vector3(P * 0.55, 1.4, -P - 3));
+}
+const ease = (t) => t * t * t * (t * (6 * t - 15) + 10);
+function flyTo(pose, quick) {                         // straight there, turning evenly (to and from the view above)
+  auto = false;
+  const dist = cur.p.distanceTo(pose.p), dur = reduce || quick ? 0 : clamp(700 + dist * 38, 900, 2400);
+  let dy = pose.yaw - cur.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+  tween = { from: { p: cur.p.clone(), yaw: cur.yaw, pitch: cur.pitch }, to: { p: pose.p.clone(), yaw: cur.yaw + dy, pitch: pose.pitch }, t0: performance.now(), dur };
+  dirty = true;
+}
+function walkTo(pose, via = []) {                     // on foot: along a path, looking where you go, turning to the view at the end
+  auto = false; above = false;
+  const pts = [cur.p.clone(), ...via, pose.p.clone()];
+  for (let i = pts.length - 2; i >= 0; i--) {         // keep clear of the centrepiece
+    const a = pts[i], b = pts[i + 1], ab = new THREE.Vector2(b.x - a.x, b.z - a.z), L2 = ab.lengthSq(); if (L2 < 1) continue;
+    const u = clamp(-(a.x * ab.x + a.z * ab.y) / L2, 0, 1), cx = a.x + ab.x * u, cz = a.z + ab.y * u, d = Math.hypot(cx, cz);
+    if (d > 2.6 || u <= 0.02 || u >= 0.98) continue;
+    const nx = d > 0.05 ? cx / d : -ab.y / Math.sqrt(L2), nz = d > 0.05 ? cz / d : ab.x / Math.sqrt(L2);
+    pts.splice(i + 1, 0, new THREE.Vector3(nx * 3.1, a.y + (b.y - a.y) * u, nz * 3.1));
+  }
+  const curve = pts.length > 2 ? new THREE.CatmullRomCurve3(pts, false, 'centripetal') : new THREE.LineCurve3(pts[0], pts[1]);
+  const L = curve.getLength(), dur = reduce ? 0 : clamp(800 + L * 150, 1100, 5200);
+  tween = { curve, L, pitch0: cur.pitch, to: pose, t0: performance.now(), dur };
+  dirty = true;
+}
+// On foot between the plaza block (inside the road) and the street (outside it): out through the nearest corner of the
+// plaza, where the inner rows leave a way, across the road, then along the sidewalk in front of the outer rooms
+// (a square at F - 1.5), round its corners as needed.
+const inBlock = (p) => Math.max(Math.abs(p.x), Math.abs(p.z)) < TOWN.R - ROAD_W;
+function along(a, b) {                                // corners of the sidewalk square passed going the short way from a to b
+  const k = TOWN.F - 1.5, per = (p) => {              // position round the square, 0..8k
+    const x = clamp(p.x, -k, k), z = clamp(p.z, -k, k), m = Math.max(Math.abs(p.x), Math.abs(p.z));
+    if (m === Math.abs(p.z) && p.z > 0) return k - x;            // +z side, running -x
+    if (m === Math.abs(p.x) && p.x < 0) return 2 * k + (k - z);  // -x side, running -z
+    if (p.z < 0 && m === Math.abs(p.z)) return 4 * k + (x + k);  // -z side, running +x
+    return (6 * k + (z + k)) % (8 * k);                           // +x side, running +z
+  };
+  const C = [[k, k], [-k, k], [-k, -k], [k, -k]].map(([x, z], i) => ({ s: i * 2 * k, p: new THREE.Vector3(x, EYE, z) }));   // (k,k) at 0, (-k,k) at 2k ...
+  const L = 8 * k, sa = per(a), sb = per(b), fwd = ((sb - sa) % L + L) % L, dir = fwd <= L / 2 ? 1 : -1, span = dir > 0 ? fwd : L - fwd;
+  return C.map((c) => ({ ...c, d: ((dir * (c.s - sa)) % L + L) % L })).filter((c) => c.d > 0.5 && c.d < span - 0.5).sort((x, y) => x.d - y.d).map((c) => c.p);
+}
+function route(from, to) {
+  if (!TOWN || from.y > EYE + 1 || to.y > EYE + 1) return [];
+  const ia = inBlock(from), ib = inBlock(to);
+  if (ia && ib) return [];
+  if (!ia && !ib) return along(from, to);
+  const out = ia ? to : from, sx = Math.sign(out.x) || 1, sz = Math.sign(out.z) || 1, k = TOWN.F - 1.5, q = TOWN.P - 1.2;
+  const corner = new THREE.Vector3(sx * k, EYE, sz * k);
+  const pts = [new THREE.Vector3(sx * q, EYE, sz * q), corner, ...along(corner, out)];
+  return ia ? pts : pts.reverse();
+}
+function goRoom(r) {
+  const here = roomAt(cur.p), via = [];
+  if (here && here !== r) via.push(doorPoint(here));
+  if (here !== r) { via.push(...route(via.length ? via[0] : cur.p, doorPoint(r))); via.push(doorPoint(r)); }
+  targetRoom = r; walkTo(insidePose(r), via); sharpen();
+}
+function goPlaza() {
+  const here = roomAt(cur.p), via = here ? [doorPoint(here)] : [], end = plazaPose();
+  targetRoom = null; walkTo(end, [...via, ...route(via.length ? via[0] : cur.p, end.p)]);
+}
+function goHome() { targetRoom = null; above = true; flyTo(overviewPose()); }
+function stop() { auto = false; above = false; if (tween) { tween = null; goal.p.copy(cur.p); goal.yaw = cur.yaw; goal.pitch = cur.pitch; } }
+
+// ---------------------------------------------------------------- input
+const keys = new Set(), ptr = new Map();
+let moved = 0, downAt = 0, pinch = 0;
+function advance(dist) {                              // on foot you stay level; in the air you go along the line of sight
+  stop();
+  const f = forward(goal.yaw, goal.p.y < EYE + 1.2 ? 0 : goal.pitch, new THREE.Vector3());
+  goal.p.addScaledVector(f, dist); limit(); dirty = true; targetRoom = null;
+}
+function limit() {
+  goal.p.y = clamp(goal.p.y, EYE, 90);
+  const r = Math.hypot(goal.p.x, goal.p.z), max = WORLD_R * 4.5;
+  if (r > max) { goal.p.x *= max / r; goal.p.z *= max / r; }
+}
+const speed = () => clamp(goal.p.y * 0.5, 3.2, 26);
+
+canvas.addEventListener('pointerdown', (e) => {
+  ptr.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* synthetic pointers cannot be captured */ }
+  canvas.classList.add('drag');
+  if (ptr.size === 1) { moved = 0; downAt = performance.now(); }
+  if (ptr.size === 2) { const [a, b] = [...ptr.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); moved = 99; }
+});
+canvas.addEventListener('pointermove', (e) => {
+  const p = ptr.get(e.pointerId);
+  if (!p) { hover(e); return; }
+  const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+  if (ptr.size === 1) {
+    moved += Math.abs(dx) + Math.abs(dy);
+    if (moved < 5) return;
+    if (COVER) { const da = -dx * 0.0052; table.az += da; table.v = da * 60; return; }     // a sideways drag turns the table
+    stop();
+    const k = 0.0042 * (camera.fov / 50);
+    goal.yaw += dx * k; goal.pitch = clamp(goal.pitch + dy * k, -1.5, 1.2); dirty = true;
+  } else if (ptr.size === 2 && !COVER) {
+    const [a, b] = [...ptr.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
+    advance((d - pinch) * 0.012 * speed()); pinch = d;
+  }
+});
+function release(e) {
+  if (!ptr.has(e.pointerId)) return;
+  const click = ptr.size === 1 && moved < 5 && performance.now() - downAt < 500 && e.type === 'pointerup';
+  ptr.delete(e.pointerId); if (!ptr.size) canvas.classList.remove('drag');
+  if (click) { const r = pickRoom(e.clientX, e.clientY); if (r) COVER ? r.tag.click() : goRoom(r); }
+}
+canvas.addEventListener('pointerup', release); canvas.addEventListener('pointercancel', release);
+canvas.addEventListener('wheel', (e) => {
+  if (COVER) return;                                  // the page scrolls
+  e.preventDefault();
+  const dy = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY;
+  advance(-clamp(dy, -240, 240) * 0.006 * speed());
+}, { passive: false });
+const MOVE = { w: 1, s: 1, a: 1, d: 1, q: 1, e: 1, arrowup: 1, arrowdown: 1, arrowleft: 1, arrowright: 1 };
+addEventListener('keydown', (e) => {
+  const k = e.key.toLowerCase();
+  if (COVER || !MOVE[k] || e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input, textarea')) return;
+  if (k.startsWith('arrow') && e.target.closest?.('.rooms')) return;          // let the room list scroll with the arrows
+  e.preventDefault(); keys.add(k); stop();
+});
+addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()));
+addEventListener('blur', () => keys.clear());
+function walk(dt) {
+  if (!keys.size) return;
+  const has = (...k) => k.some((x) => keys.has(x));
+  const fwd = (has('w', 'arrowup') ? 1 : 0) - (has('s', 'arrowdown') ? 1 : 0), side = (has('d') ? 1 : 0) - (has('a') ? 1 : 0);
+  const turn = (has('arrowleft') ? 1 : 0) - (has('arrowright') ? 1 : 0), lift = (has('e') ? 1 : 0) - (has('q') ? 1 : 0);
+  const v = speed() * dt, sy = Math.sin(goal.yaw), cy = Math.cos(goal.yaw);
+  goal.p.x += (-sy * fwd + cy * side) * v; goal.p.z += (-cy * fwd - sy * side) * v; goal.p.y += lift * v;
+  goal.yaw += turn * 1.5 * dt; limit(); dirty = true; if (fwd || side || lift) targetRoom = null;
+}
+
+// picking: the nearest room whose box the pointer's ray enters; indoors the walls are in the way, so nothing is picked
+const ray = new THREE.Raycaster(), inv = new THREE.Matrix4(), lray = new THREE.Ray(), hit = new THREE.Vector3(), ndc = new THREE.Vector2();
+function pickRoom(x, y) {
+  const rect = canvas.getBoundingClientRect();
+  ndc.set(((x - rect.left) / rect.width) * 2 - 1, -((y - rect.top) / rect.height) * 2 + 1);
+  if (roomAt(cur.p)) return null;
+  ray.setFromCamera(ndc, camera);
+  let best = null, bd = Infinity;
+  for (const r of rooms) {
+    if (!r.mesh) continue;
+    inv.copy(r.inner.matrixWorld).invert(); lray.copy(ray.ray).applyMatrix4(inv);
+    if (r.box.containsPoint(lray.origin) || !lray.intersectBox(r.box, hit)) continue;
+    const d = hit.distanceTo(lray.origin); if (d < bd) { bd = d; best = r; }
+  }
+  return best;
+}
+let hoverT = 0;
+function hover(e) { const now = performance.now(); if (now - hoverT < 60) return; hoverT = now; canvas.classList.toggle('over', !!pickRoom(e.clientX, e.clientY)); }
+
+// ---------------------------------------------------------------- room list and labels
+const list = $('rooms'), tags = $('tags');
+if (list) list.innerHTML = `<button type="button" data-room="plaza" aria-pressed="false">${T('广场', 'Plaza')}</button>` + rooms.map((r) => `<button type="button" data-room="${r.id}" aria-pressed="false">${T(r.zh, r.en)}</button>`).join('');
+tags.innerHTML = rooms.map((r) => COVER
+  ? `<a class="tag" data-room="${r.id}" href="${WORLD_URL}#${r.id}" hidden>${T(r.zh, r.en)}</a>`          // on the cover a room is a link into the world
+  : `<button type="button" class="tag" data-room="${r.id}" hidden>${T(r.zh, r.en)}</button>`).join('');
+rooms.forEach((r) => { r.tag = tags.querySelector(`[data-room="${r.id}"]`); r.btn = list?.querySelector(`[data-room="${r.id}"]`); });
+const plazaBtn = list?.querySelector('[data-room="plaza"]');
+const onRoomClick = (e) => { const b = e.target.closest('[data-room]'); if (!b) return; if (b === plazaBtn) goPlaza(); else goRoom(byId(b.dataset.room)); };
+if (!COVER) {
+  list.addEventListener('click', onRoomClick); tags.addEventListener('click', onRoomClick); $('home').addEventListener('click', () => (shown === 'above' ? goPlaza() : goHome()));
+  addEventListener('hashchange', () => { const r = byId(location.hash.slice(1)); if (r && laidOut) goRoom(r); });      // a link to #cafe walks there
+}
+let shown = '';
+function setActive(r) {
+  const key = r ? r.id : above ? 'above' : 'plaza';
+  if (key === shown) return;
+  shown = key; active = r;
+  rooms.forEach((x) => x.btn?.setAttribute('aria-pressed', String(x === r)));
+  plazaBtn?.setAttribute('aria-pressed', String(key === 'plaza'));
+  $('title').innerHTML = r ? T(r.zh, r.en) : TEXT.title;
+  $('lead').innerHTML = r ? TEXT.room : above ? TEXT.above : TEXT.lead;
+  if (!COVER) $('home').innerHTML = key === 'above' ? T('回到广场', 'Back to the plaza') : T('从上面看', 'View from above');
+  $('title').parentElement.classList.toggle('in', !!r);
+  if (r) r.btn?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: reduce ? 'auto' : 'smooth' });
+}
+const v3 = new THREE.Vector3(), fw = new THREE.Vector3(), tagRay = new THREE.Ray(), hitP = new THREE.Vector3();
+const CENTREPIECE = new THREE.Box3(new THREE.Vector3(-1.3, 0, -1.3), new THREE.Vector3(1.3, 3.35, 1.3));   // the plaza's sculpture (scenery.js furnish())
+// A label shows only when its room is in view, not behind a nearer room, fully on screen and clear of nearer labels.
+function placeTags(w, h) {
+  forward(cur.yaw, cur.pitch, fw);
+  const indoors = !COVER && !!roomAt(cur.p);        // walls all round: no labels
+  const cand = [];
+  const head = COVER ? $('title').getBoundingClientRect() : null;   // the cover's headline: a label under it shows through the letters
+  for (const r of rooms) {
+    if (!r.mesh) continue;
+    r.wbox ||= new THREE.Box3().setFromObject(r.mesh);
+    v3.set(r.centre.x, r.size.y + 0.5, r.centre.z);
+    const dist = v3.distanceTo(cur.p), ahead = v3.clone().sub(cur.p).dot(fw) > 0.5;
+    tagRay.set(cur.p, v3.clone().sub(cur.p).normalize());
+    const hidden = [CENTREPIECE, ...rooms.filter((o) => o !== r && o.wbox).map((o) => o.wbox)].some((b) => tagRay.intersectBox(b, hitP) && hitP.distanceTo(cur.p) < dist - 1);
+    v3.project(camera);
+    const x = (v3.x + 1) / 2 * w, y = (1 - v3.y) / 2 * h, tw = r.tw || 120;
+    if (!indoors && r !== active && ahead && !hidden && dist > 9 && v3.y < 1 && v3.y > -0.72 && x - tw / 2 > 4 && x + tw / 2 < w - 4
+      && !(head && x + tw / 2 > head.left && x - tw / 2 < head.right && y > head.top && y - 38 < head.bottom)) cand.push({ r, x, y, tw, dist });
+  }
+  cand.sort((a, b) => a.dist - b.dist);
+  const kept = [];
+  for (const c of cand) if (!kept.some((k) => Math.abs(k.x - c.x) < (k.tw + c.tw) / 2 && Math.abs(k.y - c.y) < 34)) kept.push(c);
+  for (const r of rooms) {
+    const c = kept.find((k) => k.r === r), show = !!c;
+    if (r.tag.hidden === show) { r.tag.hidden = !show; if (show) r.tw = r.tag.offsetWidth; }
+    if (show) r.tag.style.transform = `translate(${c.x.toFixed(1)}px, ${c.y.toFixed(1)}px) translate(-50%, -100%)`;
+  }
+}
+
+// ---------------------------------------------------------------- frame
+let W = 0, H = 0;
+function resize() {
+  const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h || (w === W && h === H)) return;
+  const first = !W; W = w; H = h;
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.setSize(w, h, false);
+  camera.aspect = w / h; camera.fov = baseFov();
+  // the title and the dock sit bottom-left, so the picture is centred a little right of and above the middle
+  OFF.x = w > 860 ? (COVER ? 0.17 : 0.15) : 0; OFF.y = w > 860 ? (COVER ? 0.05 : 0.08) : 0.13;
+  camera.setViewOffset(w, h, -w * OFF.x, h * OFF.y, w, h);
+  if (COVER) table.drawn = NaN;
+  else if (!first && above && !tween && laidOut) flyTo(overviewPose(), true);    // from the air, keep the whole world in view when the window changes
+  dirty = true;
+}
+new ResizeObserver(resize).observe(canvas);
+if (COVER) new IntersectionObserver((es) => { table.seen = es[0].isIntersecting; dirty = true; }).observe(canvas);   // no drawing while scrolled away
+
+let last = performance.now(), laidOut = false;
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (!laidOut || document.hidden || !table.seen) return;
+  if (now - sharpT > 1000) { sharpT = now; sharpen(); }      // the eye moved: maybe new rooms came near
+  walk(dt);
+  if (tween && tween.curve) {                      // on foot along a path
+    const t = tween.dur ? clamp((now - tween.t0) / tween.dur, 0, 1) : 1, k = ease(t), to = tween.to;
+    tween.curve.getPointAt(k, goal.p);
+    const a = tween.curve.getPointAt(Math.min(1, k + 2.2 / Math.max(tween.L, 2.2)), v3), dx = a.x - goal.p.x, dz = a.z - goal.p.z;
+    const m = clamp((k - 0.7) / 0.3, 0, 1), turn = m * m * (3 - 2 * m);          // over the last stretch, turn to the view
+    let want = Math.hypot(dx, dz) > 0.05 ? Math.atan2(-dx, -dz) : to.yaw;
+    want += Math.atan2(Math.sin(to.yaw - want), Math.cos(to.yaw - want)) * turn;
+    cur.yaw += Math.atan2(Math.sin(want - cur.yaw), Math.cos(want - cur.yaw)) * (tween.dur ? 1 - Math.pow(0.012, dt) : 1);
+    cur.pitch = tween.pitch0 + (to.pitch - tween.pitch0) * k;
+    cur.p.copy(goal.p); goal.yaw = cur.yaw; goal.pitch = cur.pitch; dirty = true;
+    if (t >= 1) { goal.yaw = cur.yaw + Math.atan2(Math.sin(to.yaw - cur.yaw), Math.cos(to.yaw - cur.yaw)); tween = null; }
+  } else if (tween) {
+    const t = tween.dur ? clamp((now - tween.t0) / tween.dur, 0, 1) : 1, k = ease(t);
+    goal.p.lerpVectors(tween.from.p, tween.to.p, k);
+    goal.yaw = tween.from.yaw + (tween.to.yaw - tween.from.yaw) * k; goal.pitch = tween.from.pitch + (tween.to.pitch - tween.from.pitch) * k;
+    cur.p.copy(goal.p); cur.yaw = goal.yaw; cur.pitch = goal.pitch; dirty = true;
+    if (t >= 1) tween = null;
+  } else if (COVER) {                              // the turntable: it keeps turning slowly, and coasts after a drag
+    if (!ptr.size) { table.az += ((reduce ? 0 : 0.055) + table.v) * dt; table.v *= Math.pow(0.04, dt); if (Math.abs(table.v) < 1e-3) table.v = 0; }
+    if (table.az !== table.drawn) {
+      const o = overviewPose(table.az); table.drawn = table.az;
+      goal.p.copy(o.p); goal.yaw = o.yaw; goal.pitch = o.pitch; cur.p.copy(goal.p); cur.yaw = goal.yaw; cur.pitch = goal.pitch; dirty = true;
+    }
+  } else if (auto) {                               // before anyone touches it, the view sways slowly from side to side
+    goal.yaw = autoYaw + Math.sin((now - autoT0) / 8000) * 0.3; cur.yaw = goal.yaw; dirty = true;
+  } else {
+    const dp = cur.p.distanceTo(goal.p), da = Math.abs(goal.yaw - cur.yaw) + Math.abs(goal.pitch - cur.pitch);
+    if (dp > 1e-3 || da > 1e-4) {
+      const k = 1 - Math.pow(0.0006, dt);            // frame-rate independent easing
+      cur.p.lerp(goal.p, k); cur.yaw += (goal.yaw - cur.yaw) * k; cur.pitch += (goal.pitch - cur.pitch) * k; dirty = true;
+    }
+  }
+  sceneryTick(now, dt);
+  if (!dirty) return;
+  dirty = false;
+  setActive(targetRoom || (COVER ? null : roomAt(cur.p)));
+  const lift = clamp((cur.p.y - 3) / 11, 0, 1), fov = COVER ? baseFov() : baseFov() + (W < H ? 12 : 8) * (1 - lift * lift * (3 - 2 * lift));   // a wider lens on the ground
+  if (Math.abs(fov - camera.fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }
+  camera.position.copy(cur.p); camera.rotation.set(cur.pitch, cur.yaw, 0);
+  camera.updateMatrixWorld(); ground.material.uniforms.uCam.value.copy(cur.p);
+  const nearWant = camera.position.y > 9 ? 1 : 0.15;           // from the air nothing is within a metre: a tighter depth range, so layers a centimetre apart stop flickering
+  if (camera.near !== nearWant) { camera.near = nearWant; camera.updateProjectionMatrix(); }
+  SHELL.clippingPlanes[0].constant = SHELL_H + clamp((9 - camera.position.y) / 4, 0, 1) * 12;   // full walls on the ground, low ones from the air
+  renderer.render(scene, camera);
+  placeTags(W, H);
+}
+
+// ---------------------------------------------------------------- loading: light models first, then detail, nearest first
+let sharpening = false, sharpT = 0;
+const SHARP_R = 26;
+// _hi.glb (8192 atlas, 4-10 MB) only where the GPU takes 8192 textures and not on phones (memory)
+const HI = renderer?.capabilities.maxTextureSize >= 8192 && !matchMedia('(pointer: coarse)').matches;
+async function sharpen() {
+  if (sharpening || !laidOut) return;
+  sharpening = true;
+  for (;;) {
+    // many rooms: detail only for the room being visited and rooms near the eye (each _lo.glb is about 1 MB)
+    const near = (r) => rooms.length <= 6 || r === targetRoom || Math.hypot(cur.p.x - r.centre.x, cur.p.z - r.centre.z) < SHARP_R;
+    const todo = rooms.filter((r) => r.ready && !r.sharp && !r.failed && near(r));
+    if (!todo.length) break;
+    const done = rooms.filter((r) => r.sharp).length;
+    note(T(`正在加载细节 ${done + 1}/${rooms.length}`, `Loading detail ${done + 1}/${rooms.length}`));
+    const order = (r) => (r === targetRoom ? -1e6 : 0) + Math.hypot(cur.p.x - r.centre.x, cur.p.z - r.centre.z);
+    const r = todo.sort((a, b) => order(a) - order(b))[0];
+    try { place(r, meshOf(await loadGLB(`${ROOM_BASE}${r.id}_lo.glb`), r)); r.sharp = true; }
+    catch (e) { r.failed = true; }
+  }
+  if (HI) {                                          // the room you are in gets its 8192 atlas; rooms left behind drop back to _lo
+    const here = rooms.find((r) => r === targetRoom || (r.sharp && Math.hypot(cur.p.x - r.centre.x, cur.p.z - r.centre.z) < Math.max(r.size.x, r.size.z) / 2));
+    for (const r of rooms.filter((r) => r.hi && r !== here)) {
+      try { place(r, meshOf(await loadGLB(`${ROOM_BASE}${r.id}_lo.glb`), r)); } catch (e) { /* keeps the _hi */ continue; }
+      r.hi = false;
+    }
+    if (here && here.sharp && !here.hi && !here.hiFailed) {
+      note(T('正在加载高清贴图…', 'Loading full detail…'));
+      try { place(here, meshOf(await loadGLB(`${ROOM_BASE}${here.id}_hi.glb`), here)); here.hi = true; }
+      catch (e) { here.hiFailed = true; }                // not baked yet: stay on _lo
+    }
+  }
+  sharpening = false; note('');
+}
+async function start() {
+  resize();
+  note(T('正在加载房间…', 'Loading the rooms…'));
+  await Promise.all(rooms.map(async (r) => {
+    try { place(r, meshOf(await loadGLB(`${ROOM_BASE}${r.id}_lo2.glb`), r)); r.ready = true; }
+    catch (e) { r.failed = true; }
+  }));
+  const ok = rooms.filter((r) => r.ready);
+  if (!ok.length) { note(T('房间没有加载成功。', 'The rooms did not load.')); return; }
+  for (let i = rooms.length - 1; i >= 0; i--) if (!rooms[i].ready) { rooms[i].btn?.remove(); rooms[i].tag.remove(); scene.remove(rooms[i].group); rooms.splice(i, 1); }
+  layout(); furnish(); laidOut = true;
+  if (!COVER) rooms.forEach(standIn);                 // find the standing places now, while the models are still the light ones
+  const want = COVER ? null : byId(Q.get('room')) || byId(location.hash.slice(1));       // ?room=cafe or #cafe opens at that room
+  above = !COVER && !want && Q.get('view') === 'above';                                 // ?view=above opens on the view from the air
+  const pose = COVER ? overviewPose(table.az) : above ? overviewPose() : want ? insidePose(want) : plazaPose();   // the walk-in page starts on the ground
+  if (want) targetRoom = want;
+  if (above) auto = false;
+  autoYaw = pose.yaw;
+  cur.p.copy(pose.p); cur.yaw = pose.yaw; cur.pitch = pose.pitch; goal.p.copy(pose.p); goal.yaw = pose.yaw; goal.pitch = pose.pitch;
+  autoT0 = performance.now(); dirty = true;
+  sharpen();
+}
+applyTheme(document.documentElement.dataset.theme);
+requestAnimationFrame(frame);
+start();
+</script>
+<!--/WORLD_SCRIPT-->
+{{LANG_TOGGLE}}
