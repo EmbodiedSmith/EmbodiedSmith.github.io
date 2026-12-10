@@ -147,6 +147,6 @@ def doc(title, body, root='./'):
 (SITE / 'index.html').write_text(doc('EmbodiedSmith Lab', home('#', 'esenv-2k/', 'world/', 'img/', 'rooms/')))
 for d in ('esenv-2k', 'world'):
     (SITE / d).mkdir(exist_ok=True)
-(SITE / 'esenv-2k' / 'index.html').write_text(doc('ESEnv-2k', env_body('../', '../img/', '../rooms/', '../world/', '../media/'), '../'))
+(SITE / 'esenv-2k' / 'index.html').write_text(doc('ESEnv-2k: Scaling Room-level Simulated Environment for Robot-Use Agent and Frontier Model via Text-to-simulation', env_body('../', '../img/', '../rooms/', '../world/', '../media/'), '../'))
 (SITE / 'world' / 'index.html').write_text(doc('World · EmbodiedSmith Lab', world('../', '../esenv-2k/', '#', '../rooms/'), '../'))
 print('wrote', SITE / 'index.html', SITE / 'esenv-2k' / 'index.html', SITE / 'world' / 'index.html')
