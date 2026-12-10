@@ -2,7 +2,7 @@
 # one joined mesh, one "Atlas" UV, baked colour atlas (AgX) + ORM (G=rough, B=metal) + equirect env panorama.
 #
 #   blender -b -P convert.py -- SCENE.usdz ROOM_ID [--stage prep|bake|all] [--open west|east|north|south]
-#                                                   [--crop METRES] [--res 4096] [--spp 128] [--tris 200000]
+#                                                   [--crop METRES] [--res 4096] [--spp 128] [--tris 200000] [--outwards 1]
 #
 # Stages (each writes into scenes/esenv/work_<ROOM_ID>/):
 #   prep  import, fix materials, cut to a diorama, window backdrop, decimate, re-centre  -> prep.blend, look.png
@@ -12,6 +12,7 @@
 import bpy, bmesh, sys, os, math, time, json, re, zipfile
 import numpy as np
 from mathutils import Vector, Matrix
+from mathutils.bvhtree import BVHTree
 
 T0 = time.time()
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -31,6 +32,7 @@ os.makedirs(TEX, exist_ok=True)
 
 NOM_X, NOM_Z, NOM_H = 7.0, 6.0, 2.85          # nominal envelope (glTF x width, z depth, y height)
 TARGET_TRIS = int(OPT.get("tris", 200000))
+OUTWARDS = int(OPT.get("outwards", 0))    # 1: turn faces seen from behind outwards (face_outwards); per room, checked by eye
 BAKE_RES = int(OPT.get("res", 4096))
 ORM_RES = BAKE_RES // 2
 SPP = int(OPT.get("spp", 128))
@@ -220,6 +222,86 @@ def paint_walls(wrapper):
             UsdShade.MaterialBindingAPI.Apply(q).Bind(mat)
         st.GetRootLayer().Save()
     log("walls repainted plain", len(walls))
+
+
+OUT_DIRS = [Vector(v).normalized() for v in
+            ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1),
+             (1, 1, 0.6), (1, -1, 0.6), (-1, 1, 0.6), (-1, -1, 0.6), (1, 1, -0.6), (1, -1, -0.6), (-1, 1, -0.6), (-1, -1, -0.6))]
+OUT_GRID = 60        # rays per half-width of the object, per direction
+OUT_MAX = 2.5        # m: bigger objects are rooms and shells, whose faces rightly look inwards
+
+
+def face_outwards(o):
+    """Turn the faces an object shows the outside world back to front; returns how many (--outwards 1).
+
+    es04's washer casings are two skins under a millimetre apart. Decimation moves faces further than that, so the
+    skins cross, and turning faces back to "the nearest original face" picks either skin at random: half of what you
+    see of a casing faced inwards. The bake lights a face from its front (grey casing) and the pages cull it as a
+    back face. Rays from 14 sides: a face that is the first thing met more often from behind than from in front is
+    reversed. A sheet seen equally from both sides is a tie and stays.
+    """
+    lo, hi = bbox_world(o)
+    if max(hi - lo) > OUT_MAX:
+        return 0
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    if not bm.faces:
+        bm.free()
+        return 0
+    bm.faces.ensure_lookup_table()
+    tree = BVHTree.FromBMesh(bm)
+    pts = [Vector(c) for c in o.bound_box]
+    cen = sum(pts, Vector()) / 8
+    r = max((p - cen).length for p in pts) or 1e-6
+    votes = {}
+    for d in OUT_DIRS:
+        u = d.orthogonal().normalized()
+        v = d.cross(u)
+        for i in range(-OUT_GRID, OUT_GRID + 1):
+            for j in range(-OUT_GRID, OUT_GRID + 1):
+                hit = tree.ray_cast(cen + (u * i + v * j) * (r / OUT_GRID) - d * (r * 1.5), d)
+                if hit[0] is not None:
+                    votes[hit[2]] = votes.get(hit[2], 0) + (1 if hit[1].dot(d) < 0 else -1)
+    wrong = [bm.faces[i] for i, k in votes.items() if k < 0]
+    if wrong:
+        bmesh.ops.reverse_faces(bm, faces=wrong)
+        bm.to_mesh(o.data)
+    bm.free()
+    return len(wrong)
+
+
+SKIN_GAP = 0.002     # m: the two skins of a sheet-metal casing are under a millimetre apart
+SKIN_MIN = 0.5       # m: smaller objects are left alone (folded towels are layers that close together too)
+
+
+def drop_inner_skin(o):
+    """Delete the inner skin of a double-skinned casing, before decimation; returns the faces removed (--outwards 1).
+
+    Two skins 0.7 mm apart cross each other once decimated: the one behind shades the one in front (grey smudges in
+    the bake) and neither side can be told apart afterwards. The inner skin is the one that has the other right
+    behind it, back to back, and looks into the object's own inside.
+    """
+    lo, hi = bbox_world(o)
+    if not SKIN_MIN < max(hi - lo) < OUT_MAX:
+        return 0
+    scale = o.matrix_world.median_scale or 1.0
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    tree = BVHTree.FromBMesh(bm)
+    eps, gap = 1e-5 / scale, SKIN_GAP / scale
+    inner = []
+    for f in bm.faces:
+        c = f.calc_center_median()
+        behind = tree.ray_cast(c - f.normal * eps, -f.normal, gap)
+        if behind[0] is None or behind[1].dot(f.normal) > -0.5:
+            continue
+        if tree.ray_cast(c + f.normal * gap, f.normal, 2.0 / scale)[0] is not None:
+            inner.append(f)
+    if inner:
+        bmesh.ops.delete(bm, geom=inner, context='FACES')
+        bm.to_mesh(o.data)
+    bm.free()
+    return len(inner)
 
 
 def add_hidden_furniture():
@@ -876,13 +958,18 @@ def stage_prep():
             lo_d = mid
     targets = plan(lo_d)
     log("decimation density", round(lo_d), "tris/m^2(diag); planned", sum(targets), "from", total0)
+    turned = inside_out = skinned = 0
     dg = bpy.context.evaluated_depsgraph_get()
     for (o, n, d), tg in zip(info, targets):
         me = o.data
         cn = me.attributes.get("custom_normal")     # imported custom normals don't survive decimation
         if cn is not None:
             me.attributes.remove(cn)
+        if OUTWARDS:
+            skinned += drop_inner_skin(o)
+        ref = None
         if tg < n * 0.9:
+            ref = BVHTree.FromPolygons([v.co.copy() for v in me.vertices], [tuple(p.vertices) for p in me.polygons])
             # weld first: the scenes' props come with split vertices, and collapsing those tears them into ribbons
             bm = bmesh.new()
             bm.from_mesh(me)
@@ -918,9 +1005,30 @@ def stage_prep():
                 old = o.data
                 o.data = new
                 bpy.data.meshes.remove(old)
+        if ref is not None:
+            # The collapse turns some triangles inside out (a third of a washer tower's in es04). A camera does not
+            # care, but the bake lights a face from its front: those came out as grey patches on a white casing.
+            # Turn each face back to agree with the surface it came from.
+            bm = bmesh.new()
+            bm.from_mesh(o.data)
+            wrong = []
+            for f in bm.faces:
+                nor = ref.find_nearest(f.calc_center_median())[1]
+                if nor is not None and nor.dot(f.normal) < -0.2:
+                    wrong.append(f)
+            if wrong:
+                bmesh.ops.reverse_faces(bm, faces=wrong)
+                bm.to_mesh(o.data)
+                turned += len(wrong)
+            bm.free()
+        if OUTWARDS:
+            inside_out += face_outwards(o)
         for p in o.data.polygons:
             p.use_smooth = True
         o.data.set_sharp_from_angle(angle=math.radians(35))
+    log("faces turned back after decimation", turned)
+    log("inside-out faces turned outwards", inside_out)
+    log("inner-skin faces dropped", skinned)
     TIMES["decimate"] = time.time() - t
     meshes = [o for o in bpy.data.objects if o.type == 'MESH']
     log("decimated:", sum(ntris(o) for o in meshes), "tris in", round(TIMES["decimate"], 1), "s")

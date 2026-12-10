@@ -914,8 +914,11 @@ function stage(root) {
     geom.translate(-c.x, -b.min.y, -c.z); geom.computeBoundingBox();
     const map = src.material.map || src.material.emissiveMap;
     if (map) { map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = renderer.capabilities.getMaxAnisotropy(); }
-    const mat = new THREE.MeshBasicMaterial({ map, side: THREE.DoubleSide });
-    mat.onBeforeCompile = (sh) => {
+    // Two passes instead of DoubleSide: thin panels carry a second skin a millimetre behind, facing the other way and
+    // baked dark (es04's washers). From the overview's distance the two fight in the depth buffer, so backs sit deeper.
+    const mat = new THREE.MeshBasicMaterial({ map, side: THREE.FrontSide });
+    const back = new THREE.MeshBasicMaterial({ map, side: THREE.BackSide, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 8 });
+    mat.onBeforeCompile = back.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, uni);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;')
         .replace('#include <project_vertex>', '#include <project_vertex>\nvW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
@@ -931,7 +934,7 @@ function stage(root) {
           if (vW.z > uMax.z - e && uHide.w > n) discard;
           #include <map_fragment>`);
     };
-    return { mesh: new THREE.Mesh(geom, mat), box: geom.boundingBox.clone(), walls: wallPlanes(geom) };
+    return { mesh: new THREE.Group().add(new THREE.Mesh(geom, mat), new THREE.Mesh(geom, back)), map, box: geom.boundingBox.clone(), walls: wallPlanes(geom) };
   }
 
   function fit() {
@@ -940,6 +943,9 @@ function stage(root) {
     camera.aspect = w / h;
     const v = camera.fov * DEG / 2, hh = Math.atan(Math.tan(v) * camera.aspect);
     dist = R / Math.sin(Math.min(v, hh)) * (camera.aspect < 1.2 ? 1 : 0.84);
+    // depth range hugging the room: with 0.5..400 a step at the room's distance was ~0.1 mm, and panels that carry a
+    // second, dark skin that close behind (es04's washers) showed whichever triangle was drawn last
+    camera.near = Math.max(0.5, dist - 2 * R); camera.far = dist + 2 * R;
     camera.updateProjectionMatrix(); dirty = true;
   }
 
@@ -976,7 +982,7 @@ function stage(root) {
   // of the room you leave is freed and that room loads its light model again (from the HTTP cache) when you come back.
   const HI = renderer.capabilities.maxTextureSize >= 8192 && !matchMedia('(pointer: coarse)').matches;
   const pressed = (id) => bar.querySelector(`[data-room="${id}"]`).getAttribute('aria-pressed') === 'true';
-  const free = (room) => { room.mesh.material.map?.dispose(); room.mesh.material.dispose(); room.mesh.geometry.dispose(); };
+  const free = (room) => { room.map?.dispose(); room.mesh.children.forEach((m) => m.material.dispose()); room.mesh.children[0].geometry.dispose(); };
   async function sharpen(id, room) {
     for (const [k, v] of rooms) {
       if (k === id) continue;
