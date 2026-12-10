@@ -1073,22 +1073,43 @@ def stage_bake():
     # nobody looks at closely, give up most of their share to the floor and what stands on it.
     xs, ys = [v.co.x for v in bm.verts], [v.co.y for v in bm.verts]
     vast, HIGH = (max(xs) - min(xs)) * (max(ys) - min(ys)) > 200, 3.5
-    islands_scale = []
-    for f in bm.faces:
+    def weight(f):
         c = f.calc_center_median()
-        k = 1.0
         if f.normal.z < -0.9 and c.z > top - 0.05:
-            k = 0.35
-        elif f.normal.z > 0.9 and c.z < 0.02:
-            k = 1.15
-        elif vast and c.z > HIGH:
-            k = 0.45
-        elif vast and f.normal.z < -0.9:
-            k = 0.5
-        if k != 1.0:
-            cu = sum((l[uvl].uv for l in f.loops), Vector((0, 0))) / len(f.loops)
+            return 0.35
+        if f.normal.z > 0.9 and c.z < 0.02:
+            return 1.15
+        if vast and c.z > HIGH:
+            return 0.45
+        if vast and f.normal.z < -0.9:
+            return 0.5
+        return 1.0
+    # One scale per UV island, about the island's centre: scaling each face about its own centre (as this did) pulls
+    # an island's faces apart but leaves it the same size on the atlas, so nothing is freed for the others.
+    seen = set()
+    for f0 in bm.faces:
+        if f0.index in seen:
+            continue
+        seen.add(f0.index)
+        island, todo = [], [f0]
+        while todo:
+            f = todo.pop()
+            island.append(f)
             for l in f.loops:
-                l[uvl].uv = cu + (l[uvl].uv - cu) * k
+                for o in l.link_loops:                      # the faces across this edge
+                    g = o.face
+                    ov = o if o.vert == l.vert else o.link_loop_next   # that face's loop at the same vertex
+                    if g.index not in seen and (ov[uvl].uv - l[uvl].uv).length < 1e-6:
+                        seen.add(g.index)
+                        todo.append(g)
+        area = sum(f.calc_area() for f in island) or 1.0
+        k = sum(weight(f) * f.calc_area() for f in island) / area
+        if abs(k - 1.0) < 0.02:
+            continue
+        uvs = [l[uvl] for f in island for l in f.loops]
+        cu = sum((u.uv for u in uvs), Vector((0, 0))) / len(uvs)
+        for u in uvs:
+            u.uv = cu + (u.uv - cu) * k
     bm.to_mesh(me)
     bm.free()
     bpy.ops.object.mode_set(mode='EDIT')
