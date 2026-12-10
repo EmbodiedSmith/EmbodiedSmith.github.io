@@ -53,7 +53,7 @@ function stage(root) {
   const say = (html) => { status.innerHTML = html; status.hidden = !html; };
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true }); }
-  catch (e) { say(T('这个浏览器无法显示 3D。', 'This browser cannot show 3D.')); return; }
+  catch (e) { say(T('当前浏览器不支持 3D 显示。', 'This browser cannot display 3D content.')); return; }
   renderer.setClearColor(0x000000, 0);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(20, 1, 0.5, 400);
@@ -132,7 +132,7 @@ function stage(root) {
       rooms.set(id, loadGLB(`${base}${id}_lo.glb`).then(build));
     }
     let room;
-    try { room = await rooms.get(id); } catch (e) { rooms.delete(id); say(T('这个房间没有加载成功。', 'This room did not load.')); return; }
+    try { room = await rooms.get(id); } catch (e) { rooms.delete(id); say(T('该房间加载失败。', 'This room failed to load.')); return; }
     if (bar.querySelector(`[data-room="${id}"]`).getAttribute('aria-pressed') !== 'true') return;   // another room was chosen meanwhile
     say(''); show(room); canvas.style.opacity = '1';
     sharpen(id, room);

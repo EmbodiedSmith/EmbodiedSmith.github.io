@@ -299,13 +299,13 @@ section.engine3 { position: relative; height: 430vh; scroll-margin-top: 0; }
     <div class="band copy"><div class="wrap">
       <div>
         <h2 id="e3h"><span class="zh">一套引擎，<br>三类产出</span><span class="en">One engine,<br>three outputs</span></h2>
-        <p class="lede"><span class="zh">EmbodiedSmith 引擎产出什么，实验室就发布什么。第一批是环境。</span><span class="en">The lab releases what the EmbodiedSmith engine produces. Environments come first.</span></p>
+        <p class="lede"><span class="zh">实验室依托 EmbodiedSmith 引擎，陆续发布环境、轨迹与评测三类成果。首批发布的是仿真环境。</span><span class="en">Built on the EmbodiedSmith engine, the lab releases three kinds of output: environments, trajectories, and evaluation. Environments come first.</span></p>
       </div>
       <ol id="e3steps">
-        <li><button type="button" aria-pressed="true"><i>00</i><b><span class="zh">引擎</span><span class="en">Engine</span></b><em>EmbodiedSmith</em><p><span class="zh">按描述生成场景，并在物理仿真里逐一验证。</span><span class="en">Generates scenes from a description and checks each one in physics simulation.</span></p></button><a class="ref" href="https://arxiv.org/abs/2610.07969">arXiv:2610.07969 ↗</a></li>
-        <li><button type="button" aria-pressed="false"><i>01</i><b><span class="zh">环境</span><span class="en">Environments</span></b><em>ESEnv-2k</em><p><span class="zh">2,000 个仿真环境，每一个都按描述生成，并通过物理和可达性检查。</span><span class="en">2,000 simulation environments, each generated from a description and checked for physics and reach.</span></p></button></li>
-        <li><button type="button" aria-pressed="false"><i>02</i><b><span class="zh">轨迹</span><span class="en">Trajectories</span></b><em><span class="zh">即将发布</span><span class="en">Coming later</span></em><p><span class="zh">机器人在这些房间里完成任务的记录，只保留在仿真中成功的那些。</span><span class="en">Robots at work in these rooms, kept only when the task succeeds in simulation.</span></p></button></li>
-        <li><button type="button" aria-pressed="false"><i>03</i><b><span class="zh">评测</span><span class="en">Evaluation</span></b><em><span class="zh">即将发布</span><span class="en">Coming later</span></em><p><span class="zh">用模型没训练过的房间和任务来打分。</span><span class="en">Scored on rooms and tasks a model has not trained on.</span></p></button></li>
+        <li><button type="button" aria-pressed="true"><i>00</i><b><span class="zh">引擎</span><span class="en">Engine</span></b><em>EmbodiedSmith</em><p><span class="zh">根据文本描述生成场景，并在物理仿真中逐一验证。</span><span class="en">Generates scenes from text descriptions and verifies each one in physics simulation.</span></p></button><a class="ref" href="https://arxiv.org/abs/2610.07969">arXiv:2610.07969 ↗</a></li>
+        <li><button type="button" aria-pressed="false"><i>01</i><b><span class="zh">环境</span><span class="en">Environments</span></b><em>ESEnv-2k</em><p><span class="zh">2,000 个仿真环境，均由文本描述生成，并通过物理稳定性与可达性验证。</span><span class="en">2,000 simulation environments, each generated from a text description and verified for physical stability and reachability.</span></p></button></li>
+        <li><button type="button" aria-pressed="false"><i>02</i><b><span class="zh">轨迹</span><span class="en">Trajectories</span></b><em><span class="zh">即将发布</span><span class="en">Coming soon</span></em><p><span class="zh">机器人在这些环境中执行任务的轨迹数据，仅保留在仿真中执行成功的样本。</span><span class="en">Robot trajectories collected in these environments, retaining only episodes that succeed in simulation.</span></p></button></li>
+        <li><button type="button" aria-pressed="false"><i>03</i><b><span class="zh">评测</span><span class="en">Evaluation</span></b><em><span class="zh">即将发布</span><span class="en">Coming soon</span></em><p><span class="zh">在模型未见过的场景与任务上进行评测。</span><span class="en">Evaluation on scenes and tasks unseen during training.</span></p></button></li>
       </ol>
     </div></div>
   </div>
@@ -314,8 +314,8 @@ section.engine3 { position: relative; height: 430vh; scroll-margin-top: 0; }
 <section class="band" id="esenv">
   <div class="wrap">
     <div class="headrow">
-      <h2><span class="zh">ESEnv-2k：<br>拿来就能仿真</span><span class="en">ESEnv-2k: ready to simulate</span></h2>
-      <p class="lede"><span class="zh">每件物体都有碰撞体，可移动的物体带抓取标注，每个房间都通过了物理稳定性和机器人可达性检查。单个场景可支撑多类任务的轨迹生成。</span><span class="en">Every object has collision geometry, movable objects carry grasp labels, and each room is checked for physical stability and robot reachability. A single scene supports trajectory generation across multiple task types.</span></p>
+      <h2><span class="zh">ESEnv-2k：<br>开箱即用的仿真环境</span><span class="en">ESEnv-2k: simulation-ready environments</span></h2>
+      <p class="lede"><span class="zh">所有物体均配有碰撞体，可移动物体带有抓取标注，每个场景均通过物理稳定性与机器人可达性验证。单个场景可支撑多类任务的轨迹生成。</span><span class="en">Every object has collision geometry, movable objects carry grasp annotations, and every scene is verified for physical stability and robot reachability. A single scene supports trajectory generation across multiple task types.</span></p>
     </div>
   </div>
   <div class="stage3d" data-base="rooms/" data-bar="stagebar" data-lazy>
@@ -331,7 +331,7 @@ section.engine3 { position: relative; height: 430vh; scroll-margin-top: 0; }
       <div><b>2,000</b><span><span class="zh">仿真环境</span><span class="en">simulation environments</span></span></div>
       <div><b>20</b><span><span class="zh">首批开源场景</span><span class="en">scenes in the first release</span></span></div>
       <div><b>3</b><span><span class="zh">机器人构型</span><span class="en">robot embodiments</span></span></div>
-      <a class="btn" href="esenv-2k/"><span class="zh">进入 ESEnv-2k</span><span class="en">Open ESEnv-2k</span> →</a>
+      <a class="btn" href="esenv-2k/"><span class="zh">了解 ESEnv-2k</span><span class="en">Explore ESEnv-2k</span> →</a>
     </div>
   </div>
 </section>
@@ -339,15 +339,15 @@ section.engine3 { position: relative; height: 430vh; scroll-margin-top: 0; }
 <section class="band" id="engine">
   <div class="wrap">
     <div class="headrow">
-      <h2><span class="zh">引擎怎么工作</span><span class="en">How the engine works</span></h2>
-      <p class="lede"><span class="zh">给 EmbodiedSmith 一句任务描述和一台机器人，场景生成与任务生成互相纠错，直到结果在仿真里站得住。</span><span class="en">Give EmbodiedSmith a task description and a robot. Scene generation and task generation correct each other until the result holds up in simulation.</span></p>
+      <h2><span class="zh">引擎的工作原理</span><span class="en">How the engine works</span></h2>
+      <p class="lede"><span class="zh">给定一条任务描述和目标机器人，EmbodiedSmith 的场景生成与任务生成相互校验、迭代修正，直至结果通过仿真验证。</span><span class="en">Given a task description and a target robot, EmbodiedSmith's scene generation and task generation cross-check and refine each other until the result is verified in simulation.</span></p>
     </div>
     <ol class="num c3">
-      <li><h3><span class="zh">输入</span><span class="en">Input</span></h3><p><span class="zh">一句自然语言的任务描述，加上要执行它的机器人。</span><span class="en">A task in plain language, and the robot that should perform it.</span></p></li>
-      <li><h3><span class="zh">生成</span><span class="en">Generate</span></h3><p><span class="zh">场景生成负责资产、布局和物理；任务生成负责技能、成功判定和机器人动作。两者循环迭代。</span><span class="en">Scene generation handles assets, layout and physics; task generation handles skills, success checks and robot motion. The two iterate.</span></p></li>
-      <li><h3><span class="zh">输出</span><span class="en">Output</span></h3><p><span class="zh">经过验证的场景、任务配置和机器人轨迹，运行在 Isaac Sim 上。</span><span class="en">Verified scenes, task configurations and robot trajectories, running on Isaac Sim.</span></p></li>
+      <li><h3><span class="zh">输入</span><span class="en">Input</span></h3><p><span class="zh">一条自然语言任务描述，以及执行该任务的机器人。</span><span class="en">A natural-language task description and the robot that will perform it.</span></p></li>
+      <li><h3><span class="zh">生成</span><span class="en">Generate</span></h3><p><span class="zh">场景生成负责资产、布局与物理属性；任务生成负责技能、成功判据与机器人动作。两者循环迭代。</span><span class="en">Scene generation handles assets, layout, and physics; task generation handles skills, success criteria, and robot motion. The two iterate in a loop.</span></p></li>
+      <li><h3><span class="zh">输出</span><span class="en">Output</span></h3><p><span class="zh">经过验证的场景、任务配置与机器人轨迹，可在 Isaac Sim 中运行。</span><span class="en">Verified scenes, task configurations, and robot trajectories that run in Isaac Sim.</span></p></li>
     </ol>
-    <div class="cta"><a class="more" href="https://arxiv.org/abs/2610.07969"><span class="zh">在 arXiv 上阅读 EmbodiedSmith</span><span class="en">EmbodiedSmith on arXiv</span> ↗</a></div>
+    <div class="cta"><a class="more" href="https://arxiv.org/abs/2610.07969"><span class="zh">在 arXiv 上阅读 EmbodiedSmith 论文</span><span class="en">Read the EmbodiedSmith paper on arXiv</span> ↗</a></div>
   </div>
 </section>
 
@@ -355,7 +355,7 @@ section.engine3 { position: relative; height: 430vh; scroll-margin-top: 0; }
   <div class="wrap">
     <p class="logo">EmbodiedSmith Lab</p>
     <p><span class="zh">ESEnv-2k 是实验室继 EmbodiedSmith 引擎论文之后的第二个项目。</span><span class="en">ESEnv-2k is the lab's second project, after the EmbodiedSmith engine paper.</span></p>
-    <p><span class="zh">封面小镇里的 20 个房间和页面中可以转动的房间，都是 ESEnv-2k 数据集里的场景。</span><span class="en">The 20 rooms in the cover's town, and the room you can turn on this page, are scenes from the ESEnv-2k dataset.</span></p>
+    <p><span class="zh">封面小镇中的 20 个房间及页面中可旋转查看的房间，均为 ESEnv-2k 数据集中的场景。</span><span class="en">The 20 rooms in the cover town and the rotatable room on this page are all scenes from the ESEnv-2k dataset.</span></p>
     <div class="row"><a href="esenv-2k/">ESEnv-2k</a><a href="https://arxiv.org/abs/2610.07969"><span class="zh">论文</span><span class="en">Paper</span> ↗</a></div>
   </div>
 </footer>
@@ -418,7 +418,7 @@ function stage(root) {
   const say = (html) => { status.innerHTML = html; status.hidden = !html; };
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true }); }
-  catch (e) { say(T('这个浏览器无法显示 3D。', 'This browser cannot show 3D.')); return; }
+  catch (e) { say(T('当前浏览器不支持 3D 显示。', 'This browser cannot display 3D content.')); return; }
   renderer.setClearColor(0x000000, 0);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(20, 1, 0.5, 400);
@@ -497,7 +497,7 @@ function stage(root) {
       rooms.set(id, loadGLB(`${base}${id}_lo.glb`).then(build));
     }
     let room;
-    try { room = await rooms.get(id); } catch (e) { rooms.delete(id); say(T('这个房间没有加载成功。', 'This room did not load.')); return; }
+    try { room = await rooms.get(id); } catch (e) { rooms.delete(id); say(T('该房间加载失败。', 'This room failed to load.')); return; }
     if (bar.querySelector(`[data-room="${id}"]`).getAttribute('aria-pressed') !== 'true') return;   // another room was chosen meanwhile
     say(''); show(room); canvas.style.opacity = '1';
     sharpen(id, room);
@@ -838,10 +838,10 @@ const DEG = Math.PI / 180, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 const TEXT = {
   title: $('title').innerHTML,                                      // the page's own headline, shown whenever no room is in front
-  lead: COVER ? $('lead').innerHTML : T('你站在广场上，房间围在四周。拖动环顾，选一个房间走进去。', 'You are standing on the plaza with the rooms around you. Drag to look around, and pick a room to walk into it.'),
-  above: T('从上面看整个世界。选一个房间走进去，或者回到广场。', 'The whole world from above. Pick a room to walk into it, or go back down to the plaza.'),
-  room: T('你在房间里面。拖动环顾，滚轮或 W\u00a0A\u00a0S\u00a0D 走动；一直往外走，穿过墙就回到外面。', 'You are inside the room. Drag to look around, scroll or use W\u00a0A\u00a0S\u00a0D to walk; keep walking and you pass through a wall, back outside.'),
-  note: T('这些是数据集里的场景，为网页减了面数并烘焙了光照。', 'These are scenes from the dataset, reduced and light-baked for the web.'),
+  lead: COVER ? $('lead').innerHTML : T('你正位于广场，四周是各个场景。拖动可环顾四周，选择一个房间即可进入。', 'You are on the plaza, surrounded by the rooms. Drag to look around, and pick a room to enter.'),
+  above: T('俯瞰整个世界。选择一个房间进入，或返回广场。', 'The whole world from above. Pick a room to enter, or return to the plaza.'),
+  room: T('你已进入房间。拖动可环顾，滚轮或 W\u00a0A\u00a0S\u00a0D 可移动；一直向外走，穿过墙面即可回到室外。', 'You are inside the room. Drag to look around, scroll or use W\u00a0A\u00a0S\u00a0D to move. Keep walking and you pass through a wall, back outside.'),
+  note: T('以上为数据集中的场景，为适配网页做了减面与光照烘焙。', 'These are scenes from the dataset, simplified and light-baked for the web.'),
 };
 $('lead').innerHTML = TEXT.lead;
 const note = (extra) => { $('note').innerHTML = TEXT.note + (extra ? ' ' + extra : ''); };
@@ -853,7 +853,7 @@ if (COVER) canvas.setAttribute('aria-label', 'The 20 rooms from the dataset in 3
 let renderer;
 try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); }
 catch (e) {
-  const p = document.createElement('p'); p.className = 'fail'; p.innerHTML = T('这个浏览器无法显示 3D。', 'This browser cannot show 3D.');
+  const p = document.createElement('p'); p.className = 'fail'; p.innerHTML = T('当前浏览器不支持 3D 显示。', 'This browser cannot display 3D content.');
   document.body.append(p); throw e;
 }
 renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.localClippingEnabled = true;
@@ -1620,7 +1620,7 @@ function setActive(r) {
   plazaBtn?.setAttribute('aria-pressed', String(key === 'plaza'));
   $('title').innerHTML = r ? T(r.zh, r.en) : TEXT.title;
   $('lead').innerHTML = r ? TEXT.room : above ? TEXT.above : TEXT.lead;
-  if (!COVER) $('home').innerHTML = key === 'above' ? T('回到广场', 'Back to the plaza') : T('从上面看', 'View from above');
+  if (!COVER) $('home').innerHTML = key === 'above' ? T('返回广场', 'Back to the plaza') : T('俯瞰', 'View from above');
   $('title').parentElement.classList.toggle('in', !!r);
   if (r) r.btn?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: reduce ? 'auto' : 'smooth' });
 }
@@ -1752,7 +1752,7 @@ async function sharpen() {
       r.hi = false;
     }
     if (here && here.sharp && !here.hi && !here.hiFailed) {
-      note(T('正在加载高清贴图…', 'Loading full detail…'));
+      note(T('正在加载高清模型…', 'Loading full detail…'));
       try { place(here, meshOf(await loadGLB(`${ROOM_BASE}${here.id}_hi.glb`), here)); here.hi = true; }
       catch (e) { here.hiFailed = true; }                // not baked yet: stay on _lo
     }
@@ -1767,7 +1767,7 @@ async function start() {
     catch (e) { r.failed = true; }
   }));
   const ok = rooms.filter((r) => r.ready);
-  if (!ok.length) { note(T('房间没有加载成功。', 'The rooms did not load.')); return; }
+  if (!ok.length) { note(T('房间加载失败。', 'The rooms failed to load.')); return; }
   for (let i = rooms.length - 1; i >= 0; i--) if (!rooms[i].ready) { rooms[i].btn?.remove(); rooms[i].tag.remove(); scene.remove(rooms[i].group); rooms.splice(i, 1); }
   layout(); furnish(); laidOut = true;
   if (!COVER) rooms.forEach(standIn);                 // find the standing places now, while the models are still the light ones

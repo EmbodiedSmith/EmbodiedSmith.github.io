@@ -16,6 +16,9 @@ ids=("$@")
 if [ ${#ids[@]} -eq 0 ]; then
   for f in "$SRC_DIR"/*_v01.usdz; do ids+=("es$(basename "$f" | cut -c1-2)"); done
 fi
+# 04: eight washer towers of 310k triangles each; at the usual 200k for the whole room they crumple (torn panels,
+# smeared doors). 700k leaves each about 60k.
+: "${EXTRA_es04:=--tris 700000}"
 exp_of() { case $1 in 03) echo -0.6 ;; 11|13|14|15|16) echo 1.5 ;; *) echo 0 ;; esac; }
 R="$HERE/../rooms"
 for id in "${ids[@]}"; do

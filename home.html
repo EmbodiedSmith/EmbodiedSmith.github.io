@@ -68,13 +68,13 @@ section.engine3 { position: relative; height: 430vh; scroll-margin-top: 0; }
     <div class="band copy"><div class="wrap">
       <div>
         <h2 id="e3h">[[一套引擎，<br>三类产出||One engine,<br>three outputs]]</h2>
-        <p class="lede">[[EmbodiedSmith 引擎产出什么，实验室就发布什么。第一批是环境。||The lab releases what the EmbodiedSmith engine produces. Environments come first.]]</p>
+        <p class="lede">[[实验室依托 EmbodiedSmith 引擎，陆续发布环境、轨迹与评测三类成果。首批发布的是仿真环境。||Built on the EmbodiedSmith engine, the lab releases three kinds of output: environments, trajectories, and evaluation. Environments come first.]]</p>
       </div>
       <ol id="e3steps">
-        <li><button type="button" aria-pressed="true"><i>00</i><b>[[引擎||Engine]]</b><em>EmbodiedSmith</em><p>[[按描述生成场景，并在物理仿真里逐一验证。||Generates scenes from a description and checks each one in physics simulation.]]</p></button><a class="ref" href="https://arxiv.org/abs/2610.07969">arXiv:2610.07969 ↗</a></li>
-        <li><button type="button" aria-pressed="false"><i>01</i><b>[[环境||Environments]]</b><em>ESEnv-2k</em><p>[[2,000 个仿真环境，每一个都按描述生成，并通过物理和可达性检查。||2,000 simulation environments, each generated from a description and checked for physics and reach.]]</p></button></li>
-        <li><button type="button" aria-pressed="false"><i>02</i><b>[[轨迹||Trajectories]]</b><em>[[即将发布||Coming later]]</em><p>[[机器人在这些房间里完成任务的记录，只保留在仿真中成功的那些。||Robots at work in these rooms, kept only when the task succeeds in simulation.]]</p></button></li>
-        <li><button type="button" aria-pressed="false"><i>03</i><b>[[评测||Evaluation]]</b><em>[[即将发布||Coming later]]</em><p>[[用模型没训练过的房间和任务来打分。||Scored on rooms and tasks a model has not trained on.]]</p></button></li>
+        <li><button type="button" aria-pressed="true"><i>00</i><b>[[引擎||Engine]]</b><em>EmbodiedSmith</em><p>[[根据文本描述生成场景，并在物理仿真中逐一验证。||Generates scenes from text descriptions and verifies each one in physics simulation.]]</p></button><a class="ref" href="https://arxiv.org/abs/2610.07969">arXiv:2610.07969 ↗</a></li>
+        <li><button type="button" aria-pressed="false"><i>01</i><b>[[环境||Environments]]</b><em>ESEnv-2k</em><p>[[2,000 个仿真环境，均由文本描述生成，并通过物理稳定性与可达性验证。||2,000 simulation environments, each generated from a text description and verified for physical stability and reachability.]]</p></button></li>
+        <li><button type="button" aria-pressed="false"><i>02</i><b>[[轨迹||Trajectories]]</b><em>[[即将发布||Coming soon]]</em><p>[[机器人在这些环境中执行任务的轨迹数据，仅保留在仿真中执行成功的样本。||Robot trajectories collected in these environments, retaining only episodes that succeed in simulation.]]</p></button></li>
+        <li><button type="button" aria-pressed="false"><i>03</i><b>[[评测||Evaluation]]</b><em>[[即将发布||Coming soon]]</em><p>[[在模型未见过的场景与任务上进行评测。||Evaluation on scenes and tasks unseen during training.]]</p></button></li>
       </ol>
     </div></div>
   </div>
@@ -83,8 +83,8 @@ section.engine3 { position: relative; height: 430vh; scroll-margin-top: 0; }
 <section class="band" id="esenv">
   <div class="wrap">
     <div class="headrow">
-      <h2>[[ESEnv-2k：<br>拿来就能仿真||ESEnv-2k: ready to simulate]]</h2>
-      <p class="lede">[[每件物体都有碰撞体，可移动的物体带抓取标注，每个房间都通过了物理稳定性和机器人可达性检查。单个场景可支撑多类任务的轨迹生成。||Every object has collision geometry, movable objects carry grasp labels, and each room is checked for physical stability and robot reachability. A single scene supports trajectory generation across multiple task types.]]</p>
+      <h2>[[ESEnv-2k：<br>开箱即用的仿真环境||ESEnv-2k: simulation-ready environments]]</h2>
+      <p class="lede">[[所有物体均配有碰撞体，可移动物体带有抓取标注，每个场景均通过物理稳定性与机器人可达性验证。单个场景可支撑多类任务的轨迹生成。||Every object has collision geometry, movable objects carry grasp annotations, and every scene is verified for physical stability and robot reachability. A single scene supports trajectory generation across multiple task types.]]</p>
     </div>
   </div>
   <div class="stage3d" data-base="{{ROOMS}}" data-bar="stagebar" data-lazy>
@@ -100,7 +100,7 @@ section.engine3 { position: relative; height: 430vh; scroll-margin-top: 0; }
       <div><b>2,000</b><span>[[仿真环境||simulation environments]]</span></div>
       <div><b>20</b><span>[[首批开源场景||scenes in the first release]]</span></div>
       <div><b>3</b><span>[[机器人构型||robot embodiments]]</span></div>
-      <a class="btn" href="{{ENV}}">[[进入 ESEnv-2k||Open ESEnv-2k]] →</a>
+      <a class="btn" href="{{ENV}}">[[了解 ESEnv-2k||Explore ESEnv-2k]] →</a>
     </div>
   </div>
 </section>
@@ -108,15 +108,15 @@ section.engine3 { position: relative; height: 430vh; scroll-margin-top: 0; }
 <section class="band" id="engine">
   <div class="wrap">
     <div class="headrow">
-      <h2>[[引擎怎么工作||How the engine works]]</h2>
-      <p class="lede">[[给 EmbodiedSmith 一句任务描述和一台机器人，场景生成与任务生成互相纠错，直到结果在仿真里站得住。||Give EmbodiedSmith a task description and a robot. Scene generation and task generation correct each other until the result holds up in simulation.]]</p>
+      <h2>[[引擎的工作原理||How the engine works]]</h2>
+      <p class="lede">[[给定一条任务描述和目标机器人，EmbodiedSmith 的场景生成与任务生成相互校验、迭代修正，直至结果通过仿真验证。||Given a task description and a target robot, EmbodiedSmith's scene generation and task generation cross-check and refine each other until the result is verified in simulation.]]</p>
     </div>
     <ol class="num c3">
-      <li><h3>[[输入||Input]]</h3><p>[[一句自然语言的任务描述，加上要执行它的机器人。||A task in plain language, and the robot that should perform it.]]</p></li>
-      <li><h3>[[生成||Generate]]</h3><p>[[场景生成负责资产、布局和物理；任务生成负责技能、成功判定和机器人动作。两者循环迭代。||Scene generation handles assets, layout and physics; task generation handles skills, success checks and robot motion. The two iterate.]]</p></li>
-      <li><h3>[[输出||Output]]</h3><p>[[经过验证的场景、任务配置和机器人轨迹，运行在 Isaac Sim 上。||Verified scenes, task configurations and robot trajectories, running on Isaac Sim.]]</p></li>
+      <li><h3>[[输入||Input]]</h3><p>[[一条自然语言任务描述，以及执行该任务的机器人。||A natural-language task description and the robot that will perform it.]]</p></li>
+      <li><h3>[[生成||Generate]]</h3><p>[[场景生成负责资产、布局与物理属性；任务生成负责技能、成功判据与机器人动作。两者循环迭代。||Scene generation handles assets, layout, and physics; task generation handles skills, success criteria, and robot motion. The two iterate in a loop.]]</p></li>
+      <li><h3>[[输出||Output]]</h3><p>[[经过验证的场景、任务配置与机器人轨迹，可在 Isaac Sim 中运行。||Verified scenes, task configurations, and robot trajectories that run in Isaac Sim.]]</p></li>
     </ol>
-    <div class="cta"><a class="more" href="https://arxiv.org/abs/2610.07969">[[在 arXiv 上阅读 EmbodiedSmith||EmbodiedSmith on arXiv]] ↗</a></div>
+    <div class="cta"><a class="more" href="https://arxiv.org/abs/2610.07969">[[在 arXiv 上阅读 EmbodiedSmith 论文||Read the EmbodiedSmith paper on arXiv]] ↗</a></div>
   </div>
 </section>
 
@@ -124,7 +124,7 @@ section.engine3 { position: relative; height: 430vh; scroll-margin-top: 0; }
   <div class="wrap">
     <p class="logo">EmbodiedSmith Lab</p>
     <p>[[ESEnv-2k 是实验室继 EmbodiedSmith 引擎论文之后的第二个项目。||ESEnv-2k is the lab's second project, after the EmbodiedSmith engine paper.]]</p>
-    <p>[[封面小镇里的 20 个房间和页面中可以转动的房间，都是 ESEnv-2k 数据集里的场景。||The 20 rooms in the cover's town, and the room you can turn on this page, are scenes from the ESEnv-2k dataset.]]</p>
+    <p>[[封面小镇中的 20 个房间及页面中可旋转查看的房间，均为 ESEnv-2k 数据集中的场景。||The 20 rooms in the cover town and the rotatable room on this page are all scenes from the ESEnv-2k dataset.]]</p>
     <div class="row"><a href="{{ENV}}">ESEnv-2k</a><a href="https://arxiv.org/abs/2610.07969">[[论文||Paper]] ↗</a></div>
   </div>
 </footer>

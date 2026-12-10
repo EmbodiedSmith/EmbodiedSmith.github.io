@@ -170,10 +170,10 @@ const DEG = Math.PI / 180, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 const TEXT = {
   title: $('title').innerHTML,                                      // the page's own headline, shown whenever no room is in front
-  lead: COVER ? $('lead').innerHTML : T('你站在广场上，房间围在四周。拖动环顾，选一个房间走进去。', 'You are standing on the plaza with the rooms around you. Drag to look around, and pick a room to walk into it.'),
-  above: T('从上面看整个世界。选一个房间走进去，或者回到广场。', 'The whole world from above. Pick a room to walk into it, or go back down to the plaza.'),
-  room: T('你在房间里面。拖动环顾，滚轮或 W\u00a0A\u00a0S\u00a0D 走动；一直往外走，穿过墙就回到外面。', 'You are inside the room. Drag to look around, scroll or use W\u00a0A\u00a0S\u00a0D to walk; keep walking and you pass through a wall, back outside.'),
-  note: T('这些是数据集里的场景，为网页减了面数并烘焙了光照。', 'These are scenes from the dataset, reduced and light-baked for the web.'),
+  lead: COVER ? $('lead').innerHTML : T('你正位于广场，四周是各个场景。拖动可环顾四周，选择一个房间即可进入。', 'You are on the plaza, surrounded by the rooms. Drag to look around, and pick a room to enter.'),
+  above: T('俯瞰整个世界。选择一个房间进入，或返回广场。', 'The whole world from above. Pick a room to enter, or return to the plaza.'),
+  room: T('你已进入房间。拖动可环顾，滚轮或 W\u00a0A\u00a0S\u00a0D 可移动；一直向外走，穿过墙面即可回到室外。', 'You are inside the room. Drag to look around, scroll or use W\u00a0A\u00a0S\u00a0D to move. Keep walking and you pass through a wall, back outside.'),
+  note: T('以上为数据集中的场景，为适配网页做了减面与光照烘焙。', 'These are scenes from the dataset, simplified and light-baked for the web.'),
 };
 $('lead').innerHTML = TEXT.lead;
 const note = (extra) => { $('note').innerHTML = TEXT.note + (extra ? ' ' + extra : ''); };
@@ -185,7 +185,7 @@ if (COVER) canvas.setAttribute('aria-label', 'The 20 rooms from the dataset in 3
 let renderer;
 try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); }
 catch (e) {
-  const p = document.createElement('p'); p.className = 'fail'; p.innerHTML = T('这个浏览器无法显示 3D。', 'This browser cannot show 3D.');
+  const p = document.createElement('p'); p.className = 'fail'; p.innerHTML = T('当前浏览器不支持 3D 显示。', 'This browser cannot display 3D content.');
   document.body.append(p); throw e;
 }
 renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.localClippingEnabled = true;
@@ -609,7 +609,7 @@ function setActive(r) {
   plazaBtn?.setAttribute('aria-pressed', String(key === 'plaza'));
   $('title').innerHTML = r ? T(r.zh, r.en) : TEXT.title;
   $('lead').innerHTML = r ? TEXT.room : above ? TEXT.above : TEXT.lead;
-  if (!COVER) $('home').innerHTML = key === 'above' ? T('回到广场', 'Back to the plaza') : T('从上面看', 'View from above');
+  if (!COVER) $('home').innerHTML = key === 'above' ? T('返回广场', 'Back to the plaza') : T('俯瞰', 'View from above');
   $('title').parentElement.classList.toggle('in', !!r);
   if (r) r.btn?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: reduce ? 'auto' : 'smooth' });
 }
@@ -741,7 +741,7 @@ async function sharpen() {
       r.hi = false;
     }
     if (here && here.sharp && !here.hi && !here.hiFailed) {
-      note(T('正在加载高清贴图…', 'Loading full detail…'));
+      note(T('正在加载高清模型…', 'Loading full detail…'));
       try { place(here, meshOf(await loadGLB(`${ROOM_BASE}${here.id}_hi.glb`), here)); here.hi = true; }
       catch (e) { here.hiFailed = true; }                // not baked yet: stay on _lo
     }
@@ -756,7 +756,7 @@ async function start() {
     catch (e) { r.failed = true; }
   }));
   const ok = rooms.filter((r) => r.ready);
-  if (!ok.length) { note(T('房间没有加载成功。', 'The rooms did not load.')); return; }
+  if (!ok.length) { note(T('房间加载失败。', 'The rooms failed to load.')); return; }
   for (let i = rooms.length - 1; i >= 0; i--) if (!rooms[i].ready) { rooms[i].btn?.remove(); rooms[i].tag.remove(); scene.remove(rooms[i].group); rooms.splice(i, 1); }
   layout(); furnish(); laidOut = true;
   if (!COVER) rooms.forEach(standIn);                 // find the standing places now, while the models are still the light ones
