@@ -180,7 +180,7 @@ h3 { font: 500 20px/1.3 var(--text); margin: 0 0 8px; }
 .cap { margin: 16px 0 0; font-size: 14px; color: var(--mute); }
 .headrow { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 20px clamp(28px, 6vw, 96px); align-items: end; }
 .headrow .lede { margin: 0; }
-.lede strong { color: var(--ink); font-weight: 500; box-shadow: inset 0 -2px 0 var(--hot); }   /* the point to take away, underlined in blue */
+.lede strong, .say strong { color: var(--ink); font-weight: 500; box-shadow: inset 0 -2px 0 var(--hot); }   /* the point to take away, underlined in blue */
 
 .num { counter-reset: n; list-style: none; padding: 0; margin: clamp(40px, 5vw, 72px) 0 0; display: grid; gap: clamp(28px, 3vw, 48px); }
 .num.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -316,7 +316,7 @@ section.engine3 { position: relative; height: 430vh; scroll-margin-top: 0; }
   <div class="wrap">
     <div class="headrow">
       <h2><span class="zh">ESEnv-2k：<br>拿来就能仿真</span><span class="en">ESEnv-2k: ready to simulate</span></h2>
-      <p class="lede"><span class="zh">每件物体都有碰撞体，可移动的物体带抓取标注，每个房间都通过了物理稳定性和机器人可达性检查。<strong>一个场景可以生成多类轨迹。</strong></span><span class="en">Every object has collision geometry, movable objects carry grasp labels, and each room is checked for physical stability and robot reachability. <strong>One scene can generate many kinds of trajectory.</strong></span></p>
+      <p class="lede"><span class="zh">每件物体都有碰撞体，可移动的物体带抓取标注，每个房间都通过了物理稳定性和机器人可达性检查。<strong>单个场景可支撑多类任务的轨迹生成。</strong></span><span class="en">Every object has collision geometry, movable objects carry grasp labels, and each room is checked for physical stability and robot reachability. <strong>A single scene supports trajectory generation across multiple task types.</strong></span></p>
     </div>
   </div>
   <div class="stage3d" data-base="rooms/" data-bar="stagebar" data-lazy>
