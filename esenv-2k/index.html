@@ -351,7 +351,7 @@ html[data-lang="zh"] .pull p { max-width: 16em; line-height: 1.3; letter-spacing
       <div class="under">
         <ul class="stat">
           <li><b>2,000</b><span><span class="zh">个环境</span><span class="en">environments</span></span></li>
-          <li><b>20</b><span><span class="zh">首批开源场景</span><span class="en">scenes in the first release</span></span></li>
+          <li><b>20×10</b><span><span class="zh">首批开源 200 个环境</span><span class="en">200 environments in the first release</span></span></li>
           <li><b>3</b><span><span class="zh">机器人构型</span><span class="en">robot embodiments</span></span></li>
         </ul>
         <div class="cta">
@@ -468,7 +468,7 @@ html[data-lang="zh"] .pull p { max-width: 16em; line-height: 1.3; letter-spacing
           <h3><span class="zh">生成之后，<br>还须可执行</span><span class="en">From generated to executable</span></h3>
           <figure>
             <div class="tiles"><figure><img src="../img/blog_var_01.webp" alt="Meeting room variant 1: pale tiled floor, dark red table" width="560" height="315" loading="lazy"></figure><figure><img src="../img/blog_var_02.webp" alt="Meeting room variant 2: wooden plank floor, lighter table" width="560" height="315" loading="lazy"></figure><figure><img src="../img/blog_var_04.webp" alt="Meeting room variant 4: yellow parquet floor, black table" width="560" height="315" loading="lazy"></figure><figure><img src="../img/blog_var_10.webp" alt="Meeting room variant 10: patterned floor, pale table" width="560" height="315" loading="lazy"></figure></div>
-            <figcaption class="cap"><span class="zh">同一会议室场景的四个变体，地板材质、桌椅款式与物体位置各不相同。</span><span class="en">Four variants of the same meeting room, differing in floor material, furniture models, and object placement.</span></figcaption>
+            <figcaption class="cap"><span class="zh">同一会议室场景的四个变体，地板材质、家具款式与物体摆放各不相同。</span><span class="en">Four variants of the same meeting room, differing in floor material, furniture models, and object placement.</span></figcaption>
           </figure>
         </div>
         <div class="body">
@@ -510,14 +510,13 @@ html[data-lang="zh"] .pull p { max-width: 16em; line-height: 1.3; letter-spacing
 <section class="band wash" id="features">
   <div class="wrap">
     <div class="headrow">
-      <h2><span class="zh">2,000 个环境，<br>首批开源 20 个场景</span><span class="en">2,000 environments, 20 scenes in the first release</span></h2>
+      <h2><span class="zh">2,000 个环境，<br>首批开源 20 个场景 × 10 个变体</span><span class="en">2,000 environments; 20 scenes × 10 variants in the first release</span></h2>
       <p class="lede"><span class="zh">ESEnv-2k 包含由 EmbodiedSmith 生成的 2,000 个环境，用于后训练，以及在未见场景中评测泛化能力。单个场景可支撑多类任务的轨迹生成。</span><span class="en">ESEnv-2k comprises 2,000 environments generated with EmbodiedSmith, for post-training and for evaluating generalization to unseen scenes. A single scene supports trajectory generation across multiple task types.</span></p>
     </div>
     <figure class="lead"><img src="../img/blog_lead.webp" alt="A meeting room from the dataset: a long table set with a laptop, bottles, notepads and pens, blue chairs behind it and a sideboard by the wall." width="1760" height="754" loading="lazy"><figcaption class="cap"><span class="zh">数据集中的会议室场景，路径追踪渲染。桌面上的每件物品均为可单独抓取的仿真物体。</span><span class="en">The meeting-room scene from the dataset, path-traced. Every item on the table is a separate simulated object that can be picked up.</span></figcaption></figure>
     <ul class="feat">
-      <li><h3><span class="zh">2,000 个环境</span><span class="en">2,000 environments</span></h3><p><span class="zh">2,000 个环境已全部构建完成。首批开源其中 20 个场景，其余将陆续开源。</span><span class="en">All 2,000 environments have been built. The first release open-sources 20 scenes; the rest will follow.</span></p></li>
+      <li><h3><span class="zh">2,000 个环境</span><span class="en">2,000 environments</span></h3><p><span class="zh">2,000 个环境已全部构建完成。首批开源 20 个场景 × 10 个变体，共 200 个环境，其余将陆续开源。</span><span class="en">All 2,000 environments have been built. The first release open-sources 20 scenes × 10 variants, with 200 environments in total; the rest will follow.</span></p></li>
       <li><h3><span class="zh">首批开源 20 个场景</span><span class="en">20 scenes in the first release</span></h3><p><span class="zh">涵盖住宅、酒店、办公、教室、零售、餐饮与工厂车间，每个均为完整的房间级场景。</span><span class="en">Homes, a hotel room, offices, a classroom, retail, dining, and a factory floor; each is a complete room-scale scene.</span></p></li>
-      <li><h3><span class="zh">五类技能</span><span class="en">Five skills</span></h3><p><span class="zh">抓取放置、物体整理、工具使用、柔性物体操作、流体操控。</span><span class="en">Pick-and-place, object rearrangement, tool use, deformable-object manipulation, and fluid manipulation.</span></p></li>
       <li><h3><span class="zh">每个场景 10 个变体</span><span class="en">Ten variants of every scene</span></h3><p><span class="zh">通过域随机化改变物体的位姿与外观，一个场景可对应多个任务。</span><span class="en">Domain randomization varies object poses and appearance, so one scene supports many tasks.</span></p></li>
       <li><h3><span class="zh">单场景 · 多任务轨迹生成</span><span class="en">One scene, multi-task trajectory generation</span></h3><p><span class="zh">同一场景可复用于多类操作任务的轨迹生成，无需为每类任务单独构建环境。</span><span class="en">Each scene can be reused to generate trajectories for multiple manipulation task types, with no need to build a separate environment per task.</span></p></li>
       <li><h3><span class="zh">三类用途</span><span class="en">Three uses</span></h3><p><span class="zh">大模型与具身基础模型的预训练、大模型的强化学习（RL）后训练，以及模型评测。未见过的场景可用作留出测试集。</span><span class="en">Pretraining for large models and embodied foundation models, reinforcement-learning (RL) post-training for large models, and evaluation. Unseen scenes serve as a held-out test set.</span></p></li>

@@ -1,6 +1,7 @@
 # Render an Envs cover still of a converted room from its full baked web model (rooms/<id>.glb, the 8192 light-baked
 # atlas), shown unlit exactly as the site shows it. Cycles on the GPU.
 #   blender -b -P tools/render_still.py -- rooms/<id>.glb media/s<NN>.jpg [WIDTH]
+#   blender -b -P tools/render_still.py -- rooms/<id>.glb /tmp/tour/<id>/f_ 1920 tour   (8 s walk-in, PNG frames)
 # STILL_CAM=x,y,z,rx,ry,rz (as printed on the CAM line) renders from that camera instead.
 # convert.py writes the room with its open (front) side facing glTF +z, i.e. Blender -Y, floor at z=0. The camera stands
 # along the open side, a little above head height, at the spot (found by ray casts) that sees furthest into the room.
@@ -10,11 +11,22 @@ from mathutils import Vector
 a = sys.argv[sys.argv.index('--') + 1:]
 src, out = a[0], a[1]
 W = int(a[2]) if len(a) > 2 else 2560
-bpy.ops.wm.read_factory_settings(use_empty=True)
-bpy.ops.import_scene.gltf(filepath=src)
+FULL = src.endswith('.blend')                          # convert.py's prep.blend made with --tris 1e9: the dataset scene itself,
+if FULL:                                               # every triangle and texture, lit by its own lights
+    bpy.ops.wm.open_mainfile(filepath=src)
+else:
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.import_scene.gltf(filepath=src)
 sc = bpy.context.scene
-ms = [o for o in sc.objects if o.type == 'MESH']
-for o in ms:                                   # the atlas already holds the lighting: show it as emission
+ms = [o for o in sc.objects if o.type == 'MESH' and o.visible_get()]
+if FULL:                                               # window backdrops: a building face in shade outside reads as a hole
+    for m in bpy.data.materials:
+        if not m.get('sky') or not m.use_nodes: continue
+        nt = m.node_tree; tex = next(n for n in nt.nodes if n.type == 'TEX_IMAGE'); bs = nt.nodes['Principled BSDF']
+        mix = nt.nodes.new('ShaderNodeMix'); mix.data_type = 'RGBA'; mix.blend_type = 'SCREEN'; mix.inputs['Factor'].default_value = 1
+        mix.inputs['B'].default_value = (0.16, 0.2, 0.27, 1)
+        nt.links.new(tex.outputs['Color'], mix.inputs['A']); nt.links.new(mix.outputs['Result'], bs.inputs['Emission Color'])
+for o in ([] if FULL else ms):                                   # the atlas already holds the lighting: show it as emission
     for slot in o.material_slots:
         m = slot.material
         if not m or not m.use_nodes: continue
@@ -54,14 +66,37 @@ if os.environ.get('STILL_CAM'):                        # a fixed camera (x,y,z,r
     v = [float(t) for t in os.environ['STILL_CAM'].split(',')]
     cam.location, cam.rotation_euler = v[:3], v[3:]
 print('CAM', ','.join(f'{t:.4f}' for t in (*cam.location, *cam.rotation_euler)))
-sc.world = bpy.data.worlds.new('w'); sc.world.use_nodes = True         # rooms without a ceiling show the site's pale sky
-bg = sc.world.node_tree.nodes['Background']; bg.inputs['Color'].default_value = (0.9, 0.91, 0.93, 1); bg.inputs['Strength'].default_value = 1
-sc.view_settings.view_transform = 'Standard'
+if not FULL:
+    sc.world = bpy.data.worlds.new('w'); sc.world.use_nodes = True         # rooms without a ceiling show the site's pale sky
+    bg = sc.world.node_tree.nodes['Background']; bg.inputs['Color'].default_value = (0.9, 0.91, 0.93, 1); bg.inputs['Strength'].default_value = 1
+    sc.view_settings.view_transform = 'Standard'
 sc.render.engine = 'CYCLES'; sc.cycles.samples = 64; sc.cycles.use_denoising = False
 p = bpy.context.preferences.addons['cycles'].preferences; p.compute_device_type = 'OPTIX'; p.get_devices()
 for dv in p.devices: dv.use = dv.type == 'OPTIX'
 sc.cycles.device = 'GPU'
 sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = W, W * 9 // 16, 100
+TOUR = len(a) > 3 and a[3] == 'tour'
+if TOUR:                                               # a slow walk in from the still's spot: frame 1 is the still
+    F = int(os.environ.get('TOUR_FRAMES', 192))        # 8 s at 24 fps
+    fwd = target - c; fwd.z = 0; fwd.normalize()
+    hit, loc, *_ = sc.ray_cast(dg, c, fwd, distance=60)
+    step = max(0.0, min(((loc - c).length if hit else 6) - 1.5, d * 0.35, 2.5))   # stop well short of what is ahead
+    end = c + fwd * step
+    turn = 0.22 if open_view(end, end + fwd.cross(Vector((0, 0, 1))) * -3) > open_view(end, end + fwd.cross(Vector((0, 0, 1))) * 3) else -0.22
+    sc.frame_start, sc.frame_end = 1, F; sc.render.fps = 24
+    r0 = cam.rotation_euler.copy()
+    cam.location = c; cam.rotation_euler = r0
+    cam.keyframe_insert('location', frame=1); cam.keyframe_insert('rotation_euler', frame=1)
+    cam.location = end; cam.rotation_euler = (r0.x, r0.y, r0.z + turn)
+    cam.keyframe_insert('location', frame=F); cam.keyframe_insert('rotation_euler', frame=F)
+    sc.cycles.samples = int(os.environ.get('TOUR_SPP', 128 if FULL else 24))
+    if FULL: sc.cycles.use_denoising = True; sc.cycles.denoiser = 'OPENIMAGEDENOISE'; sc.cycles.denoising_use_gpu = True
+    else: sc.cycles.max_bounces = 0                    # the atlas is already lit
+    sc.render.image_settings.file_format = 'PNG'
+    sc.render.filepath = out                           # a directory prefix, e.g. /tmp/tour/es04/f_
+    bpy.ops.render.render(animation=True)
+    print('TOUR', out, F, 'frames, walked', round(step, 2), 'm, turned', turn)
+    sys.exit(0)
 sc.render.image_settings.file_format = 'JPEG'; sc.render.image_settings.quality = 90
 sc.render.filepath = out
 bpy.ops.render.render(write_still=True)
