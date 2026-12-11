@@ -106,7 +106,7 @@ def units(cache, T, prim, room, depth=0):
     return out
 
 
-def svg(nid, zh, en, meta, furn, tasks):
+def svg(nid, zh, en, meta, furn, tasks, walls):
     # Drawn in the web model's frame (convert.py turned the room by meta's M so its open side faces the viewer), so the
     # plan and the 3D room beside it agree; north is wherever M took it.
     M = meta['M']
@@ -121,9 +121,14 @@ def svg(nid, zh, en, meta, furn, tasks):
         elif side == 'west': ax0 = max(ax0, crop)
         elif side == 'south': ay0 = max(ay0, crop)
         else: ay1 = min(ay1, crop)
+    # inner walls, cut to what is left of the room; drawn along their centre line like the outer walls
+    walls = [(max(a, ax0), min(b, ax1), max(c, ay0), min(e, ay1)) for a, b, c, e in walls]
+    walls = [((a + b) / 2, c, (a + b) / 2, e) if b - a < e - c else (a, (c + e) / 2, b, (c + e) / 2)
+             for a, b, c, e in walls if b > a and e > c]
     tf = lambda x, y: (M[0][0] * x + M[0][1] * y + M[0][3], M[1][0] * x + M[1][1] * y + M[1][3])
     furn = [(n, [tf(*p) for p in q], z0, z1, mv) for n, q, z0, z1, mv in furn]
     tasks = [tf(t[0], t[1]) + (t[2],) for t in tasks]
+    walls = [tf(a, c) + tf(b, e) for a, c, b, e in walls]
     cs = [tf(x, y) for x in (ax0, ax1) for y in (ay0, ay1)]
     ix0, ix1, iy0, iy1 = min(c[0] for c in cs), max(c[0] for c in cs), min(c[1] for c in cs), max(c[1] for c in cs)
     nx, ny = M[0][1], M[1][1]                                                  # where north (+y) points now
@@ -134,12 +139,13 @@ def svg(nid, zh, en, meta, furn, tasks):
     rx0, ry0 = P(ix0, iy1)
     rw, rh = round(s * w, 1), round(s * d, 1)
     poly = lambda q: 'M' + 'L'.join(f'{a} {b}' for a, b in (P(*p) for p in q)) + 'Z'
-    sup, sta = [], []
+    pieces = []                                   # drawn lowest top first: what stands on a bench is drawn over it, not hidden under it
     for name, quad, z0, z1, _ in furn:
         holds = any(inside(t[:2], quad) and z0 - 0.05 <= t[2] <= z1 + 0.15 for t in tasks)
-        (sup if holds else sta).append(f'<path d="{poly(quad)}"/>')
+        pieces.append((z1, f'<g class="{"support" if holds else "static"}"><path d="{poly(quad)}"/></g>'))
     dots = ''.join(f'<circle cx="{a}" cy="{b}" r="2.7"/>' for a, b in (P(t[0], t[1]) for t in tasks))
     g = round(s * 0.5, 1)
+    inner = ''.join(f'M{P(a, c)[0]} {P(a, c)[1]}L{P(b, e)[0]} {P(b, e)[1]}' for a, c, b, e in walls)
     # no count when the scene file marks nothing as movable (retail store, classroom): "0 task objects" reads as a claim
     count = (f' · {len(tasks)} 件任务物体', f' · {len(tasks)} task object' + 's' * (len(tasks) != 1)) if tasks else ('', '')
     title = (f'Floor plan of dataset environment {nid}, {en}, {w:.1f} by {d:.1f} metres, drawn from the environment file: '
@@ -150,15 +156,36 @@ def svg(nid, zh, en, meta, furn, tasks):
         f'<pattern id="plan-grid" x="{rx0}" y="{ry0}" width="{g}" height="{g}" patternUnits="userSpaceOnUse">'
         f'<path d="M{g} 0H0V{g}" fill="none" stroke="var(--line)" stroke-width="1"/></pattern></defs>'
         f'<rect class="floor" x="{rx0}" y="{ry0}" width="{rw}" height="{rh}"/><rect class="grid" x="{rx0}" y="{ry0}" width="{rw}" height="{rh}"/>'
-        f'<g class="support">{"".join(sup)}</g><g class="static">{"".join(sta)}</g>'
-        f'<path class="wall" d="M{rx0} {round(ry0 + rh, 1)}V{ry0}h{rw}v{rh}"/><g class="task sm">{dots}</g>'
-        f'<text class="lbl sub zh" x="{X0}" y="30" text-anchor="start">{zh} · 数据集环境 {nid} 的平面布局</text>'
-        f'<text class="lbl sub en" x="{X0}" y="30" text-anchor="start">{en} · floor plan of dataset environment {nid}</text>'
+        f'{"".join(p for _, p in sorted(pieces, key=lambda z: z[0]))}'
+        f'<path class="wall" d="M{rx0} {round(ry0 + rh, 1)}V{ry0}h{rw}v{rh}{inner}"/><g class="task sm">{dots}</g>'
+        f'<text class="lbl sub zh" x="{X0}" y="30" text-anchor="start">{zh} · 数据集环境 {nid}</text>'
+        f'<text class="lbl sub en" x="{X0}" y="30" text-anchor="start">{en} · dataset environment {nid}</text>'
         f'<text class="lbl sub zh" x="{X1}" y="30" text-anchor="end">{w:.1f} × {d:.1f} 米{count[0]}</text>'
         f'<text class="lbl sub en" x="{X1}" y="30" text-anchor="end">{w:.1f} × {d:.1f} m{count[1]}</text>'
         f'<g class="north"><path transform="rotate({round(-math.degrees(math.atan2(-nx, ny)))} 610 462)" d="M610 472V452M605.5 457.5L610 452l4.5 5.5"/>'
         f'<text class="lbl sub zh" x="{round(610 + 18 * nx)}" y="{round(462 - 18 * ny + 4)}" text-anchor="middle">北</text>'
         f'<text class="lbl sub en" x="{round(610 + 18 * nx)}" y="{round(462 - 18 * ny + 4)}" text-anchor="middle">N</text></g></svg>')
+
+
+def inner_walls(st, cache, room):
+    """Partitions between the rooms of a multi-room scene: wall prims (under .../Walls/ or named Partition) standing
+    on the floor, more than 0.3 m inside the outer walls. Returns (x0, x1, y0, y1) boxes."""
+    (x0, x1), (y0, y1), floor = room
+    out = []
+    for p in st.Traverse():
+        if not (p.IsA(UsdGeom.Gprim) and re.search(r"/Walls/|Partition", str(p.GetPath()))):
+            continue
+        r = cache.ComputeWorldBound(p).ComputeAlignedRange()
+        if r.IsEmpty():
+            continue
+        lo, hi = r.GetMin(), r.GetMax()
+        w, d = hi[0] - lo[0], hi[1] - lo[1]
+        if hi[2] - lo[2] < 2.0 or min(w, d) > 0.3 or lo[2] - floor > 0.3:
+            continue
+        cx, cy = (lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2
+        if (x0 + 0.3 < cx < x1 - 0.3) if w < d else (y0 + 0.3 < cy < y1 - 0.3):
+            out.append((lo[0], hi[0], lo[1], hi[1]))
+    return out
 
 
 def main():
@@ -189,7 +216,7 @@ def main():
         furn = [u for u in found if not (u[4] and small(u[1]))]
         zh, en = label[f'es{nid}']
         out = os.path.join(OUT, f'es{nid}.svg')
-        open(out, 'w', encoding='utf-8').write(svg(nid, zh, en, meta, furn, tasks))
+        open(out, 'w', encoding='utf-8').write(svg(nid, zh, en, meta, furn, tasks, inner_walls(st, cache, room)))
         print('PLAN', nid, en, 'furniture', len(furn), 'tasks', len(tasks), '->', out)
 
 
