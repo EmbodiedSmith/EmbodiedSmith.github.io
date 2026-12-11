@@ -111,9 +111,9 @@ def world(home_url, env_url, world_url, rooms):
 
 def room_buttons(first=None, plans=False):
     """Scene buttons for a 3D viewer bar; `first` starts pressed (default: the first scene). plans: only scenes with a
-    floor plan in img/plans (tools/make_plans.py) or es05, whose plan is drawn by hand in env.html."""
+    floor plan in img/plans (tools/make_plans.py)."""
     have = [r for r in ES_ROOMS if (SITE / 'rooms' / f'{r[0]}_lo.glb').exists()                 # only the scenes that are baked
-            and (not plans or r[0] == 'es05' or (SITE / 'img' / 'plans' / f'{r[0]}.svg').exists())]
+            and (not plans or (SITE / 'img' / 'plans' / f'{r[0]}.svg').exists())]
     first = first or have[0][0]
     return i18n(''.join(f'<button type="button" data-room="{i}" aria-pressed="{str(i == first).lower()}">[[{zh}||{en}]]</button>' for i, zh, en in have))
 
@@ -136,7 +136,7 @@ def env_body(home_url, img, rooms, world_url, media):
     src = i18n(src)
     src = sub1(src, '/*SHARED*/\n', shared, 'shared css')
     src = sub1(src, '/*FIGURES*/', (SITE / 'figures.js').read_text(), 'figures')
-    return viewer(fill(src, HOME=home_url, IMG=img, ROOMS=rooms, MEDIA=media, NAV=nav('env', home_url, '#', world_url), ROOM_BUTTONS=room_buttons(), PLAN_BUTTONS=room_buttons('es05', plans=True),
+    return viewer(fill(src, HOME=home_url, IMG=img, ROOMS=rooms, MEDIA=media, NAV=nav('env', home_url, '#', world_url), ROOM_BUTTONS=room_buttons(), PLAN_BUTTONS=room_buttons('es05', plans=True), PLAN05=(SITE / 'img' / 'plans' / 'es05.svg').read_text(encoding='utf-8'),
                        LANG_INIT=LANG_INIT, LANG_TOGGLE=LANG_TOGGLE))
 
 def doc(title, body, root='./'):
