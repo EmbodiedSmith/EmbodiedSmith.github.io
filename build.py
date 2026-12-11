@@ -131,12 +131,29 @@ def home(home_url, env_url, world_url, img, rooms):
     return viewer(fill(page, PAGE='home', NAV=nav('home', home_url, env_url, world_url), TITLE=i18n(title), LEAD=i18n(lead), CTA=i18n(cta),
                        ROOMS=rooms, WORLD=world_url, ENV=env_url, IMG=img, ROOM_BUTTONS=room_buttons(), LANG_INIT=LANG_INIT, LANG_TOGGLE=LANG_TOGGLE))
 
+# The text each environment was generated from, per es id: (zh, en). Empty until the generation prompts are supplied;
+# the examples card then shows only the facts read off the floor plans.
+PROMPTS = {}
+
+def room_facts():
+    """{es id: {zh, en, size, prompt}} for the examples card: size and task-object count from img/plans' header lines."""
+    import json
+    out = {}
+    for i, zh, en in ES_ROOMS:
+        f = SITE / 'img' / 'plans' / f'{i}.svg'
+        if not f.exists():
+            continue
+        t = f.read_text(encoding='utf-8')
+        size = {k: re.search(rf'<text class="lbl sub {k}" x="558.0"[^>]*>([^<]*)', t).group(1) for k in ('zh', 'en')}
+        out[i] = {'zh': zh, 'en': en, 'size': size, 'prompt': PROMPTS.get(i)}
+    return json.dumps(out, ensure_ascii=False)
+
 def env_body(home_url, img, rooms, world_url, media):
     src = re.sub(r'^<!--.*?-->\n', '', (SITE / 'env.html').read_text(), count=1, flags=re.S)
     src = i18n(src)
     src = sub1(src, '/*SHARED*/\n', shared, 'shared css')
     src = sub1(src, '/*FIGURES*/', (SITE / 'figures.js').read_text(), 'figures')
-    return viewer(fill(src, HOME=home_url, IMG=img, ROOMS=rooms, MEDIA=media, NAV=nav('env', home_url, '#', world_url), ROOM_BUTTONS=room_buttons(), PLAN_BUTTONS=room_buttons('es05', plans=True), PLAN05=(SITE / 'img' / 'plans' / 'es05.svg').read_text(encoding='utf-8'),
+    return viewer(fill(src, HOME=home_url, IMG=img, ROOMS=rooms, MEDIA=media, NAV=nav('env', home_url, '#', world_url), ROOM_BUTTONS=room_buttons(), ROOM_FACTS=room_facts(), PLAN_BUTTONS=room_buttons('es05', plans=True), PLAN05=(SITE / 'img' / 'plans' / 'es05.svg').read_text(encoding='utf-8'),
                        LANG_INIT=LANG_INIT, LANG_TOGGLE=LANG_TOGGLE))
 
 SITE_URL = 'https://embodiedsmith.github.io/'
