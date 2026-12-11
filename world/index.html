@@ -112,7 +112,7 @@ html[data-lang="zh"] .panel.home h1 { line-height: 1.14; letter-spacing: -.01em;
 @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
 </style>
 <!--/WORLD_CSS-->
-<script>{ let l = new URLSearchParams(location.search).get('lang'); try { l = l || localStorage.getItem('es-lang'); } catch (e) {} if (l !== 'zh' && l !== 'en') l = (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en'; document.documentElement.dataset.lang = l; document.documentElement.lang = l === 'zh' ? 'zh-CN' : 'en'; }</script><script>{ const r = document.documentElement; let t = new URLSearchParams(location.search).get('theme'); try { t = t || localStorage.getItem('es-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = r.dataset.theme; if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; r.dataset.theme = t; r.classList.toggle('light', t === 'light'); }</script>
+<script>{ let l = new URLSearchParams(location.search).get('lang'); try { l = l || localStorage.getItem('es-lang'); } catch (e) {} if (l !== 'zh' && l !== 'en') l = 'en'; document.documentElement.dataset.lang = l; document.documentElement.lang = l === 'zh' ? 'zh-CN' : 'en'; }</script><script>{ const r = document.documentElement; let t = new URLSearchParams(location.search).get('theme'); try { t = t || localStorage.getItem('es-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = r.dataset.theme; if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; r.dataset.theme = t; r.classList.toggle('light', t === 'light'); }</script>
 
 <!--WORLD_STAGE-->
 <canvas id="c" tabindex="0" role="img" aria-label="A small world of rooms in 3D, seen from the ground. Drag to look around, scroll or use W A S D to walk, pick a room to walk into it."></canvas>
@@ -132,7 +132,7 @@ html[data-lang="zh"] .panel.home h1 { line-height: 1.14; letter-spacing: -.01em;
 <!--WORLD_PANEL-->
 <section class="panel world" aria-live="polite">
   <h1 id="title"><span class="zh">世界</span><span class="en">World</span></h1>
-  <p class="lead" id="lead"><span class="zh">数据集里的场景围着一块空地。拖动环顾，滚轮靠近，点一个房间就走到它门口，再往里走。</span><span class="en">Scenes from the dataset stand around a small plaza. Drag to look around, scroll to come closer, click a room to walk up to it and on inside.</span></p>
+  <p class="lead" id="lead"><span class="zh">数据集里的环境围着一块空地。拖动环顾，滚轮靠近，点一个房间就走到它门口，再往里走。</span><span class="en">Environments from the dataset stand around a small plaza. Drag to look around, scroll to come closer, click a room to walk up to it and on inside.</span></p>
   <p class="note" id="note"></p>
 </section>
 <!--/WORLD_PANEL-->
@@ -190,10 +190,10 @@ const DEG = Math.PI / 180, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 const TEXT = {
   title: $('title').innerHTML,                                      // the page's own headline, shown whenever no room is in front
-  lead: COVER ? $('lead').innerHTML : T('你正位于广场，四周是各个场景。拖动可环顾四周，选择一个房间即可进入。', 'You are on the plaza, surrounded by the rooms. Drag to look around, and pick a room to enter.'),
+  lead: COVER ? $('lead').innerHTML : T('你正位于广场，四周是各个环境。拖动可环顾四周，选择一个房间即可进入。', 'You are on the plaza, surrounded by the rooms. Drag to look around, and pick a room to enter.'),
   above: T('俯瞰整个世界。选择一个房间进入，或返回广场。', 'The whole world from above. Pick a room to enter, or return to the plaza.'),
   room: T('你已进入房间。拖动可环顾，滚轮或 W\u00a0A\u00a0S\u00a0D 可移动；一直向外走，穿过墙面即可回到室外。', 'You are inside the room. Drag to look around, scroll or use W\u00a0A\u00a0S\u00a0D to move. Keep walking and you pass through a wall, back outside.'),
-  note: T('以上为数据集中的场景，为适配网页做了减面与光照烘焙。', 'These are scenes from the dataset, simplified and light-baked for the web.'),
+  note: T('以上为数据集中的环境，为适配网页做了减面与光照烘焙。', 'These are environments from the dataset, simplified and light-baked for the web.'),
 };
 $('lead').innerHTML = TEXT.lead;
 const note = (extra) => { $('note').innerHTML = TEXT.note + (extra ? ' ' + extra : ''); };

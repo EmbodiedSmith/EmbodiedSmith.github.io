@@ -65,11 +65,28 @@ cam.rotation_euler = (target - cam.location).to_track_quat('-Z', 'Y').to_euler()
 if os.environ.get('STILL_CAM'):                        # a fixed camera (x,y,z,rx,ry,rz) from an earlier run: before/after pairs
     v = [float(t) for t in os.environ['STILL_CAM'].split(',')]
     cam.location, cam.rotation_euler = v[:3], v[3:]
+    c = Vector(v[:3]); target = c + cam.rotation_euler.to_matrix() @ Vector((0, 0, -3))   # the tour walks from here too
 print('CAM', ','.join(f'{t:.4f}' for t in (*cam.location, *cam.rotation_euler)))
 if not FULL:
     sc.world = bpy.data.worlds.new('w'); sc.world.use_nodes = True         # rooms without a ceiling show the site's pale sky
     bg = sc.world.node_tree.nodes['Background']; bg.inputs['Color'].default_value = (0.9, 0.91, 0.93, 1); bg.inputs['Strength'].default_value = 1
     sc.view_settings.view_transform = 'Standard'
+if FULL and os.environ.get('STILL_EXP'):                # stops added on top of the scene's own (dim rooms 13-16)
+    sc.view_settings.exposure += float(os.environ['STILL_EXP'])
+FILL = os.environ.get('STILL_FILL') or (sc.get('still_fill') if FULL else None)   # full.blend of a dim room carries its own
+if FULL and FILL:               # W per m² of floor from one warm ceiling panel: rooms with almost no lights of their own
+    L = bpy.data.lights.new('fill', 'AREA'); L.shape = 'RECTANGLE'; L.size, L.size_y = w * 0.8, d * 0.8
+    L.color = (1.0, 0.95, 0.88); L.energy = float(FILL) * w * d
+    lo_ = bpy.data.objects.new('fill', L); sc.collection.objects.link(lo_)
+    lo_.location = ((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, min(hi.z, 2.9) - 0.05)
+    wn = sc.world.node_tree if sc.world and sc.world.use_nodes else None   # open doorways: pale to the camera, not black; lighting unchanged
+    wout = next((n for n in wn.nodes if n.type == 'OUTPUT_WORLD'), None) if wn else None
+    if wout and wout.inputs['Surface'].is_linked:
+        lp = wn.nodes.new('ShaderNodeLightPath'); pale = wn.nodes.new('ShaderNodeBackground'); pale.inputs['Color'].default_value = (0.8, 0.81, 0.83, 1)
+        mx = wn.nodes.new('ShaderNodeMixShader'); wn.links.new(wout.inputs['Surface'].links[0].from_socket, mx.inputs[1])
+        wn.links.new(pale.outputs[0], mx.inputs[2]); wn.links.new(lp.outputs['Is Camera Ray'], mx.inputs['Fac']); wn.links.new(mx.outputs[0], wout.inputs['Surface'])
+if FULL and os.environ.get('STILL_BOUNCES'):
+    sc.cycles.max_bounces = sc.cycles.diffuse_bounces = sc.cycles.glossy_bounces = int(os.environ['STILL_BOUNCES'])
 sc.render.engine = 'CYCLES'; sc.cycles.samples = 64; sc.cycles.use_denoising = False
 p = bpy.context.preferences.addons['cycles'].preferences; p.compute_device_type = 'OPTIX'; p.get_devices()
 for dv in p.devices: dv.use = dv.type == 'OPTIX'

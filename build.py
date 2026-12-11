@@ -21,7 +21,7 @@ FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">\n'
 
 LANG_INIT = ("<script>{ let l = new URLSearchParams(location.search).get('lang'); "
              "try { l = l || localStorage.getItem('es-lang'); } catch (e) {} "
-             "if (l !== 'zh' && l !== 'en') l = (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en'; "
+             "if (l !== 'zh' && l !== 'en') l = 'en'; "
              "document.documentElement.dataset.lang = l; document.documentElement.lang = l === 'zh' ? 'zh-CN' : 'en'; }</script>")
 LANG_TOGGLE = ("<script>{ const root = document.documentElement; "
                "document.querySelectorAll('.lang').forEach((b) => b.addEventListener('click', () => { "
@@ -105,7 +105,7 @@ def world_src():
 def world(home_url, env_url, world_url, rooms):
     """The walk-in page: world.html as it stands."""
     title = '[[世界||World]]'
-    lead = '[[数据集里的场景围着一块空地。拖动环顾，滚轮靠近，点一个房间就走到它门口，再往里走。||Scenes from the dataset stand around a small plaza. Drag to look around, scroll to come closer, click a room to walk up to it and on inside.]]'
+    lead = '[[数据集里的环境围着一块空地。拖动环顾，滚轮靠近，点一个房间就走到它门口，再往里走。||Environments from the dataset stand around a small plaza. Drag to look around, scroll to come closer, click a room to walk up to it and on inside.]]'
     return fill(world_src(), PAGE='world', NAV=nav('world', home_url, env_url, world_url), TITLE=i18n(title), LEAD=i18n(lead), CTA='',
                 ROOMS=rooms, WORLD='', LANG_INIT=LANG_INIT, LANG_TOGGLE=LANG_TOGGLE)
 
