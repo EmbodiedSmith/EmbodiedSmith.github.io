@@ -2,7 +2,7 @@
 # one joined mesh, one "Atlas" UV, baked colour atlas (AgX) + ORM (G=rough, B=metal) + equirect env panorama.
 #
 #   blender -b -P convert.py -- SCENE.usdz ROOM_ID [--stage prep|bake|all] [--open west|east|north|south]
-#                                                   [--crop METRES] [--res 4096] [--spp 128] [--tris 200000] [--outwards 1]
+#                                                   [--crop METRES] [--res 4096] [--irr_res RES/4] [--spp 128] [--tris 200000] [--outwards 1]
 #
 # Stages (each writes into scenes/esenv/work_<ROOM_ID>/):
 #   prep  import, fix materials, cut to a diorama, window backdrop, decimate, re-centre  -> prep.blend, look.png
@@ -1177,28 +1177,30 @@ def stage_bake():
     scene.render.bake.margin_type = 'EXTEND'
     cy.use_denoising = False
     R = BAKE_RES
+    # lighting is smooth: baked at a quarter of the atlas and scaled up (16x fewer samples); colour keeps the full atlas
+    RI = int(OPT.get("irr_res", R // 4))
 
-    def bake(kind, passes, spp, name):
-        img = bpy.data.images.new(name, R, R, alpha=False, float_buffer=True)
+    def bake(kind, passes, spp, name, res=R):
+        img = bpy.data.images.new(name, res, res, alpha=False, float_buffer=True)
         set_target(img)
         cy.samples = spp
         t = time.time()
         bpy.ops.object.bake(type=kind, pass_filter=passes, margin=6, use_clear=True)
         dt = time.time() - t
         TIMES["bake_" + name] = dt
-        a = np.empty(R * R * 4, np.float32)
+        a = np.empty(res * res * 4, np.float32)
         img.pixels.foreach_get(a)
         log("bake", name, kind, sorted(passes), spp, "spp:", round(dt, 1), "s; mean", float(a.reshape(-1, 4)[:, :3].mean()))
         return img, a.reshape(-1, 4)
 
-    irr_img, _ = bake('DIFFUSE', {'DIRECT', 'INDIRECT'}, SPP, "irradiance")
+    irr_img, _ = bake('DIFFUSE', {'DIRECT', 'INDIRECT'}, SPP, "irradiance", RI)
     alb_img, alb = bake('DIFFUSE', {'COLOR'}, int(OPT.get("alb_spp", 4)), "albedo")
     emi_img, emi = bake('EMIT', set(), int(OPT.get("alb_spp", 4)), "emission")
 
     # OIDN on the irradiance (smooth signal: denoises far better than the textured combined bake)
     t = time.time()
     dn = bpy.data.scenes.new("Denoise")
-    dn.render.resolution_x = dn.render.resolution_y = R
+    dn.render.resolution_x = dn.render.resolution_y = RI
     dn.render.resolution_percentage = 100
     dn.render.engine = 'BLENDER_WORKBENCH'
     c2 = bpy.data.objects.new("DNCam", bpy.data.cameras.new("DNCam"))
@@ -1233,6 +1235,8 @@ def stage_bake():
     dn.render.filepath = dn_path
     bpy.ops.render.render(write_still=True, scene=dn.name)
     dimg = bpy.data.images.load(dn_path)
+    if RI != R:
+        dimg.scale(R, R); irr_img.scale(R, R)       # bilinear; the bake margin keeps island edges from bleeding
     irr = np.empty(R * R * 4, np.float32)
     dimg.pixels.foreach_get(irr)
     irr = irr.reshape(-1, 4)

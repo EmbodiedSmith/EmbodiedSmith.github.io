@@ -85,6 +85,8 @@ def units(cache, T, prim, room, depth=0):
     for c in prim.GetChildren():
         if SHELL.search(c.GetName()) or not (c.IsA(UsdGeom.Imageable) or not c.GetTypeName()):   # typeless prims can be groups too
             continue
+        if c.IsA(UsdGeom.Imageable) and UsdGeom.Imageable(c).ComputeVisibility() == UsdGeom.Tokens.invisible:
+            continue                                       # hidden in the scene (es06's preview stock): not in the 3D model either
         f = footprint(cache, T, c)
         if not f:
             continue
