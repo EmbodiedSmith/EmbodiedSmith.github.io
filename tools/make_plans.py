@@ -6,13 +6,15 @@
 # object. Drawn like the hand-made meeting-room plan in env.html and styled by the same CSS:
 # furniture that holds a task object is .support, other furniture .static, task objects are dots, north is up.
 import ast, glob, json, math, os, re, sys
-from pxr import Usd, UsdGeom, UsdPhysics
+from pxr import Gf, Usd, UsdGeom, UsdPhysics
 
 USDZ_DIR, OUT = sys.argv[sys.argv.index('--') + 1:][:2]
 HERE = os.path.dirname(os.path.abspath(__file__))
 # architecture and fittings, matched at the start of a name: 'light_gray_counter', 'window_table' and 'wallside_bar' are furniture
-SHELL = re.compile(r"^(wall|floor|ceiling|window|glass|door|skirting|baseboard|trim|rug|carpet|mat)(_|$)|collision|proxy|bbox|bound"
-                   r"|^(lights?|lamps?)$|(_light|lighting|lamp|daylight)$", re.I)
+# unless the name says it is a piece of furniture ('window_dining_chair', es12)
+SHELL = re.compile(r"collision|proxy|bbox|bound|^(lights?|lamps?)$|(_light|lighting|lamp|daylight)$"
+                   r"|^(wall|floor|ceiling|window|glass|door|skirting|baseboard|trim|rug|carpet|mat)(_|$)"
+                   r"(?!.*(chair|table|desk|bench|seat|sofa|stool|cabinet|shel(f|ves)|counter|bed))", re.I)
 VIEW_W, VIEW_H, X0, X1, Y0, Y1 = 640, 480, 82.0, 558.0, 48.8, 443.2      # the hand-made plan's frame
 
 
@@ -34,12 +36,21 @@ def axes(st):
     return lambda p: (p[0], p[1], p[2])
 
 
+def shown(q):
+    """Geometry that renders: BBoxCache counts invisible parts too (collision meshes, es04's hidden baskets)."""
+    im = UsdGeom.Imageable(q)
+    return im.ComputeVisibility() != UsdGeom.Tokens.invisible and im.ComputePurpose() in (UsdGeom.Tokens.default_, UsdGeom.Tokens.render)
+
+
 def footprint(cache, T, prim):
-    """The prim's oriented box seen from above: 4 (x, y) corners, its bottom and top z."""
-    b = cache.ComputeWorldBound(prim)
-    r, m = b.GetRange(), b.GetMatrix()
+    """The prim's oriented box seen from above, from its visible geometry only: 4 (x, y) corners, its bottom and top z."""
+    r = Gf.Range3d()
+    for q in Usd.PrimRange(prim):
+        if q.IsA(UsdGeom.Gprim) and shown(q):
+            r.UnionWith(cache.ComputeRelativeBound(q, prim).ComputeAlignedRange())
     if r.IsEmpty():
         return None
+    m = UsdGeom.XformCache().GetLocalToWorldTransform(prim)   # the frame ComputeRelativeBound measured in
     lo, hi = r.GetMin(), r.GetMax()
     pts = [T(m.Transform((x, y, z))) for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])]
     zs = [p[2] for p in pts]
@@ -85,8 +96,6 @@ def units(cache, T, prim, room, depth=0):
     for c in prim.GetChildren():
         if SHELL.search(c.GetName()) or not (c.IsA(UsdGeom.Imageable) or not c.GetTypeName()):   # typeless prims can be groups too
             continue
-        if c.IsA(UsdGeom.Imageable) and UsdGeom.Imageable(c).ComputeVisibility() == UsdGeom.Tokens.invisible:
-            continue                                       # hidden in the scene (es06's preview stock): not in the 3D model either
         f = footprint(cache, T, c)
         if not f:
             continue
@@ -156,17 +165,18 @@ def svg(nid, zh, en, meta, furn, tasks, walls):
         f'<svg class="plan" viewBox="0 0 {VIEW_W} {VIEW_H}" role="img" aria-labelledby="plan-t"><title id="plan-t">{title}</title>'
         f'<defs><pattern id="plan-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V5" stroke="var(--mute)" stroke-width="1"/></pattern>'
         f'<pattern id="plan-grid" x="{rx0}" y="{ry0}" width="{g}" height="{g}" patternUnits="userSpaceOnUse">'
-        f'<path d="M{g} 0H0V{g}" fill="none" stroke="var(--line)" stroke-width="1"/></pattern></defs>'
+        f'<path d="M{g} 0H0V{g}" fill="none" stroke="var(--line)" stroke-width="1"/></pattern>'
+        f'<clipPath id="plan-clip"><rect x="{rx0}" y="{ry0}" width="{rw}" height="{rh}"/></clipPath></defs>'
         f'<rect class="floor" x="{rx0}" y="{ry0}" width="{rw}" height="{rh}"/><rect class="grid" x="{rx0}" y="{ry0}" width="{rw}" height="{rh}"/>'
-        f'{"".join(p for _, p in sorted(pieces, key=lambda z: z[0]))}'
+        f'<g clip-path="url(#plan-clip)">{"".join(p for _, p in sorted(pieces, key=lambda z: z[0]))}</g>'   # pieces kept by their centre can reach past a cut side
         f'<path class="wall" d="M{rx0} {round(ry0 + rh, 1)}V{ry0}h{rw}v{rh}{inner}"/><g class="task sm">{dots}</g>'
         f'<text class="lbl sub zh" x="{X0}" y="30" text-anchor="start">{zh} · 数据集环境 {nid}</text>'
         f'<text class="lbl sub en" x="{X0}" y="30" text-anchor="start">{en} · dataset environment {nid}</text>'
         f'<text class="lbl sub zh" x="{X1}" y="30" text-anchor="end">{w:.1f} × {d:.1f} 米{count[0]}</text>'
         f'<text class="lbl sub en" x="{X1}" y="30" text-anchor="end">{w:.1f} × {d:.1f} m{count[1]}</text>'
-        f'<g class="north"><path transform="rotate({round(-math.degrees(math.atan2(-nx, ny)))} 610 462)" d="M610 472V452M605.5 457.5L610 452l4.5 5.5"/>'
-        f'<text class="lbl sub zh" x="{round(610 + 18 * nx)}" y="{round(462 - 18 * ny + 4)}" text-anchor="middle">北</text>'
-        f'<text class="lbl sub en" x="{round(610 + 18 * nx)}" y="{round(462 - 18 * ny + 4)}" text-anchor="middle">N</text></g></svg>')
+        f'<g class="north"><path transform="rotate({round(-math.degrees(math.atan2(-nx, ny)))} 610 455)" d="M610 465V445M605.5 450.5L610 445l4.5 5.5"/>'
+        f'<text class="lbl sub zh" x="{round(610 + 18 * nx)}" y="{round(455 - 18 * ny + 4)}" text-anchor="middle">北</text>'
+        f'<text class="lbl sub en" x="{round(610 + 18 * nx)}" y="{round(455 - 18 * ny + 4)}" text-anchor="middle">N</text></g></svg>')
 
 
 def inner_walls(st, cache, room):
@@ -175,7 +185,7 @@ def inner_walls(st, cache, room):
     (x0, x1), (y0, y1), floor = room
     out = []
     for p in st.Traverse():
-        if not (p.IsA(UsdGeom.Gprim) and re.search(r"/Walls/|Partition", str(p.GetPath()))):
+        if not (p.IsA(UsdGeom.Gprim) and re.search(r"/Walls/|Partition", str(p.GetPath())) and shown(p)):
             continue
         r = cache.ComputeWorldBound(p).ComputeAlignedRange()
         if r.IsEmpty():

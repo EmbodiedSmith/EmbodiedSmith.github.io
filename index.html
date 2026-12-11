@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>EmbodiedSmith Lab</title>
+<meta name="description" content="ESEnv-2k: 2,000 room-level simulated environments for robot learning, generated from text by EmbodiedSmith and verified in Isaac Sim.">
+<link rel="canonical" href="https://embodiedsmith.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://embodiedsmith.github.io/">
+<meta property="og:title" content="EmbodiedSmith Lab">
+<meta property="og:description" content="ESEnv-2k: 2,000 room-level simulated environments for robot learning, generated from text by EmbodiedSmith and verified in Isaac Sim.">
+<meta property="og:image" content="https://embodiedsmith.github.io/media/s01.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="icon" href="data:,">
@@ -171,6 +179,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--hot); outline-o
 .wrap { max-width: 1280px; margin: 0 auto; }
 section[id] { scroll-margin-top: 96px; }
 h1, h2 { font-family: var(--display); font-weight: 500; letter-spacing: -.045em; margin: 0; text-wrap: balance; }   /* no one-word last line ("in") */
+p { text-wrap: pretty; }   /* no lone last word or character ("境。") */
 html[data-lang="zh"] h1, html[data-lang="zh"] h2 { letter-spacing: -.01em; }
 h2 { font-size: clamp(36px, 5.6vw, 84px); line-height: 1; max-width: 14em; }
 html[data-lang="zh"] h2 { line-height: 1.16; font-size: clamp(34px, 5vw, 76px); }
@@ -272,7 +281,7 @@ section.engine3 { position: relative; height: 430vh; scroll-margin-top: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .engine3 ol button, .engine3 ol p, .engine3 ol .ref { transition: none; } .engine3 { height: auto; } .engine3 .pin { position: relative; } }
 </style>
-<script>{ let l = new URLSearchParams(location.search).get('lang'); try { l = l || localStorage.getItem('es-lang'); } catch (e) {} if (l !== 'zh' && l !== 'en') l = 'en'; document.documentElement.dataset.lang = l; document.documentElement.lang = l === 'zh' ? 'zh-CN' : 'en'; }</script><script>{ const r = document.documentElement; let t = new URLSearchParams(location.search).get('theme'); try { t = t || localStorage.getItem('es-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = r.dataset.theme; if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; r.dataset.theme = t; r.classList.toggle('light', t === 'light'); }</script>
+<script>{ let l = new URLSearchParams(location.search).get('lang'); try { if (l === 'zh' || l === 'en') localStorage.setItem('es-lang', l); else l = localStorage.getItem('es-lang'); } catch (e) {} if (l !== 'zh' && l !== 'en') l = 'en'; document.documentElement.dataset.lang = l; document.documentElement.lang = l === 'zh' ? 'zh-CN' : 'en'; }</script><script>{ const r = document.documentElement; let t = new URLSearchParams(location.search).get('theme'); try { t = t || localStorage.getItem('es-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = r.dataset.theme; if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; r.dataset.theme = t; r.classList.toggle('light', t === 'light'); }</script>
 <nav class="top" id="nav" aria-label="Site">
   <a class="name" href="#">EmbodiedSmith Lab</a>
   <a class="opt" href="#" aria-current="page"><span class="zh">首页</span><span class="en">Home</span></a>

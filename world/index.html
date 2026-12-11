@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>World · EmbodiedSmith Lab</title>
+<meta name="description" content="ESEnv-2k: 2,000 room-level simulated environments for robot learning, generated from text by EmbodiedSmith and verified in Isaac Sim.">
+<link rel="canonical" href="https://embodiedsmith.github.io/world/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://embodiedsmith.github.io/world/">
+<meta property="og:title" content="World · EmbodiedSmith Lab">
+<meta property="og:description" content="ESEnv-2k: 2,000 room-level simulated environments for robot learning, generated from text by EmbodiedSmith and verified in Isaac Sim.">
+<meta property="og:image" content="https://embodiedsmith.github.io/media/s01.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="icon" href="data:,">
@@ -112,7 +120,7 @@ html[data-lang="zh"] .panel.home h1 { line-height: 1.14; letter-spacing: -.01em;
 @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
 </style>
 <!--/WORLD_CSS-->
-<script>{ let l = new URLSearchParams(location.search).get('lang'); try { l = l || localStorage.getItem('es-lang'); } catch (e) {} if (l !== 'zh' && l !== 'en') l = 'en'; document.documentElement.dataset.lang = l; document.documentElement.lang = l === 'zh' ? 'zh-CN' : 'en'; }</script><script>{ const r = document.documentElement; let t = new URLSearchParams(location.search).get('theme'); try { t = t || localStorage.getItem('es-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = r.dataset.theme; if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; r.dataset.theme = t; r.classList.toggle('light', t === 'light'); }</script>
+<script>{ let l = new URLSearchParams(location.search).get('lang'); try { if (l === 'zh' || l === 'en') localStorage.setItem('es-lang', l); else l = localStorage.getItem('es-lang'); } catch (e) {} if (l !== 'zh' && l !== 'en') l = 'en'; document.documentElement.dataset.lang = l; document.documentElement.lang = l === 'zh' ? 'zh-CN' : 'en'; }</script><script>{ const r = document.documentElement; let t = new URLSearchParams(location.search).get('theme'); try { t = t || localStorage.getItem('es-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = r.dataset.theme; if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; r.dataset.theme = t; r.classList.toggle('light', t === 'light'); }</script>
 
 <!--WORLD_STAGE-->
 <canvas id="c" tabindex="0" role="img" aria-label="A small world of rooms in 3D, seen from the ground. Drag to look around, scroll or use W A S D to walk, pick a room to walk into it."></canvas>

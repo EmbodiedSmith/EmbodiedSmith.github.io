@@ -20,7 +20,7 @@ FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">\n'
          '<link rel="icon" href="data:,">')
 
 LANG_INIT = ("<script>{ let l = new URLSearchParams(location.search).get('lang'); "
-             "try { l = l || localStorage.getItem('es-lang'); } catch (e) {} "
+             "try { if (l === 'zh' || l === 'en') localStorage.setItem('es-lang', l); else l = localStorage.getItem('es-lang'); } catch (e) {} "
              "if (l !== 'zh' && l !== 'en') l = 'en'; "
              "document.documentElement.dataset.lang = l; document.documentElement.lang = l === 'zh' ? 'zh-CN' : 'en'; }</script>")
 LANG_TOGGLE = ("<script>{ const root = document.documentElement; "
@@ -139,14 +139,24 @@ def env_body(home_url, img, rooms, world_url, media):
     return viewer(fill(src, HOME=home_url, IMG=img, ROOMS=rooms, MEDIA=media, NAV=nav('env', home_url, '#', world_url), ROOM_BUTTONS=room_buttons(), PLAN_BUTTONS=room_buttons('es05', plans=True), PLAN05=(SITE / 'img' / 'plans' / 'es05.svg').read_text(encoding='utf-8'),
                        LANG_INIT=LANG_INIT, LANG_TOGGLE=LANG_TOGGLE))
 
-def doc(title, body, root='./'):
+SITE_URL = 'https://embodiedsmith.github.io/'
+DESCRIPTION = ('ESEnv-2k: 2,000 room-level simulated environments for robot learning, generated from text by EmbodiedSmith '
+               'and verified in Isaac Sim.')
+
+def doc(title, body, root='./', path=''):
+    """path: the page's address under SITE_URL, for the canonical link and the link-preview tags."""
+    url = SITE_URL + path
+    meta = (f'<meta name="description" content="{DESCRIPTION}">\n<link rel="canonical" href="{url}">\n'
+            f'<meta property="og:type" content="website">\n<meta property="og:url" content="{url}">\n'
+            f'<meta property="og:title" content="{title}">\n<meta property="og:description" content="{DESCRIPTION}">\n'
+            f'<meta property="og:image" content="{SITE_URL}media/s01.jpg">\n<meta name="twitter:card" content="summary_large_image">\n')
     return ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
             '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
-            f'<title>{title}</title>\n{FONTS}\n{importmap(root)}\n</head>\n<body>\n' + body + '</body>\n</html>\n')
+            f'<title>{title}</title>\n{meta}{FONTS}\n{importmap(root)}\n</head>\n<body>\n' + body + '</body>\n</html>\n')
 
 (SITE / 'index.html').write_text(doc('EmbodiedSmith Lab', home('#', 'esenv-2k/', 'world/', 'img/', 'rooms/')))
 for d in ('esenv-2k', 'world'):
     (SITE / d).mkdir(exist_ok=True)
-(SITE / 'esenv-2k' / 'index.html').write_text(doc('ESEnv-2k: Scaling Room-level Simulated Environment for Robot-Use Agent and Frontier Model via Text-to-simulation', env_body('../', '../img/', '../rooms/', '../world/', '../media/'), '../'))
-(SITE / 'world' / 'index.html').write_text(doc('World · EmbodiedSmith Lab', world('../', '../esenv-2k/', '#', '../rooms/'), '../'))
+(SITE / 'esenv-2k' / 'index.html').write_text(doc('ESEnv-2k: Scaling Room-level Simulated Environment for Robot-Use Agent and Frontier Model via Text-to-simulation', env_body('../', '../img/', '../rooms/', '../world/', '../media/'), '../', 'esenv-2k/'))
+(SITE / 'world' / 'index.html').write_text(doc('World · EmbodiedSmith Lab', world('../', '../esenv-2k/', '#', '../rooms/'), '../', 'world/'))
 print('wrote', SITE / 'index.html', SITE / 'esenv-2k' / 'index.html', SITE / 'world' / 'index.html')
