@@ -177,12 +177,23 @@ html[data-lang="zh"] .hero h1 { line-height: 1.14; letter-spacing: -.01em; }
 /* Robot clips: a 16:9 box as large as the stage allows, over the 3D canvas. Rooms with a clip get a ▶ in the bar. */
 .clipbox { position: absolute; inset: 0; margin: auto; z-index: 2; width: min(100cqw, 100cqh * 16 / 9); height: min(100cqh, 100cqw * 9 / 16); border-radius: 14px; overflow: hidden; background: #0b0b0c; }
 .clipbox video { display: block; width: 100%; height: 100%; object-fit: cover; }
-.clipbox .task { position: absolute; left: 14px; bottom: 14px; right: 64px; margin: 0; display: flex; gap: 10px; align-items: baseline; color: #fff; font: 500 15px/1.3 var(--text); text-shadow: 0 1px 6px rgba(0,0,0,.6); }
+.clipbox .task { position: absolute; left: 14px; bottom: 26px; right: 64px; margin: 0; display: flex; gap: 10px; align-items: baseline; color: #fff; font: 500 15px/1.3 var(--text); text-shadow: 0 1px 6px rgba(0,0,0,.6); }
 .clipbox .task b { font: 600 12px/1 var(--text); padding: 4px 7px; border-radius: 999px; background: rgba(255,255,255,.18); font-variant-numeric: tabular-nums; }
-.clipbox .pp { position: absolute; right: 12px; bottom: 10px; width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgba(0,0,0,.45); color: #fff; font: 600 15px/1 var(--text); cursor: pointer; }
+.clipbox .pp { position: absolute; right: 12px; bottom: 24px; width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgba(0,0,0,.45); color: #fff; font: 600 15px/1 var(--text); cursor: pointer; }
 .clipbox .pp:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+/* Seek bar along the clip's bottom edge: a thin track that thickens on hover or drag; the hit area is the full 22px. */
+.clipbox .seek { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 22px; margin: 0; background: transparent; cursor: pointer; -webkit-appearance: none; appearance: none; --p: 0%; }
+.clipbox .seek::-webkit-slider-runnable-track { height: 4px; margin-top: 14px; background: linear-gradient(to right, #fff var(--p), rgba(255,255,255,.3) var(--p)); transition: height .15s, margin-top .15s; }
+.clipbox .seek::-moz-range-track { height: 4px; background: rgba(255,255,255,.3); }
+.clipbox .seek::-moz-range-progress { height: 4px; background: #fff; }
+.clipbox .seek::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -5px; border-radius: 50%; background: #fff; opacity: 0; transition: opacity .15s; }
+.clipbox .seek::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: #fff; opacity: 0; }
+.clipbox:hover .seek::-webkit-slider-thumb, .clipbox .seek:focus-visible::-webkit-slider-thumb, .clipbox .seek:active::-webkit-slider-thumb { opacity: 1; }
+.clipbox:hover .seek::-moz-range-thumb, .clipbox .seek:focus-visible::-moz-range-thumb { opacity: 1; }
+.clipbox:hover .seek::-webkit-slider-runnable-track, .clipbox .seek:active::-webkit-slider-runnable-track { height: 6px; margin-top: 12px; }
+.clipbox .seek:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
 #examples.robot .stagebar .hint { visibility: hidden; }
-@media (max-width: 760px) { #examples.robot .stage3d { height: auto; aspect-ratio: 16 / 9; } .clipbox { border-radius: 10px; } .clipbox .task { font-size: 13px; left: 10px; bottom: 10px; right: 58px; } }   /* phones: no empty band under the clip */
+@media (max-width: 760px) { #examples.robot .stage3d { height: auto; aspect-ratio: 16 / 9; } .clipbox { border-radius: 10px; } .clipbox .task { font-size: 13px; left: 10px; bottom: 24px; right: 58px; } .clipbox .pp { bottom: 20px; } }   /* phones: no empty band under the clip */
 .say { font: 500 clamp(22px, 2.7vw, 40px)/1.2 var(--display); letter-spacing: -.028em; max-width: 31em; margin: clamp(40px, 5vw, 80px) 0 0; }
 html[data-lang="zh"] .say { line-height: 1.45; letter-spacing: -.005em; }
 .under { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px clamp(28px, 6vw, 96px); align-items: end; margin-top: clamp(36px, 4.4vw, 64px); }
@@ -381,7 +392,6 @@ html[data-lang="zh"] .pull p { max-width: 16em; line-height: 1.3; letter-spacing
   <p class="kicker"><span class="zh">EmbodiedSmith Lab · 仿真环境</span><span class="en">EmbodiedSmith Lab · Simulation environments</span></p>
   <h1>ESEnv-2k</h1>
   <p class="fullname" lang="en">Scaling <span class="nb">Room-level</span> Simulated Environment for <span class="nb">Robot-Use</span> Agent and Frontier Model via <span class="nb">Text-to-simulation</span></p>
-  <p><span class="zh">2,000 个可交互仿真环境，面向机器人的预训练、后训练与评测。</span><span class="en">2,000 interactive simulation environments for robot pretraining, post-training, and evaluation.</span></p>
 </div>
 <p class="scene-now" id="scene-now" aria-hidden="true"></p>
 <div class="scenes" id="scenes" role="tablist" aria-label="Environments"></div>
@@ -389,7 +399,7 @@ html[data-lang="zh"] .pull p { max-width: 16em; line-height: 1.3; letter-spacing
 
 <div class="band intro">
     <div class="wrap">
-      <p class="say"><span class="zh">2,000 个可交互仿真环境，用于机器人预训练、后训练与评测；每个环境都由 EmbodiedSmith 从文本生成，并经物理仿真验证。单个环境可支撑多类任务的轨迹生成。</span><span class="en">2,000 interactive simulation environments for robot pretraining, post-training and evaluation, each generated from text by EmbodiedSmith and verified in physics simulation. A single environment supports trajectory generation across multiple task types.</span></p>
+      <p class="say"><span class="zh">2,000 个可交互仿真环境，用于机器人预训练、后训练与评测，均由 EmbodiedSmith 从文本生成并经物理仿真验证；单个环境可生成多类任务的轨迹。</span><span class="en">2,000 interactive simulation environments for robot pretraining, post-training and evaluation, generated from text by EmbodiedSmith and verified in physics. Each yields trajectories for many tasks.</span></p>
       <div class="under">
         <ul class="stat">
           <li><b>2,000</b><span><span class="zh">个环境</span><span class="en">environments</span></span></li>
@@ -424,6 +434,7 @@ html[data-lang="zh"] .pull p { max-width: 16em; line-height: 1.3; letter-spacing
       <video muted loop playsinline preload="none" aria-label="Simulation recording of a robot doing a task in this room"></video>
       <p class="task"></p>
       <button type="button" class="pp" aria-label="Pause">❚❚</button>
+      <input type="range" class="seek" min="0" max="1000" value="0" step="1" aria-label="Seek">
     </div>
   </div>
   <div class="wrap">
@@ -785,7 +796,7 @@ html[data-lang="zh"] .pull p { max-width: 16em; line-height: 1.3; letter-spacing
   };
   const MEDIA = '../media/', T = (zh, en) => `<span class="zh">${zh}</span><span class="en">${en}</span>`;
   const sec = document.getElementById('examples'), bar = document.getElementById('stagebar'), box = document.getElementById('clipbox');
-  const v = box.querySelector('video'), task = box.querySelector('.task'), pp = box.querySelector('.pp'), robotBtn = bar.querySelector('[data-mode="robot"]');
+  const v = box.querySelector('video'), task = box.querySelector('.task'), pp = box.querySelector('.pp'), seek = box.querySelector('.seek'), robotBtn = bar.querySelector('[data-mode="robot"]');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let room = null, robot = true, inView = false, paused = still;   // reduced motion: the clip waits on its first frame until played
   bar.querySelectorAll('[data-room]').forEach((b) => { if (CLIPS[b.dataset.room]) b.classList.add('clip'); });
@@ -819,6 +830,14 @@ html[data-lang="zh"] .pull p { max-width: 16em; line-height: 1.3; letter-spacing
     sync();
   });
   pp.addEventListener('click', () => { paused = !paused; setPP(); run(); });
+  // Seek bar: follows playback every frame (timeupdate alone is ~4 Hz and steps); dragging sets the time and holds the bar.
+  let dragging = false;
+  const showPos = (f) => { seek.value = Math.round(f * 1000); seek.style.setProperty('--p', `${f * 100}%`); };
+  const follow = () => { if (!dragging && v.duration) showPos(v.currentTime / v.duration); requestAnimationFrame(follow); };
+  requestAnimationFrame(follow);
+  seek.addEventListener('input', () => { dragging = true; const f = seek.value / 1000; showPos(f); if (v.duration) v.currentTime = f * v.duration; });
+  seek.addEventListener('change', () => { dragging = false; });
+  seek.addEventListener('pointerup', () => { dragging = false; });
   document.addEventListener('visibilitychange', run);
   new IntersectionObserver((es) => { inView = es[0].isIntersecting; sync(); }, { rootMargin: '300px' }).observe(box.parentElement);
   room = (new URLSearchParams(location.search).get('room')) || bar.querySelector('[data-room][aria-pressed="true"]')?.dataset.room;
