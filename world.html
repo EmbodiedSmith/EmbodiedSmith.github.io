@@ -61,6 +61,9 @@ html[data-lang="zh"] h1 { letter-spacing: -.01em; line-height: 1.05; }
 .panel.home { max-width: min(52em, calc(100% - var(--gl) - var(--gr))); }   /* the headline keeps its two lines at the 84px cap */
 .panel.home h1 { font-size: clamp(38px, 5.4vw, 84px); line-height: .98; letter-spacing: -.045em; margin-bottom: 18px; }
 html[data-lang="zh"] .panel.home h1 { line-height: 1.14; letter-spacing: -.01em; }
+.panel .kicker { display: inline-flex; align-items: baseline; gap: 10px; max-width: 40em; margin: 0 0 18px; pointer-events: auto; text-decoration: none; color: var(--soft); font-size: 14px; line-height: 1.4; }   /* the current project and its paper, above the lab line */
+.panel .kicker b { flex: none; font: 600 12px/1 var(--text); color: #fff; background: var(--hot); border-radius: 999px; padding: 5px 10px; }
+.panel .kicker:hover span { color: var(--hot-ink); text-decoration: underline; text-underline-offset: 3px; }
 .panel .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; margin-top: 20px; pointer-events: auto; }
 .panel .cta a.btn { text-decoration: none; }
 .more { font-weight: 500; text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: 2px; white-space: nowrap; }
@@ -112,7 +115,7 @@ html[data-lang="zh"] .panel.home h1 { line-height: 1.14; letter-spacing: -.01em;
 
 <!--WORLD_PANEL-->
 <section class="panel {{PAGE}}" aria-live="polite">
-  <h1 id="title">{{TITLE}}</h1>
+{{KICKER}}  <h1 id="title">{{TITLE}}</h1>
   <p class="lead" id="lead">{{LEAD}}</p>
 {{CTA}}  <p class="note" id="note"></p>
 </section>

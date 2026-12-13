@@ -80,6 +80,9 @@ html[data-lang="zh"] h1 { letter-spacing: -.01em; line-height: 1.05; }
 .panel.home { max-width: min(52em, calc(100% - var(--gl) - var(--gr))); }   /* the headline keeps its two lines at the 84px cap */
 .panel.home h1 { font-size: clamp(38px, 5.4vw, 84px); line-height: .98; letter-spacing: -.045em; margin-bottom: 18px; }
 html[data-lang="zh"] .panel.home h1 { line-height: 1.14; letter-spacing: -.01em; }
+.panel .kicker { display: inline-flex; align-items: baseline; gap: 10px; max-width: 40em; margin: 0 0 18px; pointer-events: auto; text-decoration: none; color: var(--soft); font-size: 14px; line-height: 1.4; }   /* the current project and its paper, above the lab line */
+.panel .kicker b { flex: none; font: 600 12px/1 var(--text); color: #fff; background: var(--hot); border-radius: 999px; padding: 5px 10px; }
+.panel .kicker:hover span { color: var(--hot-ink); text-decoration: underline; text-underline-offset: 3px; }
 .panel .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; margin-top: 20px; pointer-events: auto; }
 .panel .cta a.btn { text-decoration: none; }
 .more { font-weight: 500; text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: 2px; white-space: nowrap; }
@@ -297,6 +300,7 @@ section.engine3 { position: relative; height: 430vh; scroll-margin-top: 0; }
 <canvas id="c" tabindex="0" role="img" aria-label="A small world of rooms in 3D, seen from the ground. Drag to look around, scroll or use W A S D to walk, pick a room to walk into it."></canvas>
 <div id="tags"></div>
 <section class="panel home" aria-live="polite">
+  <a class="kicker" href="esenv-2k/"><b>ESEnv-2k</b><span>Scaling Room-level Simulated Environment for Robot-Use Agent and Frontier Model via Text-to-simulation</span></a>
   <h1 id="title"><span class="zh">为机器人学习<br>生成仿真世界</span><span class="en">Simulated worlds<br>for robot learning</span></h1>
   <p class="lead" id="lead"><span class="zh">环境、轨迹、评测，出自同一套引擎，并在仿真中逐一验证。</span><span class="en">Environments, trajectories and evaluation from one engine, each verified in simulation.</span></p>
   <div class="cta"><a class="btn" href="esenv-2k/"><span class="zh">查看 ESEnv-2k</span><span class="en">Explore ESEnv-2k</span> →</a><a class="more" href="world/"><span class="zh">走进这个世界</span><span class="en">Walk into this world</span> →</a></div>

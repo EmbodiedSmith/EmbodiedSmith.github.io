@@ -106,7 +106,7 @@ def world(home_url, env_url, world_url, rooms):
     """The walk-in page: world.html as it stands."""
     title = '[[世界||World]]'
     lead = '[[数据集里的环境围着一块空地。拖动环顾，滚轮靠近，点一个房间就走到它门口，再往里走。||Environments from the dataset stand around a small plaza. Drag to look around, scroll to come closer, click a room to walk up to it and on inside.]]'
-    return fill(world_src(), PAGE='world', NAV=nav('world', home_url, env_url, world_url), TITLE=i18n(title), LEAD=i18n(lead), CTA='',
+    return fill(world_src(), PAGE='world', NAV=nav('world', home_url, env_url, world_url), TITLE=i18n(title), LEAD=i18n(lead), CTA='', KICKER='',
                 ROOMS=rooms, WORLD='', LANG_INIT=LANG_INIT, LANG_TOGGLE=LANG_TOGGLE)
 
 def room_buttons(first=None, plans=False):
@@ -124,11 +124,13 @@ def home(home_url, env_url, world_url, img, rooms):
     lead = '[[环境、轨迹、评测，出自同一套引擎，并在仿真中逐一验证。||Environments, trajectories and evaluation from one engine, each verified in simulation.]]'
     cta = (f'  <div class="cta"><a class="btn" href="{env_url}">[[查看 ESEnv-2k||Explore ESEnv-2k]] →</a>'
            f'<a class="more" href="{world_url}">[[走进这个世界||Walk into this world]] →</a></div>\n')
+    kicker = (f'  <a class="kicker" href="{env_url}"><b>ESEnv-2k</b><span>Scaling Room-level Simulated Environment '
+              'for Robot-Use Agent and Frontier Model via Text-to-simulation</span></a>\n')   # the paper title, same in both languages
     page = (part(w, 'WORLD_CSS') + '<style>\n' + shared + part(h, 'HOME_CSS') + '</style>\n{{LANG_INIT}}\n{{NAV}}\n'
             '<header class="cover" id="top">\n' + part(w, 'WORLD_STAGE') + part(w, 'WORLD_PANEL') + '</header>\n'
             + part(h, 'HOME_BODY') + part(w, 'WORLD_SCRIPT'))
     page = sub1(page, '/*ENGINE*/', (SITE / 'engine.js').read_text(), 'engine')
-    return viewer(fill(page, PAGE='home', NAV=nav('home', home_url, env_url, world_url), TITLE=i18n(title), LEAD=i18n(lead), CTA=i18n(cta),
+    return viewer(fill(page, PAGE='home', NAV=nav('home', home_url, env_url, world_url), TITLE=i18n(title), LEAD=i18n(lead), CTA=i18n(cta), KICKER=kicker,
                        ROOMS=rooms, WORLD=world_url, ENV=env_url, IMG=img, ROOM_BUTTONS=room_buttons(), LANG_INIT=LANG_INIT, LANG_TOGGLE=LANG_TOGGLE))
 
 def env_body(home_url, img, rooms, world_url, media):
