@@ -18,5 +18,5 @@ enc es16 9b825f4c0584ac9e9bf53975e3fe59d0 0 34.9 2
 enc es19 e5cd066f35ba7cbb8c0431e89c6c14d1 0 999 4
 enc es20 6b0b2d1e1677e366a538193744d588aa 0 999 3
 enc es21 9666eff9228b96f22d176b3c64351fa9 0 999 5
-# EX7..EX16 arrived already cut to length: whole file, real speed (no x in CLIPS).
-for n in 1 2 3 4 5 6 7 8 9 10; do enc "es$(printf %02d $n)" "EX$((n + 6))" 0 99 1; done
+# 2-EX7..2-EX16 (re-recorded without arm jitter, replacing EX7..EX16) arrive cut to length: whole file, real speed (no x in CLIPS).
+for n in 1 2 3 4 5 6 7 8 9 10; do enc "es$(printf %02d $n)" "2-EX$((n + 6))" 0 99 1; done
