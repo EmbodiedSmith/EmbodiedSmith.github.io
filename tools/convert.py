@@ -282,6 +282,36 @@ def stage_prep():
     znames = set(zf.namelist())
     MAT_CACHE = {}
 
+    def fill_empty(img):
+        """Some assets ship their colour texture as a baked atlas on black (es03's woven armchairs and sofa). Decimation
+        moves UVs off the islands onto that black, which bakes in as black scribbles along every edge: give the empty
+        texels the colour of the nearest painted ones (pull-push, as make_room_lo.py does for our own atlas)."""
+        w, h = img.size
+        if w != h or w < 256 or w & (w - 1):
+            return
+        px = np.empty(w * h * 4, np.float32); img.pixels.foreach_get(px)
+        rgb = px.reshape(h, w, 4)[:, :, :3]
+        cover = (rgb.max(2) > 0.004).astype(np.float32)[:, :, None]
+        if not 0.2 < cover.mean() < 0.9:                 # whole black (a screen) or barely any: leave it
+            return
+        levels = [(rgb * cover, cover)]
+        while levels[-1][0].shape[0] > 1:
+            c, k = levels[-1]
+            s4 = lambda a: a[0::2, 0::2] + a[1::2, 0::2] + a[0::2, 1::2] + a[1::2, 1::2]
+            levels.append((s4(c), s4(k)))
+        c, k = levels[-1]; up = c / np.maximum(k, 1e-6)
+        for c, k in reversed(levels[:-1]):
+            up = np.where(k > 0, c / np.maximum(k, 1e-6), up.repeat(2, 0).repeat(2, 1))
+        rgb[:] = up
+        img.pixels.foreach_set(px)
+        # the bake must see the filled pixels, not the file: write them out and point the image there
+        img.filepath_raw = os.path.join(TEX, 'filled_' + re.sub(r'\W', '_', img.name) + '.png')
+        img.file_format = 'PNG'
+        img.save()
+        FILLED.append(img.name)
+
+    FILLED = []
+
     def tex_image(asset, colorspace):
         p = asset.path if hasattr(asset, "path") else str(asset)
         p = p.lstrip("./")
@@ -291,8 +321,11 @@ def stage_prep():
         if not os.path.exists(dst):
             with open(dst, "wb") as f:
                 f.write(zf.read(p))
+        fresh = not any(i.filepath == dst for i in bpy.data.images)
         img = bpy.data.images.load(dst, check_existing=True)
         img.colorspace_settings.name = 'sRGB' if colorspace == 'sRGB' else 'Non-Color'
+        if fresh and colorspace == 'sRGB':
+            fill_empty(img)
         return img
 
     def build_material(mat_prim):
@@ -471,6 +504,20 @@ def stage_prep():
         if MDL_CACHE[key]:
             o.material_slots[0].material = MDL_CACHE[key]
             mdl_fixed += 1
+    for m in bpy.data.materials:                     # the USD importer's own materials too, not only the rebuilt ones
+        bsdf = next((n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None) if m.use_nodes else None
+        link = bsdf.inputs["Base Color"].links[0] if bsdf and bsdf.inputs["Base Color"].is_linked else None
+        img = link.from_node.image if link and link.from_node.type == 'TEX_IMAGE' else None
+        if img and img.name not in FILLED and img.size[0]:
+            fill_empty(img)
+    log("colour textures on black filled at the edges:", len(FILLED), FILLED[:6])
+    if OPT.get("normalmaps", "1") == "0":            # --normalmaps 0: bake without them
+        cut_n = 0
+        for m in bpy.data.materials:
+            for n in (m.node_tree.nodes if m.use_nodes else []):
+                if n.type == 'BSDF_PRINCIPLED' and n.inputs["Normal"].is_linked:
+                    m.node_tree.links.remove(n.inputs["Normal"].links[0]); cut_n += 1
+        log("normal maps left out:", cut_n)
     log("colour texture taken from the MDL graph for", mdl_fixed, "objects,", sum(1 for v in MDL_CACHE.values() if v), "materials")
 
     # ---------------------------------------------------------------- room envelope
@@ -806,6 +853,31 @@ def stage_prep():
         bm.to_mesh(o.data)
         bm.free()
 
+    # a wall modelled as one face looking out (es12's south wall, the one with the door) is invisible from inside and bakes
+    # its light from the street: where a side has (almost) no room-facing skin, turn its outward faces round
+    PLANE = 0.06
+    def side_of(c, nrm):
+        for k, ax, edge, sgn in (('x0', 0, IX0, -1), ('x1', 0, IX1, 1), ('y0', 1, IY0, -1), ('y1', 1, IY1, 1)):
+            if abs(c[ax] - edge) < PLANE and abs(nrm[ax]) > 0.9 and FZ - EPS < c.z < FZ + H + EPS:
+                return k, nrm[ax] * sgn > 0           # (side, faces out)
+        return None, False
+    skin = {}
+    for o in ENV:
+        n3 = o.matrix_world.to_3x3()
+        for f in o.data.polygons:
+            k, out = side_of(o.matrix_world @ f.center, (n3 @ f.normal).normalized())
+            if k:
+                skin.setdefault(k, [0.0, 0.0])[out] += f.area
+    turn = {k for k, (inn, out) in skin.items() if out > 1.0 and inn < 0.2 * out}
+    if turn:
+        print("outward-only walls turned to face the room:", sorted(turn), flush=True)
+        for o in ENV:
+            bm = bmesh.new(); bm.from_mesh(o.data); mw = o.matrix_world; bm.transform(mw); bm.normal_update()
+            flip = [f for f in bm.faces if (lambda kv: kv[0] in turn and kv[1])(side_of(f.calc_center_median(), f.normal))]
+            if flip:
+                bmesh.ops.reverse_faces(bm, faces=flip)
+            bm.transform(mw.inverted()); bm.to_mesh(o.data); bm.free()
+
     # ceiling luminaires: thin emissive panels at the area lights (seen by the camera, invisible to other rays)
     lum_m = bpy.data.materials.new("Luminaire")
     lum_m.use_nodes = True
@@ -1051,6 +1123,27 @@ def stage_bake():
             for n in m.node_tree.nodes:
                 if n.type == 'UVMAP':
                     n.uv_map = "st"
+    # Some assets come as triangle soup, every triangle with its own three vertices (es03's sofa and armchairs). The
+    # atlas unwrap then makes every triangle an island a few texels wide, the bake margin around them bleeds into
+    # their neighbours, and the furniture shows black scribbles along every edge. Weld those before unwrapping.
+    # Partly split meshes (es03's reading sofa, es19's armchair) do the same in places, so every mesh is welded; the
+    # shading normals are kept as they were (welding alone would smooth across hard edges).
+    welded = 0
+    for o in meshes:
+        me_ = o.data
+        if len(me_.polygons) < 50:
+            continue
+        nrm = [tuple(c.vector) for c in me_.corner_normals]
+        bm = bmesh.new(); bm.from_mesh(me_)
+        n0 = len(bm.verts)
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+        if len(bm.verts) == n0:
+            bm.free(); continue
+        welded += n0 - len(bm.verts)
+        bm.to_mesh(me_); bm.free()
+        if len(me_.loops) == len(nrm):
+            me_.normals_split_custom_set(nrm)
+    log("triangle-soup vertices welded:", welded)
     bpy.ops.object.select_all(action='DESELECT')
     for o in meshes:
         o.select_set(True)
@@ -1246,7 +1339,10 @@ def stage_bake():
     bad = ~np.isfinite(irr).all(1)
     irr[bad] = raw[bad]
     amb = float(OPT.get("amb", 0))                   # --amb 0.2: a floor under the lighting, so furniture backs that
-    if amb > 0:                                      # stood against a wall are dim, not black, once the viewer hides it
+    # stood against a wall are dim, not black, once the viewer hides it. Measured after exposure: in the dim scenes
+    # (--exp 1.5, es13-16) a raw 0.2 floor lifted nearly every texel and flattened all shading
+    amb /= max(1.0, 2.0 ** EXPOSURE)
+    if amb > 0:
         irr[:, :3] = np.maximum(irr[:, :3], amb)
     col = alb.copy()
     col[:, :3] = alb[:, :3] * irr[:, :3] + emi[:, :3]

@@ -89,12 +89,15 @@ def moves(prim):
     return False
 
 
-def units(cache, T, prim, room, depth=0):
-    """(name, quad, z0, z1, moves) for each piece under prim. A piece covering most of the room is a group: look inside."""
+def units(cache, T, prim, room, depth=0, task=False):
+    """(name, quad, z0, z1, moves) for each piece under prim. A piece covering most of the room is a group: look inside.
+    task: under the dataset's Objects group, where every piece is a task object."""
     (ix0, ix1), (iy0, iy1), floor = room
     out = []
     for c in prim.GetChildren():
         if SHELL.search(c.GetName()) or not (c.IsA(UsdGeom.Imageable) or not c.GetTypeName()):   # typeless prims can be groups too
+            continue
+        if depth == 0 and SKIP_GROUP.search(c.GetName()):
             continue
         f = footprint(cache, T, c)
         if not f:
@@ -104,14 +107,15 @@ def units(cache, T, prim, room, depth=0):
         w, d = max(xs) - min(xs), max(ys) - min(ys)
         cx, cy = (max(xs) + min(xs)) / 2, (max(ys) + min(ys)) / 2
         big = w * d > 0.5 * (ix1 - ix0) * (iy1 - iy0) or w > 0.9 * (ix1 - ix0) or d > 0.9 * (iy1 - iy0) or (w * d > 4 and len(c.GetChildren()) > 1)   # es04's restock groups
-        if (CONTAINER.search(c.GetName()) or big) and depth < 4:
-            out += units(cache, T, c, room, depth + 1)
+        group = depth == 0 and not c.HasAPI(UsdPhysics.RigidBodyAPI)   # world's children are groups, except bodies set straight under it (es09, es10)
+        if (CONTAINER.search(c.GetName()) or big or group) and depth < 4:
+            out += units(cache, T, c, room, depth + 1, task or c.GetName() == 'Objects')
             continue
         if not (ix0 - 0.2 < cx < ix1 + 0.2 and iy0 - 0.2 < cy < iy1 + 0.2):
             continue                                       # outside the room (the street, the garden)
         if min(w, d) < WALLISH and z1 - z0 > 2.0:
             continue
-        mv = moves(c)
+        mv = task or moves(c)
         if mv and z0 - floor < 2.2 or z1 - floor > 0.05 and z0 - floor < 1.3 and w * d > 0.003:   # task objects up to the top shelf; furniture: not a rug, not on the wall or ceiling, not a speck
             out.append((c.GetName(), quad, z0, z1, mv))
     return out
@@ -154,10 +158,20 @@ def svg(nid, zh, en, meta, furn, tasks, walls):
     for name, quad, z0, z1, _ in furn:
         holds = any(inside(t[:2], quad) and z0 - 0.05 <= t[2] <= z1 + 0.15 for t in tasks)
         pieces.append((z1, f'<g class="{"support" if holds else "static"}"><path d="{poly(quad)}"/></g>'))
-    dots = ''.join(f'<circle cx="{a}" cy="{b}" r="2.7"/>' for a, b in (P(t[0], t[1]) for t in tasks))
+    # objects stacked at one spot (books in a cabinet, plates on a shelf) would draw as one dot: fan them out round it
+    spots = {}
+    for t in tasks:
+        spots.setdefault(P(t[0], t[1]), []).append(t)
+    dots = ''
+    for (a, b), same in spots.items():
+        n = len(same)
+        ring = 0 if n == 1 else min(9.0, 2.6 + 0.9 * n)
+        for k in range(n):
+            ang = 2 * math.pi * k / n
+            dots += f'<circle cx="{round(a + ring * math.cos(ang), 1)}" cy="{round(b + ring * math.sin(ang), 1)}" r="2.7"/>'
     g = round(s * 0.5, 1)
     inner = ''.join(f'M{P(a, c)[0]} {P(a, c)[1]}L{P(b, e)[0]} {P(b, e)[1]}' for a, c, b, e in walls)
-    # no count when the scene file marks nothing as movable (retail store, classroom): "0 task objects" reads as a claim
+    # no count when the scene file marks nothing as movable: "0 task objects" reads as a claim
     count = (f' · {len(tasks)} 件任务物体', f' · {len(tasks)} task object' + 's' * (len(tasks) != 1)) if tasks else ('', '')
     title = (f'Floor plan of dataset environment {nid}, {en}, {w:.1f} by {d:.1f} metres, drawn from the environment file: '
              f'{len(furn)} pieces of furniture' + (f' and {len(tasks)} task objects.' if tasks else '.'))
@@ -217,11 +231,7 @@ def main():
         cache = UsdGeom.BBoxCache(Usd.TimeCode.Default(), ['default', 'render'])
         room = (meta['real_interior_m']['x'], meta['real_interior_m']['y'], meta.get('floor_z', 0.0))
         world = st.GetDefaultPrim() or st.GetPrimAtPath('/World')
-        found = []
-        for g in world.GetChildren():
-            if not SKIP_GROUP.search(g.GetName()):
-                us = units(cache, T, g, room)
-                found += [u[:4] + (True,) for u in us] if g.GetName() == 'Objects' else us   # the dataset's task objects
+        found = units(cache, T, world, room)
         # a small piece that moves is a task object (a dot); a big one (a cabinet with doors) stays furniture
         small = lambda q: max(math.dist(q[0], q[1]), math.dist(q[1], q[2])) < 0.45
         tasks = [(sum(p[0] for p in q) / 4, sum(p[1] for p in q) / 4, z0) for _, q, z0, _, mv in found if mv and small(q)]
