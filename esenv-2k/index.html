@@ -72,6 +72,7 @@ nav.top .later sup { font-size: 11px; margin-left: 3px; }
 .btn.light { background: var(--fg, var(--ink)); color: var(--bg, var(--on-ink)); border-color: var(--fg, var(--ink)); }
 .btn.light:hover { background: var(--hot); border-color: var(--hot); color: #fff; }
 .btn[aria-disabled=true] { color: var(--mute); border-color: var(--line); background: none; cursor: default; }
+.nw { white-space: nowrap; }   /* keeps a Chinese word together where a heading wraps */
 .more { font-weight: 500; text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: 2px; white-space: nowrap; }
 .more:hover { color: var(--hot); }
 a:focus-visible, button:focus-visible { outline: 2px solid var(--hot); outline-offset: 3px; }
@@ -141,7 +142,7 @@ footer.site .row { display: flex; flex-wrap: wrap; gap: 10px 28px; border-top: 1
 .cover .slide img { transform: scale(1.04); transition: transform 7s linear; }
 .cover .slide.on img { transform: scale(1); }
 .cover::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-  background: linear-gradient(to top, rgba(0,0,0,.7), rgba(0,0,0,.26) 44%, rgba(0,0,0,0) 66%), linear-gradient(to bottom, rgba(0,0,0,.3), rgba(0,0,0,0) 20%); }
+  background: linear-gradient(to top, rgba(0,0,0,.72), rgba(0,0,0,.34) 50%, rgba(0,0,0,0) 72%), linear-gradient(to bottom, rgba(0,0,0,.3), rgba(0,0,0,0) 20%); }
 .hero { position: absolute; z-index: 2; left: max(5vw, 16px, env(safe-area-inset-left, 0px)); right: max(5vw, 16px, env(safe-area-inset-right, 0px)); bottom: calc(15vh + env(safe-area-inset-bottom, 0px)); max-width: 900px; }
 .hero h1 { font: 500 clamp(40px, 6.6vw, 104px)/1 var(--display); letter-spacing: -.045em; margin: 0 0 20px; }
 html[data-lang="zh"] .hero h1 { line-height: 1.14; letter-spacing: -.01em; }
@@ -163,13 +164,15 @@ html[data-lang="zh"] .hero h1 { line-height: 1.14; letter-spacing: -.01em; }
 .scenes .label b { font-weight: 500; font-variant-numeric: tabular-nums; opacity: .6; font-size: 12px; }
 .scenes { gap: 6px; } .scenes .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }   /* 20 tabs: bars only, names still read out */
 .scene-now { position: absolute; z-index: 3; left: max(5vw, 16px, env(safe-area-inset-left, 0px)); bottom: calc(4.5vh + 50px + env(safe-area-inset-bottom, 0px)); margin: 0; display: flex; gap: 12px; align-items: baseline; font: 500 15px/1.2 var(--text); color: #fff; }
+.scene-now { transition: opacity .3s ease; }
 .scene-now b { font-weight: 500; font-variant-numeric: tabular-nums; opacity: .6; font-size: 12px; }
 
-.hero .kicker { margin: 0 0 14px; font-size: 15px; color: #fff; opacity: .8; }
+.hero .kicker { margin: 0 0 14px; font-size: 15px; color: #fff; text-shadow: 0 1px 12px rgba(0,0,0,.55); }
 .hero h1 { font-size: clamp(64px, 12vw, 200px); line-height: .86; letter-spacing: -.065em; margin: 0 0 clamp(18px, 2vw, 30px) -.04em; }
 .intro { padding-top: clamp(40px, 5vw, 80px); }
 .intro .say { margin-top: 0; }
 
+#examples.band { padding-top: clamp(40px, 5vw, 72px); }   /* follows the cover's own bottom space */
 #examples .stage3d { margin-top: clamp(8px, 2vw, 28px); container-type: size; }
 /* Robot clips: a 16:9 box as large as the stage allows, over the 3D canvas. Rooms with a clip get a ▶ in the bar. */
 .clipbox { position: absolute; inset: 0; margin: auto; z-index: 2; width: min(100cqw, 100cqh * 16 / 9); height: min(100cqh, 100cqw * 9 / 16); border-radius: 14px; overflow: hidden; background: #0b0b0c; }
@@ -178,7 +181,6 @@ html[data-lang="zh"] .hero h1 { line-height: 1.14; letter-spacing: -.01em; }
 .clipbox .task b { font: 600 12px/1 var(--text); padding: 4px 7px; border-radius: 999px; background: rgba(255,255,255,.18); font-variant-numeric: tabular-nums; }
 .clipbox .pp { position: absolute; right: 12px; bottom: 10px; width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgba(0,0,0,.45); color: #fff; font: 600 15px/1 var(--text); cursor: pointer; }
 .clipbox .pp:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-#stagebar [data-room].clip::before { content: '▶'; font-size: .62em; margin-right: .45em; vertical-align: .15em; color: var(--hot); }
 #examples.robot .stagebar .hint { visibility: hidden; }
 @media (max-width: 760px) { #examples.robot .stage3d { height: auto; aspect-ratio: 16 / 9; } .clipbox { border-radius: 10px; } .clipbox .task { font-size: 13px; left: 10px; bottom: 10px; right: 58px; } }   /* phones: no empty band under the clip */
 .say { font: 500 clamp(22px, 2.7vw, 40px)/1.2 var(--display); letter-spacing: -.028em; max-width: 31em; margin: clamp(40px, 5vw, 80px) 0 0; }
@@ -205,7 +207,7 @@ html[data-lang="zh"] .say { line-height: 1.45; letter-spacing: -.005em; }
 .pair .paper img { object-fit: contain; }
 /* The floor plan is drawn, not a picture: an architect's plan in the page's own ink, on a plate of the band's wash. */
 .pair .plate.plan { background: var(--wash); container-type: inline-size; }
-.planbar { margin: 0 0 26px; } .planbar button { font-size: 14px; min-height: 36px; padding: 8px 0 6px; }
+.planbar { margin: clamp(28px, 3vw, 44px) 0 26px; } .planbar button { font-size: 14px; min-height: 36px; padding: 8px 0 6px; }
 @media (max-width: 760px) { .planbar > div { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; } .planbar button { flex: none; } }   /* one row that scrolls sideways */
 .pair .plate.room3d { background: none; overflow: visible; }                /* the room floats on the page, no frame */
 .pair .room3d .stage3d { height: 100%; }
@@ -279,15 +281,23 @@ html[data-lang="zh"] .part h3 { line-height: 1.3; letter-spacing: -.01em; }
 .side .vs dl > div { grid-template-columns: 4.8em minmax(0, 1fr); gap: 4px 14px; padding: 9px 0; }
 .side .vs dd { font-size: 15px; line-height: 1.5; }
 .part .body { max-width: 43em; font-size: clamp(17px, 1.3vw, 19px); line-height: 1.7; }
+/* read-more parts: no figure beside the text, so heading on top and the text across the full width */
+.readmore .part { grid-template-columns: minmax(0, 1fr); gap: clamp(16px, 2vw, 26px); }
+.readmore .part h3 br { display: none; }
+.readmore .part .body { max-width: none; font-size: clamp(16px, 1.15vw, 18px); }
+@media (min-width: 900px) { .readmore .part .body > div { columns: 2; column-gap: clamp(32px, 4.5vw, 72px); } }
 html[data-lang="zh"] .part .body { max-width: 37em; line-height: 1.95; }
+html[data-lang="zh"] .readmore .part .body { max-width: none; }
 .part .body p { margin: 0 0 1.3em; }
 .part .body p:last-child { margin: 0; }
 .part .body strong { font-weight: 600; }
 #background .headrow { align-items: start; }
 .headside figure { margin: clamp(24px, 3vw, 40px) 0 0; }
-.headside img, .vs .gen img { display: block; width: 100%; height: auto; border-radius: clamp(8px, 1vw, 14px); }
-.headside .cap, .vs .gen .cap { margin-top: 12px; }
-.vs .gen { margin: 22px 0 0; }
+.headside img, .gen img { display: block; width: 100%; height: auto; border-radius: clamp(8px, 1vw, 14px); }
+.headside .cap, .gen .cap { margin-top: 12px; }
+.vs + .gen { margin: clamp(28px, 3vw, 44px) 0 0; }
+.gen .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 760px) { .gen .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 figure.diagram { margin: clamp(36px, 4.5vw, 64px) 0 0; }
 figure.diagram .cap { margin-top: 14px; }
 details.readmore { margin-top: clamp(28px, 3vw, 44px); }
@@ -327,11 +337,11 @@ html[data-lang="zh"] .pull p { max-width: 16em; line-height: 1.3; letter-spacing
 
 
 .res { list-style: none; padding: 0; margin: clamp(32px, 4vw, 56px) 0 0; border-top: 1px solid var(--ink); }
-.res li > * { display: grid; grid-template-columns: minmax(7em, 12em) minmax(0, 1.2fr) minmax(0, 1.4fr) auto; gap: 6px 28px; align-items: baseline; padding: clamp(18px, 2.2vw, 28px) 0; border-bottom: 1px solid var(--rule); text-decoration: none; color: var(--ink); }
+.res li > * { display: grid; grid-template-columns: minmax(7em, 12em) minmax(0, 1.2fr) minmax(0, 1.4fr) 8em; gap: 6px 28px; align-items: baseline; padding: clamp(18px, 2.2vw, 28px) 0; border-bottom: 1px solid var(--rule); text-decoration: none; color: var(--ink); }
 .res small { color: var(--mute); font-size: 15px; }
 .res b { font: 500 clamp(20px, 2.2vw, 30px)/1.2 var(--display); letter-spacing: -.02em; }
 .res li > * > span { color: var(--soft); font-size: 16px; }
-.res em { font-style: normal; font-size: 13px; color: var(--mute); border: 1px solid var(--rule); border-radius: 999px; padding: 3px 11px; white-space: nowrap; }
+.res em { justify-self: end; font-style: normal; font-size: 13px; color: var(--mute); border: 1px solid var(--rule); border-radius: 999px; padding: 3px 11px; white-space: nowrap; }
 .res a em { color: var(--ink); border: 0; font-size: 24px; padding: 0; }
 .res a:hover b, .res a:hover em { color: var(--hot); }
 .citebar { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-top: 28px; }
@@ -404,7 +414,7 @@ html[data-lang="zh"] .pull p { max-width: 16em; line-height: 1.3; letter-spacing
   <div class="wrap">
     <div class="headrow">
       <h2><span class="zh">环境示例</span><span class="en">Environment examples</span></h2>
-      <p class="lede"><span class="zh">家具、电器与小物件均为独立的仿真物体，机器人可在环境中执行开合、抓取与放置。标有 ▶ 的环境附有机器人在其中执行任务的仿真录像，切换到 3D 可自行拖动查看。</span><span class="en">Furniture, appliances, and small items are separate simulated bodies, so a robot can open, pick, and place within the environment. Environments marked ▶ come with a simulation recording of a robot doing a task there; switch to 3D to turn the room yourself.</span></p>
+      <p class="lede"><span class="zh">家具、电器与小物件均为独立的仿真物体，机器人可在环境中执行开合、抓取与放置。每个环境都附有机器人在其中执行任务的仿真录像，切换到 3D 可自行拖动查看。</span><span class="en">Furniture, appliances, and small items are separate simulated bodies, so robots can open and close doors and drawers, pick objects up, and put them elsewhere. Each environment comes with a simulation recording of a robot doing a task there; switch to 3D to turn the room yourself.</span></p>
     </div>
   </div>
   <div class="stage3d" data-base="../rooms/" data-bar="stagebar" data-lazy>
@@ -439,9 +449,9 @@ html[data-lang="zh"] .pull p { max-width: 16em; line-height: 1.3; letter-spacing
     <figure class="lead"><img src="../img/blog_lead.webp" alt="A meeting room from the dataset: a long table set with a laptop, bottles, notepads and pens, blue chairs behind it and a sideboard by the wall." width="1760" height="754" loading="lazy"><figcaption class="cap"><span class="zh">数据集中的会议室环境，路径追踪渲染。桌面上的每件物品均为可单独抓取的仿真物体。</span><span class="en">The meeting-room environment from the dataset, path-traced. Every item on the table is a separate simulated object that can be picked up.</span></figcaption></figure>
     <ul class="feat">
       <li><h3><span class="zh">2,000 个环境</span><span class="en">2,000 environments</span></h3><p><span class="zh">2,000 个环境已全部构建完成，即 200 个基础环境 × 每个 10 个变体。首批开源其中 200 个（20 个基础环境 × 10 个变体），其余将陆续开源。</span><span class="en">All 2,000 environments have been built: 200 base environments × 10 variants each. The first release open-sources 200 of them (20 base environments × 10 variants); the rest will follow.</span></p></li>
-      <li><h3><span class="zh">首批开源 200 个环境</span><span class="en">200 environments in the first release</span></h3><p><span class="zh">从厨房、客厅到办公室、商店与工厂车间，每个均为完整的房间级环境。</span><span class="en">From kitchens and living rooms to offices, shops and a factory floor; each is a complete room-scale environment.</span></p></li>
+      <li><h3><span class="zh">首批开源 200 个环境</span><span class="en">200 environments in the first release</span></h3><p><span class="zh">从厨房、客厅到办公室、商店与工厂车间，每个均为完整的房间级环境。</span><span class="en">Each is a complete room-scale environment, ranging from kitchens and living rooms to offices, shops and a factory floor.</span></p></li>
       <li><h3><span class="zh">单环境 · 多任务轨迹生成</span><span class="en">One environment, multi-task trajectory generation</span></h3><p><span class="zh">同一环境可复用于多类操作任务的轨迹生成，无需为每类任务单独构建环境。</span><span class="en">Each environment can be reused to generate trajectories for multiple manipulation task types, with no need to build a separate environment per task.</span></p></li>
-      <li><h3><span class="zh">三类用途</span><span class="en">Three uses</span></h3><p><span class="zh">大模型与具身基础模型的预训练、大模型的强化学习（RL）后训练，以及模型评测。未见过的环境可用作留出测试集。</span><span class="en">Pretraining for large models and embodied foundation models, reinforcement-learning (RL) post-training for large models, and evaluation. Unseen environments serve as a held-out test set.</span></p></li>
+      <li><h3><span class="zh">三类用途</span><span class="en">Three uses</span></h3><p><span class="zh">大模型与具身基础模型的预训练、大模型的强化学习（RL）后训练，以及模型评测。未见过的环境可用作留出测试集。</span><span class="en">Pretraining for large models and embodied foundation models, reinforcement-learning (RL) post-training for large models, and evaluation. Unseen environments can serve as a held-out test set.</span></p></li>
     </ul>
       <section class="part">
         <div class="side">
@@ -473,12 +483,12 @@ html[data-lang="zh"] .pull p { max-width: 16em; line-height: 1.3; letter-spacing
 <section class="band" id="method">
   <div class="wrap">
     <div class="headrow">
-      <h2><span class="zh">从一句描述到机器人可执行任务的环境</span><span class="en">From one sentence to a robot-ready environment</span></h2>
+      <h2><span class="zh">从一句描述到机器人<span class="nw">可执行任务</span>的环境</span><span class="en">From one sentence to a robot-ready environment</span></h2>
       <p class="lede"><span class="zh">所有环境均经由同一条分阶段流水线生成，未通过物理或可达性验证的环境不予发布。</span><span class="en">Every environment is produced by the same staged pipeline. Environments that fail physics or reachability verification are not released.</span></p>
     </div>
     <div class="stagebar planbar" id="planbar"><div role="group" aria-label="Environment"><button type="button" data-room="es01" aria-pressed="false"><span class="zh">厨房与餐厅</span><span class="en">Kitchen & Dining</span></button><button type="button" data-room="es02" aria-pressed="false"><span class="zh">酒店客房</span><span class="en">Hotel Room</span></button><button type="button" data-room="es03" aria-pressed="false"><span class="zh">客厅与书房</span><span class="en">Living Room & Study</span></button><button type="button" data-room="es04" aria-pressed="false"><span class="zh">洗衣房</span><span class="en">Laundry Room</span></button><button type="button" data-room="es05" aria-pressed="true"><span class="zh">会议室</span><span class="en">Meeting Room</span></button><button type="button" data-room="es06" aria-pressed="false"><span class="zh">食堂</span><span class="en">Cafeteria</span></button><button type="button" data-room="es07" aria-pressed="false"><span class="zh">零售店</span><span class="en">Retail Store</span></button><button type="button" data-room="es08" aria-pressed="false"><span class="zh">工厂车间</span><span class="en">Factory Floor</span></button><button type="button" data-room="es09" aria-pressed="false"><span class="zh">教室</span><span class="en">Classroom</span></button><button type="button" data-room="es10" aria-pressed="false"><span class="zh">游戏室</span><span class="en">Game Room</span></button><button type="button" data-room="es12" aria-pressed="false"><span class="zh">餐厅</span><span class="en">Dining Room</span></button><button type="button" data-room="es13" aria-pressed="false"><span class="zh">茶水间</span><span class="en">Tea Room & Pantry</span></button><button type="button" data-room="es14" aria-pressed="false"><span class="zh">洗衣与布草间</span><span class="en">Laundry & Linen Room</span></button><button type="button" data-room="es15" aria-pressed="false"><span class="zh">书房</span><span class="en">Study Room</span></button><button type="button" data-room="es16" aria-pressed="false"><span class="zh">维修车间</span><span class="en">Repair Workshop</span></button><button type="button" data-room="es17" aria-pressed="false"><span class="zh">家居室内</span><span class="en">Home Interior</span></button><button type="button" data-room="es18" aria-pressed="false"><span class="zh">零售市场</span><span class="en">Retail Market</span></button><button type="button" data-room="es19" aria-pressed="false"><span class="zh">图书馆与办公室</span><span class="en">Library & Office</span></button><button type="button" data-room="es20" aria-pressed="false"><span class="zh">咖啡馆</span><span class="en">Cafe</span></button><button type="button" data-room="es21" aria-pressed="false"><span class="zh">餐馆</span><span class="en">Restaurant</span></button></div></div>
     <div class="pair">
-      <figure><div class="plate plan" data-base="../img/plans/" aria-live="polite"><svg class="plan" viewBox="0 0 640 480" role="img" aria-labelledby="plan-t"><title id="plan-t">Floor plan of dataset environment 05, Meeting Room, 5.8 by 6.3 metres, drawn from the environment file: 12 pieces of furniture and 76 task objects.</title><defs><pattern id="plan-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V5" stroke="var(--mute)" stroke-width="1"/></pattern><pattern id="plan-grid" x="137.0" y="48.8" width="31.6" height="31.6" patternUnits="userSpaceOnUse"><path d="M31.6 0H0V31.6" fill="none" stroke="var(--line)" stroke-width="1"/></pattern><clipPath id="plan-clip"><rect x="137.0" y="48.8" width="366.0" height="394.4"/></clipPath></defs><rect class="floor" x="137.0" y="48.8" width="366.0" height="394.4"/><rect class="grid" x="137.0" y="48.8" width="366.0" height="394.4"/><g clip-path="url(#plan-clip)"><g class="support"><path d="M177.8 192.1L177.8 88.5L149.2 88.5L149.2 192.1Z"/></g><g class="support"><path d="M353.7 361.9L353.7 177.4L286.3 177.4L286.3 361.9Z"/></g><g class="support"><path d="M482.0 121.5L482.0 74.6L454.7 74.6L454.7 121.5Z"/></g><g class="static"><path d="M274.3 227.7L274.3 185.4L237.0 185.4L237.0 227.7Z"/></g><g class="static"><path d="M404.9 226.7L404.9 186.4L363.8 186.4L363.8 226.7Z"/></g><g class="static"><path d="M411.9 355.3L411.9 312.1L360.6 312.1L360.6 355.3Z"/></g><g class="static"><path d="M410.0 291.3L410.0 248.0L358.7 248.0L358.7 291.3Z"/></g><g class="static"><path d="M281.3 354.4L281.3 311.2L230.0 311.2L230.0 354.4Z"/></g><g class="static"><path d="M281.3 291.3L281.3 248.0L230.0 248.0L230.0 291.3Z"/></g><g class="static"><path d="M145.1 451.1L145.1 365.9L137.7 365.9L137.7 451.1Z"/></g><g class="support"><path d="M448.7 91.0L448.7 58.5L290.0 58.5L290.0 91.0Z"/></g><g class="support"><path d="M455.0 91.1L455.0 54.5L279.6 54.5L279.6 91.1Z"/></g></g><path class="wall" d="M137.0 443.2V48.8h366.0v394.4"/><g class="task sm"><circle cx="340.2" cy="318.3" r="2.7"/><circle cx="335.9" cy="335.5" r="2.7"/><circle cx="337.0" cy="346.7" r="2.7"/><circle cx="340.2" cy="255.2" r="2.7"/><circle cx="337.3" cy="272.3" r="2.7"/><circle cx="337.0" cy="283.5" r="2.7"/><circle cx="340.2" cy="192.0" r="2.7"/><circle cx="337.0" cy="210.3" r="2.7"/><circle cx="337.0" cy="220.4" r="2.7"/><circle cx="299.8" cy="318.3" r="2.7"/><circle cx="304.2" cy="338.2" r="2.7"/><circle cx="303.0" cy="346.7" r="2.7"/><circle cx="299.8" cy="255.2" r="2.7"/><circle cx="303.0" cy="273.5" r="2.7"/><circle cx="302.4" cy="282.4" r="2.7"/><circle cx="299.8" cy="192.0" r="2.7"/><circle cx="302.8" cy="209.6" r="2.7"/><circle cx="303.0" cy="220.4" r="2.7"/><circle cx="475.2" cy="110.6" r="2.7"/><circle cx="474.3" cy="96.2" r="2.7"/><circle cx="462.6" cy="110.6" r="2.7"/><circle cx="463.1" cy="95.4" r="2.7"/><circle cx="320.0" cy="269.7" r="2.7"/><circle cx="320.0" cy="228.6" r="2.7"/><circle cx="320.0" cy="304.4" r="2.7"/><circle cx="326.3" cy="199.0" r="2.7"/><circle cx="163.5" cy="114.4" r="2.7"/><circle cx="315.0" cy="329.6" r="2.7"/><circle cx="325.0" cy="326.5" r="2.7"/><circle cx="325.0" cy="320.1" r="2.7"/><circle cx="325.0" cy="313.8" r="2.7"/><circle cx="462.0" cy="85.4" r="2.7"/><circle cx="320.0" cy="343.5" r="2.7"/><circle cx="313.7" cy="200.2" r="2.7"/><circle cx="315.6" cy="247.6" r="2.7"/><circle cx="163.5" cy="98.8" r="2.7"/><circle cx="168.8" cy="155.8" r="2.7"/><circle cx="160.8" cy="160.4" r="2.7"/><circle cx="160.8" cy="151.2" r="2.7"/><circle cx="168.8" cy="135.1" r="2.7"/><circle cx="160.8" cy="139.7" r="2.7"/><circle cx="160.8" cy="130.5" r="2.7"/><circle cx="313.2" cy="72.8" r="2.7"/><circle cx="311.1" cy="78.6" r="2.7"/><circle cx="305.8" cy="81.7" r="2.7"/><circle cx="299.7" cy="80.6" r="2.7"/><circle cx="295.7" cy="75.9" r="2.7"/><circle cx="295.7" cy="69.7" r="2.7"/><circle cx="299.7" cy="65.0" r="2.7"/><circle cx="305.8" cy="63.9" r="2.7"/><circle cx="311.1" cy="67.0" r="2.7"/><circle cx="351.3" cy="72.8" r="2.7"/><circle cx="347.3" cy="79.7" r="2.7"/><circle cx="339.3" cy="79.7" r="2.7"/><circle cx="335.3" cy="72.8" r="2.7"/><circle cx="339.3" cy="65.9" r="2.7"/><circle cx="347.3" cy="65.9" r="2.7"/><circle cx="398.4" cy="72.8" r="2.7"/><circle cx="396.3" cy="78.6" r="2.7"/><circle cx="391.0" cy="81.7" r="2.7"/><circle cx="384.9" cy="80.6" r="2.7"/><circle cx="380.9" cy="75.9" r="2.7"/><circle cx="380.9" cy="69.7" r="2.7"/><circle cx="384.9" cy="65.0" r="2.7"/><circle cx="391.0" cy="63.9" r="2.7"/><circle cx="396.3" cy="67.0" r="2.7"/><circle cx="439.4" cy="72.8" r="2.7"/><circle cx="437.3" cy="78.6" r="2.7"/><circle cx="432.0" cy="81.7" r="2.7"/><circle cx="425.9" cy="80.6" r="2.7"/><circle cx="421.9" cy="75.9" r="2.7"/><circle cx="421.9" cy="69.7" r="2.7"/><circle cx="425.9" cy="65.0" r="2.7"/><circle cx="432.0" cy="63.9" r="2.7"/><circle cx="437.3" cy="67.0" r="2.7"/><circle cx="474.1" cy="110.5" r="2.7"/></g><text class="lbl sub zh" x="82.0" y="30" text-anchor="start">会议室 · 数据集环境 05</text><text class="lbl sub en" x="82.0" y="30" text-anchor="start">Meeting Room · dataset environment 05</text><text class="lbl sub zh" x="558.0" y="30" text-anchor="end">5.8 × 6.3 米 · 76 件任务物体</text><text class="lbl sub en" x="558.0" y="30" text-anchor="end">5.8 × 6.3 m · 76 task objects</text><g class="north"><path transform="rotate(-90 610 455)" d="M610 465V445M605.5 450.5L610 445l4.5 5.5"/><text class="lbl sub zh" x="592" y="459" text-anchor="middle">北</text><text class="lbl sub en" x="592" y="459" text-anchor="middle">N</text></g></svg></div><figcaption class="cap"><span class="zh">根据环境文件中的物体位置绘制：</span><span class="en">Drawn from object positions in the environment file:</span> <span class="key"><i class="k-sup"></i><span class="zh">承载任务物体的家具</span><span class="en">furniture supporting task objects</span></span><span class="key"><i class="k-sta"></i><span class="zh">静态家具</span><span class="en">static furniture</span></span><span class="key"><i class="k-task"></i><span class="zh">任务物体</span><span class="en">task object</span></span><span class="key"><i class="k-front"></i><span class="zh">正面</span><span class="en">front</span></span></figcaption></figure>
+      <figure><div class="plate plan" data-base="../img/plans/" aria-live="polite"><svg class="plan" viewBox="0 0 640 480" role="img" aria-labelledby="plan-t"><title id="plan-t">Floor plan of dataset environment 05, Meeting Room, 5.8 by 6.3 metres, drawn from the environment file: 12 pieces of furniture and 76 task objects.</title><defs><pattern id="plan-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V5" stroke="var(--mute)" stroke-width="1"/></pattern><pattern id="plan-grid" x="137.0" y="48.8" width="31.6" height="31.6" patternUnits="userSpaceOnUse"><path d="M31.6 0H0V31.6" fill="none" stroke="var(--line)" stroke-width="1"/></pattern><clipPath id="plan-clip"><rect x="137.0" y="48.8" width="366.0" height="394.4"/></clipPath></defs><rect class="floor" x="137.0" y="48.8" width="366.0" height="394.4"/><rect class="grid" x="137.0" y="48.8" width="366.0" height="394.4"/><g clip-path="url(#plan-clip)"><g class="support"><path d="M177.8 192.1L177.8 88.5L149.2 88.5L149.2 192.1Z"/></g><g class="support"><path d="M353.7 361.9L353.7 177.4L286.3 177.4L286.3 361.9Z"/></g><g class="support"><path d="M482.0 121.5L482.0 74.6L454.7 74.6L454.7 121.5Z"/></g><g class="static"><path d="M274.3 227.7L274.3 185.4L237.0 185.4L237.0 227.7Z"/></g><g class="static"><path d="M404.9 226.7L404.9 186.4L363.8 186.4L363.8 226.7Z"/></g><g class="static"><path d="M411.9 355.3L411.9 312.1L360.6 312.1L360.6 355.3Z"/></g><g class="static"><path d="M410.0 291.3L410.0 248.0L358.7 248.0L358.7 291.3Z"/></g><g class="static"><path d="M281.3 354.4L281.3 311.2L230.0 311.2L230.0 354.4Z"/></g><g class="static"><path d="M281.3 291.3L281.3 248.0L230.0 248.0L230.0 291.3Z"/></g><g class="static"><path d="M145.1 451.1L145.1 365.9L137.7 365.9L137.7 451.1Z"/></g><g class="support"><path d="M448.7 91.0L448.7 58.5L290.0 58.5L290.0 91.0Z"/></g><g class="support"><path d="M455.0 91.1L455.0 54.5L279.6 54.5L279.6 91.1Z"/></g></g><path class="wall" d="M137.0 443.2V48.8h366.0v394.4"/><g class="task sm"><circle cx="340.2" cy="318.3" r="2.7"/><circle cx="335.9" cy="335.5" r="2.7"/><circle cx="337.0" cy="346.7" r="2.7"/><circle cx="340.2" cy="255.2" r="2.7"/><circle cx="337.3" cy="272.3" r="2.7"/><circle cx="337.0" cy="283.5" r="2.7"/><circle cx="340.2" cy="192.0" r="2.7"/><circle cx="337.0" cy="210.3" r="2.7"/><circle cx="337.0" cy="220.4" r="2.7"/><circle cx="299.8" cy="318.3" r="2.7"/><circle cx="304.2" cy="338.2" r="2.7"/><circle cx="303.0" cy="346.7" r="2.7"/><circle cx="299.8" cy="255.2" r="2.7"/><circle cx="303.0" cy="273.5" r="2.7"/><circle cx="302.4" cy="282.4" r="2.7"/><circle cx="299.8" cy="192.0" r="2.7"/><circle cx="302.8" cy="209.6" r="2.7"/><circle cx="303.0" cy="220.4" r="2.7"/><circle cx="475.2" cy="110.6" r="2.7"/><circle cx="474.3" cy="96.2" r="2.7"/><circle cx="462.6" cy="110.6" r="2.7"/><circle cx="463.1" cy="95.4" r="2.7"/><circle cx="320.0" cy="269.7" r="2.7"/><circle cx="320.0" cy="228.6" r="2.7"/><circle cx="320.0" cy="304.4" r="2.7"/><circle cx="326.3" cy="199.0" r="2.7"/><circle cx="163.5" cy="114.4" r="2.7"/><circle cx="315.0" cy="329.6" r="2.7"/><circle cx="325.0" cy="326.5" r="2.7"/><circle cx="325.0" cy="320.1" r="2.7"/><circle cx="325.0" cy="313.8" r="2.7"/><circle cx="462.0" cy="85.4" r="2.7"/><circle cx="320.0" cy="343.5" r="2.7"/><circle cx="313.7" cy="200.2" r="2.7"/><circle cx="315.6" cy="247.6" r="2.7"/><circle cx="163.5" cy="98.8" r="2.7"/><circle cx="168.8" cy="155.8" r="2.7"/><circle cx="160.8" cy="160.4" r="2.7"/><circle cx="160.8" cy="151.2" r="2.7"/><circle cx="168.8" cy="135.1" r="2.7"/><circle cx="160.8" cy="139.7" r="2.7"/><circle cx="160.8" cy="130.5" r="2.7"/><circle cx="313.2" cy="72.8" r="2.7"/><circle cx="311.1" cy="78.6" r="2.7"/><circle cx="305.8" cy="81.7" r="2.7"/><circle cx="299.7" cy="80.6" r="2.7"/><circle cx="295.7" cy="75.9" r="2.7"/><circle cx="295.7" cy="69.7" r="2.7"/><circle cx="299.7" cy="65.0" r="2.7"/><circle cx="305.8" cy="63.9" r="2.7"/><circle cx="311.1" cy="67.0" r="2.7"/><circle cx="351.3" cy="72.8" r="2.7"/><circle cx="347.3" cy="79.7" r="2.7"/><circle cx="339.3" cy="79.7" r="2.7"/><circle cx="335.3" cy="72.8" r="2.7"/><circle cx="339.3" cy="65.9" r="2.7"/><circle cx="347.3" cy="65.9" r="2.7"/><circle cx="398.4" cy="72.8" r="2.7"/><circle cx="396.3" cy="78.6" r="2.7"/><circle cx="391.0" cy="81.7" r="2.7"/><circle cx="384.9" cy="80.6" r="2.7"/><circle cx="380.9" cy="75.9" r="2.7"/><circle cx="380.9" cy="69.7" r="2.7"/><circle cx="384.9" cy="65.0" r="2.7"/><circle cx="391.0" cy="63.9" r="2.7"/><circle cx="396.3" cy="67.0" r="2.7"/><circle cx="439.4" cy="72.8" r="2.7"/><circle cx="437.3" cy="78.6" r="2.7"/><circle cx="432.0" cy="81.7" r="2.7"/><circle cx="425.9" cy="80.6" r="2.7"/><circle cx="421.9" cy="75.9" r="2.7"/><circle cx="421.9" cy="69.7" r="2.7"/><circle cx="425.9" cy="65.0" r="2.7"/><circle cx="432.0" cy="63.9" r="2.7"/><circle cx="437.3" cy="67.0" r="2.7"/><circle cx="474.1" cy="110.5" r="2.7"/></g><text class="lbl sub zh" x="82.0" y="30" text-anchor="start">会议室 · 数据集环境 05</text><text class="lbl sub en" x="82.0" y="30" text-anchor="start">Meeting Room · dataset environment 05</text><text class="lbl sub zh" x="558.0" y="30" text-anchor="end">5.8 × 6.3 米 · 76 件任务物体</text><text class="lbl sub en" x="558.0" y="30" text-anchor="end">5.8 × 6.3 m · 76 task objects</text><g class="north"><path transform="rotate(-90 610 455)" d="M610 465V445M605.5 450.5L610 445l4.5 5.5"/><text class="lbl sub zh" x="592" y="459" text-anchor="middle">北</text><text class="lbl sub en" x="592" y="459" text-anchor="middle">N</text></g></svg></div><figcaption class="cap"><span class="zh">根据环境文件中的物体位置绘制：</span><span class="en">Drawn from object positions in the environment file:</span> <span class="key"><i class="k-sup"></i><span class="zh">承载任务物体的家具</span><span class="en">furniture supporting task objects</span></span><span class="key"><i class="k-sta"></i><span class="zh">静态家具</span><span class="en">static furniture</span></span><span class="key"><i class="k-task"></i><span class="zh">任务物体</span><span class="en">task object</span></span></figcaption></figure>
       <figure><div class="plate room3d"><div class="stage3d" data-base="../rooms/" data-bar="planbar" data-lazy><canvas tabindex="0" role="img" aria-label="The environment picked above, in 3D. Drag to turn it."></canvas><p class="status"></p></div></div><figcaption class="cap"><span class="zh">该环境的 3D 视图，从平面图的左下角看过去，离你最近的两面墙已隐去。拖动可旋转。这些环境来自数据集，为网页做了简化和光照烘焙，颜色和细节与源文件略有差异。</span><span class="en">This environment in 3D, seen from the bottom-left corner of the plan, with the two walls nearest you hidden. Drag to rotate. These environments are from the dataset, simplified and light-baked for the web, so colour and detail differ slightly from the source files.</span></figcaption></figure>
     </div>
     <ol class="num c4">
@@ -488,8 +498,8 @@ html[data-lang="zh"] .pull p { max-width: 16em; line-height: 1.3; letter-spacing
       <li><h3><span class="zh">验证与打包</span><span class="en">Verify and package</span></h3><p><span class="zh">使用 CuRobo 检查可达性，在 Isaac Sim 中通过重力稳定性检验（PhysX，120 Hz、360 步），审计通过后签发环境包。</span><span class="en">Reachability is checked with CuRobo, the environment passes a gravity stability check in Isaac Sim (PhysX, 120 Hz, 360 steps), and the environment package is signed off after passing an audit.</span></p></li>
     </ol>
     <div class="notes">
-      <div><h3><span class="zh">所有可移动物体均可抓取</span><span class="en">Every movable object is graspable</span></h3><p><span class="zh">每个可移动刚体自带至少 128 个经过校验的抓取位姿，操作任务无需额外标注。</span><span class="en">Each movable rigid object ships with at least 128 validated grasp poses, so manipulation tasks need no additional annotation.</span></p></div>
-      <div><h3><span class="zh">可达性基于真实机器人模型验证</span><span class="en">Reachability is verified against a real robot model</span></h3><p><span class="zh">严格模式下，目标机器人的逆运动学解必须能够到达任务物体，环境方可通过。</span><span class="en">In strict mode, an environment passes only if the target robot's inverse kinematics can reach the task objects.</span></p></div>
+      <div><h3><span class="zh">所有可移动刚体均可抓取</span><span class="en">Every movable rigid object is graspable</span></h3><p><span class="zh">每个可移动刚体自带至少 128 个经过校验的抓取位姿，操作任务无需额外标注。</span><span class="en">Each movable rigid object ships with at least 128 validated grasp poses, so manipulation tasks need no additional annotation.</span></p></div>
+      <div><h3><span class="zh">可达性基于真实机器人模型验证</span><span class="en">Reachability is verified against a real robot model</span></h3><p><span class="zh">严格模式下，目标机器人必须存在能够到达各任务物体的可行逆运动学解，环境方可通过。</span><span class="en">In strict mode, an environment passes only if the target robot has a feasible inverse-kinematics solution for reaching each task object.</span></p></div>
     </div>
   </div>
 </section>
@@ -497,7 +507,7 @@ html[data-lang="zh"] .pull p { max-width: 16em; line-height: 1.3; letter-spacing
 <section class="band wash" id="background">
   <div class="wrap">
     <div class="headrow">
-      <h2><span class="zh">机器人智能体的瓶颈<br>在于环境</span><span class="en">Environments are the bottleneck for robot agents</span></h2>
+      <h2><span class="zh"><span class="nw">机器人智能体</span>的瓶颈<br>在于环境</span><span class="en">Environments are the bottleneck for robot agents</span></h2>
       <div class="headside">
         <p class="lede"><span class="zh">机器人智能体在受几何与物理规律约束的环境中行动，因此需要大规模、可交互、且能验证任务结果的仿真环境。</span><span class="en">Robot agents act in a world governed by geometry and physics, so they need simulation environments that are large in scale, interactive, and able to verify task outcomes.</span></p>
         <figure>
@@ -577,12 +587,12 @@ html[data-lang="zh"] .pull p { max-width: 16em; line-height: 1.3; letter-spacing
               <div><dt><span class="zh">优势</span><span class="en">Strength</span></dt><dd><span class="zh">可指定物体及其位置、朝向与相互关系，按需补充稀缺环境，边际成本低。</span><span class="en">Objects and their positions, orientations, and relations can be specified; rare environments can be added on demand at low marginal cost.</span></dd></div>
               <div><dt><span class="zh">挑战</span><span class="en">Challenge</span></dt><dd><span class="zh">资产几何、空间关系、碰撞体与物理属性均须正确，机器人才能在环境中执行任务。</span><span class="en">Asset geometry, spatial relations, collision geometry, and physical properties must all be correct before a robot can execute tasks in the environment.</span></dd></div>
             </dl>
-            <figure class="gen">
-            <div class="tiles"><figure><img src="../img/blog_var_01.webp" alt="Meeting room variant 1: pale tiled floor, dark red table" width="560" height="315" loading="lazy"></figure><figure><img src="../img/blog_var_02.webp" alt="Meeting room variant 2: wooden plank floor, lighter table" width="560" height="315" loading="lazy"></figure><figure><img src="../img/blog_var_04.webp" alt="Meeting room variant 4: yellow parquet floor, black table" width="560" height="315" loading="lazy"></figure><figure><img src="../img/blog_var_10.webp" alt="Meeting room variant 10: patterned floor, pale table" width="560" height="315" loading="lazy"></figure></div>
-            <figcaption class="cap"><span class="zh">同一会议室环境的四个变体，地板材质、家具款式与物体摆放各不相同。</span><span class="en">Four variants of the same meeting room, differing in floor material, furniture models, and object placement.</span></figcaption>
-            </figure>
           </div>
         </div>
+        <figure class="gen">
+            <div class="tiles"><figure><img src="../img/blog_var_01.webp" alt="Meeting room variant 1: pale tiled floor, dark red table" width="560" height="315" loading="lazy"></figure><figure><img src="../img/blog_var_02.webp" alt="Meeting room variant 2: wooden plank floor, lighter table" width="560" height="315" loading="lazy"></figure><figure><img src="../img/blog_var_04.webp" alt="Meeting room variant 4: yellow parquet floor, black table" width="560" height="315" loading="lazy"></figure><figure><img src="../img/blog_var_10.webp" alt="Meeting room variant 10: patterned floor, pale table" width="560" height="315" loading="lazy"></figure></div>
+            <figcaption class="cap"><span class="zh">同一会议室环境的四个变体，地板材质、家具款式与物体摆放各不相同。</span><span class="en">Four variants of the same meeting room, differing in floor material, furniture models, and object placement.</span></figcaption>
+        </figure>
     </figure>
     <details class="readmore"><summary><span class="zh">展开阅读完整论述</span><span class="en">Read the full argument</span></summary>
       <section class="part">
@@ -717,7 +727,8 @@ html[data-lang="zh"] .pull p { max-width: 16em; line-height: 1.3; letter-spacing
     }
     cur = i; slides[i].classList.add('on'); btns[i].setAttribute('aria-selected', 'true');
     for (const k of [i, (i + 1) % SCENES.length, (i + 2) % SCENES.length]) if (!SCENES[k].img.src) SCENES[k].img.src = `${MEDIA}${SCENES[k].id}.jpg`;   // load this still and the next two only (2560 wide: a portrait phone crops it to full height)
-    now.innerHTML = `<b>${String(i + 1).padStart(2, '0')} / ${SCENES.length}</b>${T(SCENES[i].zh, SCENES[i].en)}`;
+    const label = `<b>${String(i + 1).padStart(2, '0')} / ${SCENES.length}</b>${T(SCENES[i].zh, SCENES[i].en)}`;   // swapped mid-crossfade, with the picture
+    clearTimeout(now.t); if (now.innerHTML) { now.style.opacity = 0; now.t = setTimeout(() => { now.innerHTML = label; now.style.opacity = 1; }, 350); } else now.innerHTML = label;
     const v = SCENES[i].v; t0 = performance.now(); dur = DWELL;
     if (v) {
       v.preload = 'auto'; try { v.currentTime = 0; } catch (e) { /* not ready yet */ }
@@ -754,19 +765,19 @@ html[data-lang="zh"] .pull p { max-width: 16em; line-height: 1.3; letter-spacing
     es01: { zh: '把餐桌上的物品放进台面的收纳箱', en: 'Putting an item from the dining table into a bin on the counter' },
     es02: { zh: '把书桌上的小物件放进托盘', en: 'Putting a small item from the desk into a tray' },
     es03: { zh: '整理茶几上的物品', en: 'Tidying the items on the coffee table' },
-    es04: { zh: '在货架上整理叠好的毛巾', en: 'Rearranging folded towels on the shelf' },
+    es04: { zh: '调整货架上白色包装盒的位置', en: 'Repositioning white packages on a shelf' },
     es05: { zh: '整理会议桌上的物品', en: 'Tidying the items on the meeting table' },
     es06: { zh: '把杯子放到餐盘上', en: 'Putting a cup onto a meal tray' },
-    es07: { zh: '从货架上取商品', en: 'Taking a product from a shelf' },
+    es07: { zh: '调整货架上商品的位置', en: 'Straightening a product on a shelf' },
     es08: { zh: '从工作台上拿起工具', en: 'Picking up a tool from the workbench' },
-    es09: { zh: '把书本放到课桌上', en: 'Placing a book on a desk' },
+    es09: { zh: '调整课桌上书本的位置', en: 'Repositioning a book on a desk' },
     es10: { zh: '拿起桌上的物品', en: 'Picking up an item from the table' },
     es12: { x: 3, zh: '在圆桌上摆放餐具', en: 'Setting places at the round table' },
-    es13: { x: 3, zh: '把杯子放到托盘上', en: 'Putting a cup onto a tray' },
+    es13: { x: 3, zh: '向托盘上的玻璃杯中倒入液体', en: 'Pouring into a glass on a tray' },
     es14: { x: 3, zh: '把台面上的物品放进托盘', en: 'Putting an item from the counter into a tray' },
     es15: { x: 1.5, zh: '拉开文件柜的抽屉', en: 'Opening a filing-cabinet drawer' },
     es16: { x: 2, zh: '拉开壁挂储物箱的抽屉', en: 'Opening the drawer of a wall-mounted box' },
-    es17: { x: 3, zh: '整理书桌上的收纳盒', en: 'Tidying the storage boxes on a desk' },
+    es17: { x: 3, zh: '把书桌上的小物件搬到茶几上', en: 'Carrying a small item from the desk to the coffee table' },
     es18: { x: 4, zh: '把商品从柜台搬到货架', en: 'Carrying an item from the counter to a shelf' },
     es19: { x: 4, zh: '把物品从书桌拿到木桌上', en: 'Taking an item from the desk to the wooden table' },
     es20: { x: 3, zh: '在吧台上移动咖啡杯', en: 'Moving a coffee cup along the counter' },
@@ -817,6 +828,7 @@ html[data-lang="zh"] .pull p { max-width: 16em; line-height: 1.3; letter-spacing
 // tools/make_plans.py (img/plans/<id>.svg), fetched on first use; es05's is inlined by build.py.
 {
   const plate = document.querySelector('#method .plate.plan'), cache = { es05: plate.innerHTML };
+  const T = (zh, en) => `<span class="zh">${zh}</span><span class="en">${en}</span>`;
   let want = 'es05';
   document.getElementById('planbar').addEventListener('click', async (e) => {
     const id = e.target.closest('[data-room]')?.dataset.room;
@@ -825,9 +837,14 @@ html[data-lang="zh"] .pull p { max-width: 16em; line-height: 1.3; letter-spacing
     e.target.closest('[data-room]').scrollIntoView({ block: 'nearest', inline: 'nearest' });
     try {
       cache[id] ??= await fetch(`${plate.dataset.base}${id}.svg`).then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); });
-    } catch (err) { console.warn('floor plan', id, err); return; }   // the old plan stays up; the 3D room still switches
+    } catch (err) { console.warn('floor plan', id, err); if (want === id) plate.innerHTML = `<p class="status">${T('平面图加载失败', 'Floor plan unavailable')}</p>`; return; }
     if (want === id) plate.innerHTML = cache[id];      // a later click wins
   });
+  const pb = document.getElementById('planbar'), asked = new URLSearchParams(location.search).get('room');
+  const start = (asked && pb.querySelector(`[data-room="${CSS.escape(asked)}"]`)) || pb.querySelector('[aria-pressed="true"]');
+  if (start && start.dataset.room !== want) start.click();          // ?room= opens plan and 3D on the same room
+  const row = pb.firstElementChild;                                  // phones: the row scrolls; show the active room
+  if (start && row.scrollWidth > row.clientWidth) row.scrollLeft = start.offsetLeft - (row.clientWidth - start.offsetWidth) / 2;
 }
 </script>
 <script>{ const root = document.documentElement; document.querySelectorAll('.lang').forEach((b) => b.addEventListener('click', () => { const l = root.dataset.lang === 'zh' ? 'en' : 'zh'; root.dataset.lang = l; root.lang = l === 'zh' ? 'zh-CN' : 'en'; try { localStorage.setItem('es-lang', l); } catch (e) {} })); }</script><script>{ const r = document.documentElement; const apply = (t) => { r.dataset.theme = t; r.classList.toggle('light', t === 'light'); }; const set = (t) => { if (window.esSetTheme) { window.esSetTheme(t); return; } apply(t); try { localStorage.setItem('es-theme', t); } catch (e) {} document.dispatchEvent(new CustomEvent('es-theme', { detail: t })); }; document.querySelectorAll('.themebtn').forEach((b) => b.addEventListener('click', () => set(r.dataset.theme === 'dark' ? 'light' : 'dark'))); addEventListener('storage', (e) => { if (e.key === 'es-theme' && (e.newValue === 'light' || e.newValue === 'dark') && !window.esSetTheme) { apply(e.newValue); document.dispatchEvent(new CustomEvent('es-theme', { detail: e.newValue })); } }); }</script>

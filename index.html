@@ -77,6 +77,7 @@ html[data-lang="zh"] h1 { letter-spacing: -.01em; line-height: 1.05; }
 .panel p { margin: 0; font-size: 17px; color: var(--soft); max-width: 30em; }
 .panel .note { margin-top: 8px; font-size: 13px; color: var(--mute); }
 .panel.in h1 { font-size: clamp(34px, 4.6vw, 68px); }                    /* inside a room the picture is the room; its name stays small */
+.panel.home { max-width: min(52em, calc(100% - var(--gl) - var(--gr))); }   /* the headline keeps its two lines at the 84px cap */
 .panel.home h1 { font-size: clamp(38px, 5.4vw, 84px); line-height: .98; letter-spacing: -.045em; margin-bottom: 18px; }
 html[data-lang="zh"] .panel.home h1 { line-height: 1.14; letter-spacing: -.01em; }
 .panel .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; margin-top: 20px; pointer-events: auto; }
@@ -167,6 +168,7 @@ nav.top .later sup { font-size: 11px; margin-left: 3px; }
 .btn.light { background: var(--fg, var(--ink)); color: var(--bg, var(--on-ink)); border-color: var(--fg, var(--ink)); }
 .btn.light:hover { background: var(--hot); border-color: var(--hot); color: #fff; }
 .btn[aria-disabled=true] { color: var(--mute); border-color: var(--line); background: none; cursor: default; }
+.nw { white-space: nowrap; }   /* keeps a Chinese word together where a heading wraps */
 .more { font-weight: 500; text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: 2px; white-space: nowrap; }
 .more:hover { color: var(--hot); }
 a:focus-visible, button:focus-visible { outline: 2px solid var(--hot); outline-offset: 3px; }
@@ -269,7 +271,7 @@ section.engine3 { position: relative; height: 430vh; scroll-margin-top: 0; }
 .figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 24px clamp(24px, 4vw, 64px); align-items: end; border-top: 1px solid var(--ink); padding-top: 24px; margin-top: clamp(32px, 4vw, 56px); }
 .figs b { display: block; font: 500 clamp(44px, 6.4vw, 96px)/1 var(--display); letter-spacing: -.05em; white-space: nowrap; }
 .figs div > span { display: block; margin-top: 8px; color: var(--soft); font-size: 16px; }
-@media (max-width: 760px) { .figs b { font-size: 34px; letter-spacing: -.04em; } .figs { column-gap: 16px; } }
+@media (max-width: 760px) { .figs b { font-size: 34px; letter-spacing: -.04em; } .figs { column-gap: 16px; align-items: start; } }
 @media (max-width: 900px) { .figs { grid-template-columns: repeat(3, minmax(0, 1fr)); } .figs .btn { grid-column: 1 / -1; justify-self: start; } }
 @media (max-width: 760px) {
   .engine3 .e3stage { inset: 14% 0 42% 0; }
@@ -279,7 +281,7 @@ section.engine3 { position: relative; height: 430vh; scroll-margin-top: 0; }
   .engine3 ol button { padding: 9px 0; }
   .table4 { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-inline: 0; }
 }
-@media (prefers-reduced-motion: reduce) { .engine3 ol button, .engine3 ol p, .engine3 ol .ref { transition: none; } .engine3 { height: auto; } .engine3 .pin { position: relative; } }
+@media (prefers-reduced-motion: reduce) { .engine3 ol button, .engine3 ol p, .engine3 ol .ref { transition: none; } section.engine3 { height: auto; } .engine3 .pin { position: relative; } }
 </style>
 <script>{ let l = new URLSearchParams(location.search).get('lang'); try { if (l === 'zh' || l === 'en') localStorage.setItem('es-lang', l); else l = localStorage.getItem('es-lang'); } catch (e) {} if (l !== 'zh' && l !== 'en') l = 'en'; document.documentElement.dataset.lang = l; document.documentElement.lang = l === 'zh' ? 'zh-CN' : 'en'; }</script><script>{ const r = document.documentElement; let t = new URLSearchParams(location.search).get('theme'); try { t = t || localStorage.getItem('es-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = r.dataset.theme; if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; r.dataset.theme = t; r.classList.toggle('light', t === 'light'); }</script>
 <nav class="top" id="nav" aria-label="Site">
@@ -323,8 +325,8 @@ section.engine3 { position: relative; height: 430vh; scroll-margin-top: 0; }
 <section class="band" id="esenv">
   <div class="wrap">
     <div class="headrow">
-      <h2><span class="zh">ESEnv-2k：<br>开箱即用的仿真环境</span><span class="en">ESEnv-2k: simulation-ready environments</span></h2>
-      <p class="lede"><span class="zh">所有物体均配有碰撞体，可移动物体带有抓取标注，每个环境均通过物理稳定性与机器人可达性验证。单个环境可支撑多类任务的轨迹生成。</span><span class="en">Every object has collision geometry, movable objects carry grasp annotations, and every environment is verified for physical stability and robot reachability. A single environment supports trajectory generation across multiple task types.</span></p>
+      <h2><span class="zh">ESEnv-2k：<br>开箱即用的<span class="nw">仿真环境</span></span><span class="en">ESEnv-2k: simulation-ready environments</span></h2>
+      <p class="lede"><span class="zh">所有物体均配有碰撞体，可移动物体带有抓取标注，每个环境均通过物理稳定性与机器人可达性验证。单个环境可支撑多类任务的轨迹生成。</span><span class="en">Every object has collision geometry, movable rigid objects carry grasp annotations, and every environment is verified for physical stability and robot reachability. A single environment supports trajectory generation across multiple task types.</span></p>
     </div>
   </div>
   <div class="stage3d" data-base="rooms/" data-bar="stagebar" data-lazy>
@@ -364,7 +366,7 @@ section.engine3 { position: relative; height: 430vh; scroll-margin-top: 0; }
   <div class="wrap">
     <p class="logo">EmbodiedSmith Lab</p>
     <p><span class="zh">ESEnv-2k 是实验室继 EmbodiedSmith 引擎论文之后的第二个项目。</span><span class="en">ESEnv-2k is the lab's second project, after the EmbodiedSmith engine paper.</span></p>
-    <p><span class="zh">封面小镇中的 20 个房间及页面中可旋转查看的房间，均为 ESEnv-2k 数据集中的环境。</span><span class="en">The 20 rooms in the cover town and the rotatable room on this page are all environments from the ESEnv-2k dataset.</span></p>
+    <p><span class="zh">封面小镇和交互式查看器中展示的是同样的 20 个环境，均来自 ESEnv-2k 数据集。</span><span class="en">The cover town and the interactive viewer show the same 20 environments, all from the ESEnv-2k dataset.</span></p>
     <div class="row"><a href="esenv-2k/">ESEnv-2k</a><a href="https://arxiv.org/abs/2610.07969"><span class="zh">论文</span><span class="en">Paper</span> ↗</a></div>
   </div>
 </footer>
@@ -855,7 +857,9 @@ const TEXT = {
   title: $('title').innerHTML,                                      // the page's own headline, shown whenever no room is in front
   lead: COVER ? $('lead').innerHTML : T('你正位于广场，四周是各个环境。拖动可环顾四周，选择一个房间即可进入。', 'You are on the plaza, surrounded by the rooms. Drag to look around, and pick a room to enter.'),
   above: T('俯瞰整个世界。选择一个房间进入，或返回广场。', 'The whole world from above. Pick a room to enter, or return to the plaza.'),
-  room: T('你已进入房间。拖动可环顾，滚轮或 W\u00a0A\u00a0S\u00a0D 可移动；一直向外走，穿过墙面即可回到室外。', 'You are inside the room. Drag to look around, scroll or use W\u00a0A\u00a0S\u00a0D to move. Keep walking and you pass through a wall, back outside.'),
+  room: matchMedia('(hover: none) and (pointer: coarse)').matches
+    ? T('你已进入房间。单指环顾，双指张合前后走动；一直向外走，穿过墙面即可回到室外。', 'You are inside the room. Drag to look around, pinch to walk. Keep walking and you pass through a wall, back outside.')
+    : T('你已进入房间。拖动可环顾，滚轮或 W\u00a0A\u00a0S\u00a0D 可移动；一直向外走，穿过墙面即可回到室外。', 'You are inside the room. Drag to look around, scroll or use W\u00a0A\u00a0S\u00a0D to move. Keep walking and you pass through a wall, back outside.'),
   note: T('以上为数据集中的环境，为适配网页做了减面与光照烘焙。', 'These are environments from the dataset, simplified and light-baked for the web.'),
 };
 $('lead').innerHTML = TEXT.lead;
@@ -1628,13 +1632,14 @@ if (!COVER) {
 }
 let shown = '';
 function setActive(r) {
-  const key = r ? r.id : above ? 'above' : 'plaza';
+  const walking = !!(r && tween);                  // still crossing the plaza: say so until it arrives
+  const key = r ? r.id + (walking ? ':walk' : '') : above ? 'above' : 'plaza';
   if (key === shown) return;
   shown = key; active = r;
   rooms.forEach((x) => x.btn?.setAttribute('aria-pressed', String(x === r)));
   plazaBtn?.setAttribute('aria-pressed', String(key === 'plaza'));
   $('title').innerHTML = r ? T(r.zh, r.en) : TEXT.title;
-  $('lead').innerHTML = r ? TEXT.room : above ? TEXT.above : TEXT.lead;
+  $('lead').innerHTML = r ? (walking ? T(`正在前往${r.zh}…`, `Walking to ${r.en}…`) : TEXT.room) : above ? TEXT.above : TEXT.lead;
   if (!COVER) $('home').innerHTML = key === 'above' ? T('返回广场', 'Back to the plaza') : T('俯瞰', 'View from above');
   $('title').parentElement.classList.toggle('in', !!r);
   if (r) r.btn?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: reduce ? 'auto' : 'smooth' });

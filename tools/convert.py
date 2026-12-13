@@ -575,6 +575,15 @@ def stage_prep():
         if l.data.type == 'SUN':
             d = l.matrix_world.to_3x3() @ Vector((0, 0, -1))
             log("sun direction", tuple(round(v, 2) for v in d), "angle", round(math.degrees(l.data.angle), 1))
+    fill = float(OPT.get("fill", 0))         # --fill W: Arena scenes (13-16) ship with one weak lamp or none; add a ceiling panel
+    if fill > 0:
+        ld = bpy.data.lights.new("fill_ceiling", 'AREA')
+        ld.shape, ld.size, ld.size_y = 'RECTANGLE', 0.6 * (IX1 - IX0), 0.6 * (IY1 - IY0)
+        ld.energy, ld.color = fill, (1.0, 0.96, 0.9)
+        lo = bpy.data.objects.new("fill_ceiling", ld)
+        lo.location = ((IX0 + IX1) / 2, (IY0 + IY1) / 2, FZ + H - 0.05)   # area lights shine down -z
+        scene.collection.objects.link(lo)
+        lights.append(lo)
     log("lights", [(l.name, l.data.type, round(l.data.energy, 1)) for l in lights])
     w = bpy.data.worlds.new("World")
     scene.world = w
