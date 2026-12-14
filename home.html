@@ -54,7 +54,7 @@ section.engine3 { position: relative; height: 260vh; scroll-margin-top: 0; }
 .engine3 ol .ref:hover { text-decoration: underline; }
 .table4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: clamp(32px, 4vw, 64px) -1% 0; }
 .table4 img { display: block; width: 106%; max-width: none; margin-left: -3%; height: auto; }
-.figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) auto; gap: 24px clamp(24px, 4vw, 64px); align-items: end; border-top: 1px solid var(--ink); padding-top: 24px; margin-top: clamp(32px, 4vw, 56px); }
+.figs { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px clamp(24px, 4vw, 64px); align-items: end; border-top: 1px solid var(--ink); padding-top: 24px; margin-top: clamp(32px, 4vw, 56px); }
 .figs b { display: block; font: 500 clamp(44px, 6.4vw, 96px)/1 var(--display); letter-spacing: -.05em; white-space: nowrap; }
 .figs div > span { display: block; margin-top: 8px; color: var(--soft); font-size: 16px; }
 @media (max-width: 760px) { .figs b { font-size: 34px; letter-spacing: -.04em; } .figs { column-gap: 16px; align-items: start; } }
@@ -121,7 +121,6 @@ section.engine3 { position: relative; height: 260vh; scroll-margin-top: 0; }
     </div>
     <div class="figs">
       <div><b>2,000</b><span>[[仿真环境||simulation environments]]</span></div>
-      <div><b>200</b><span>[[基础环境，每个 10 个变体||base environments, 10 variants each]]</span></div>
       <a class="btn" href="{{ENV}}">[[了解 ESEnv-2k||Explore ESEnv-2k]] →</a>
     </div>
   </div>
