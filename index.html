@@ -190,13 +190,7 @@ h2 { font-size: clamp(32px, 4.2vw, 60px); line-height: 1.05; max-width: 18em; }
 html[data-lang="zh"] h2 { line-height: 1.22; font-size: clamp(30px, 3.8vw, 54px); }
 h3 { font: 500 20px/1.3 var(--text); margin: 0 0 8px; }
 .lede { font-size: clamp(17px, 1.4vw, 20px); color: var(--soft); max-width: 38em; margin: 22px 0 0; }
-/* Section label above a heading: the section's number and its name, the same as in the page index. */
-main { counter-reset: sec; }
-.eyebrow { display: flex; align-items: baseline; gap: 12px; margin: 0 0 clamp(14px, 1.6vw, 22px); font: 500 14px/1.2 var(--display); color: var(--mute); }
-.eyebrow::before { counter-increment: sec; content: counter(sec, decimal-leading-zero); color: var(--hot-ink); font-variant-numeric: tabular-nums; }
-.mute { color: var(--mute); }
-.cap { margin: 16px 0 0; font-size: 14px; color: var(--mute); }
-/* Section head: label, heading, one lead paragraph, in one column on the page's left edge. */
+/* Section head: heading and one lead paragraph, in one column on the page's left edge. */
 .headrow .lede { margin-top: clamp(16px, 1.8vw, 24px); }
 
 .num { counter-reset: n; list-style: none; padding: 0; margin: clamp(40px, 5vw, 72px) 0 0; display: grid; gap: clamp(28px, 3vw, 48px); }

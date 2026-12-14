@@ -91,13 +91,7 @@ h2 { font-size: clamp(32px, 4.2vw, 60px); line-height: 1.05; max-width: 18em; }
 html[data-lang="zh"] h2 { line-height: 1.22; font-size: clamp(30px, 3.8vw, 54px); }
 h3 { font: 500 20px/1.3 var(--text); margin: 0 0 8px; }
 .lede { font-size: clamp(17px, 1.4vw, 20px); color: var(--soft); max-width: 38em; margin: 22px 0 0; }
-/* Section label above a heading: the section's number and its name, the same as in the page index. */
-main { counter-reset: sec; }
-.eyebrow { display: flex; align-items: baseline; gap: 12px; margin: 0 0 clamp(14px, 1.6vw, 22px); font: 500 14px/1.2 var(--display); color: var(--mute); }
-.eyebrow::before { counter-increment: sec; content: counter(sec, decimal-leading-zero); color: var(--hot-ink); font-variant-numeric: tabular-nums; }
-.mute { color: var(--mute); }
-.cap { margin: 16px 0 0; font-size: 14px; color: var(--mute); }
-/* Section head: label, heading, one lead paragraph, in one column on the page's left edge. */
+/* Section head: heading and one lead paragraph, in one column on the page's left edge. */
 .headrow .lede { margin-top: clamp(16px, 1.8vw, 24px); }
 
 .num { counter-reset: n; list-style: none; padding: 0; margin: clamp(40px, 5vw, 72px) 0 0; display: grid; gap: clamp(28px, 3vw, 48px); }
@@ -175,8 +169,9 @@ footer.site .row { display: flex; flex-wrap: wrap; gap: 10px 28px; border-top: 1
 .intro { padding-top: clamp(40px, 5vw, 80px); }
 .intro .say { margin-top: 0; }
 
-#examples.band { padding-top: clamp(40px, 5vw, 72px); }   /* follows the cover's own bottom space */
+.post > #examples { padding-top: clamp(40px, 5vw, 72px); }   /* follows the cover's own bottom space */
 #examples .stage3d { margin-top: clamp(8px, 2vw, 28px); container-type: size; max-width: 1280px; margin-inline: auto; }   /* same width as the text column (.wrap), so the clip lines up with the heading */
+@media (min-width: 761px) { #examples .stage3d { height: auto; aspect-ratio: 16 / 9; } }   /* exactly the clip's shape at the text column's width: the clip fills it edge to edge, whatever the window's height */
 /* Robot clips: a 16:9 box as large as the stage allows, over the 3D canvas. Rooms with a clip get a ▶ in the bar. */
 .clipbox { position: absolute; inset: 0; margin: auto; z-index: 2; width: min(100cqw, 100cqh * 16 / 9); height: min(100cqh, 100cqw * 9 / 16); border-radius: 14px; overflow: hidden; background: #0b0b0c; }
 .clipbox video { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -263,30 +258,29 @@ html[data-lang="zh"] .say { line-height: 1.42; letter-spacing: -.005em; max-widt
 figure.wide, figure.lead { margin: clamp(40px, 5vw, 72px) 0 0; }
 .shots figure { margin: 0; }
 .lead img { display: block; width: 100%; height: auto; aspect-ratio: 21 / 9; object-fit: cover; border-radius: clamp(12px, 1.6vw, 22px); }
-.part { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 18px clamp(28px, 6vw, 96px); align-items: start; border-top: 1px solid var(--rule); padding-top: clamp(22px, 2.6vw, 34px); margin-top: clamp(40px, 5vw, 72px); }
-.pull + .part { margin-top: clamp(48px, 6vw, 88px); }
-.part h3 { margin: 0; font: 500 clamp(24px, 2.6vw, 38px)/1.12 var(--display); letter-spacing: -.03em; }
-html[data-lang="zh"] .part h3 { line-height: 1.3; letter-spacing: -.01em; }
-.part .body { max-width: 48em; font-size: clamp(16px, 1.25vw, 18px); line-height: 1.75; }
-/* every part: heading in a narrow left rail, text in one column beside it; in a read-more the heading stays in view while its text scrolls */
-.part, .readmore .pull { grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr); }
-.part h3 { font-size: clamp(22px, 2.1vw, 30px); }
-.readmore .part .side { position: sticky; top: 96px; }
-.readmore .pull { display: grid; gap: 18px clamp(28px, 6vw, 96px); }
-.readmore .pull p { grid-column: 2; border-left: 3px solid var(--hot); padding-left: 22px; }
+/* The page is one blog post. Its sections follow each other on white with a hairline between them and nothing folded away:
+   a numbered heading, the text in one column on the page's left edge, figures at full width between the text. */
+.post { counter-reset: sec; }
+.post > .flow { padding-block: 0 clamp(48px, 6vw, 88px); }
+.post > .flow > .wrap:first-child { border-top: 1px solid var(--rule); padding-top: clamp(40px, 5vw, 72px); }
+.post > #examples > .wrap:first-child { border-top: 0; padding-top: 0; }   /* the page index above it already ends in a rule */
+.post h2 { font-size: clamp(28px, 3.4vw, 46px); line-height: 1.1; max-width: 20em; }
+html[data-lang="zh"] .post h2 { font-size: clamp(27px, 3.1vw, 42px); line-height: 1.26; }
+.post h2::before { counter-increment: sec; content: counter(sec, decimal-leading-zero); display: block; margin-bottom: clamp(12px, 1.4vw, 18px); font: 500 14px/1 var(--display); letter-spacing: 0; color: var(--hot-ink); font-variant-numeric: tabular-nums; }
+.part { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: clamp(20px, 2.4vw, 34px) clamp(32px, 6vw, 96px); align-items: start; }
+.part h2 { grid-column: 1 / -1; }
+.sub { margin-top: clamp(48px, 6vw, 88px); }
+.sub h3 { margin: 0; font: 500 clamp(22px, 2.2vw, 30px)/1.2 var(--display); letter-spacing: -.02em; }
+.sub .cap { margin: 10px 0 0; font-size: 16px; color: var(--soft); }
+.part .body { grid-column: 1; grid-row: 2; font-size: clamp(17px, 1.3vw, 19px); line-height: 1.75; }
 html[data-lang="zh"] .part .body { line-height: 1.95; }
-.part .body p { margin: 0 0 1.15em; }
-.part .body p:last-child { margin: 0; }
-.part .body strong { font-weight: 600; }
-.part .body strong.key { color: var(--hot); }   /* the one point a section wants read first */
+/* the part's one point, beside the text: it stays in view while the text scrolls past, so the right column is never empty */
+.part .point { grid-column: 2; grid-row: 2; position: sticky; top: 104px; border-left: 3px solid var(--hot); padding-left: clamp(16px, 1.6vw, 24px); }
+.point small { display: block; margin-bottom: 10px; font: 500 14px/1.2 var(--display); color: var(--hot-ink); }
+.point p { margin: 0; font: 500 clamp(19px, 1.75vw, 25px)/1.32 var(--display); letter-spacing: -.02em; }
+html[data-lang="zh"] .point p { line-height: 1.55; letter-spacing: 0; font-size: clamp(18px, 1.6vw, 23px); }
 figure.diagram { margin: clamp(36px, 4.5vw, 64px) 0 0; }
 figure.diagram .cap { margin-top: 14px; }
-details.readmore { margin-top: clamp(28px, 3vw, 44px); }
-details.readmore > summary { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; list-style: none; font: 500 15px/1 var(--display); color: var(--hot-ink); padding: 12px 18px; border: 1px solid var(--rule); border-radius: 999px; }
-details.readmore > summary::-webkit-details-marker { display: none; }
-details.readmore > summary::after { content: "+"; font-size: 18px; line-height: 0; }
-details.readmore[open] > summary::after { content: "\2212"; }
-details.readmore > summary:hover, details.readmore > summary:focus-visible { border-color: var(--hot-ink); }
 .lane { display: grid; grid-template-columns: minmax(0, 9em) minmax(0, 1fr); gap: 10px 24px; align-items: start; border-top: 1px solid var(--ink); padding: 18px 0 22px; }
 .lane.hot { border-top: 3px solid var(--hot); padding-top: 16px; }
 .lane small { font-size: 15px; color: var(--mute); }
@@ -296,10 +290,7 @@ details.readmore > summary:hover, details.readmore > summary:focus-visible { bor
 .lane li + li::before { content: "→"; position: absolute; left: clamp(-42px, -3vw, -26px); top: 0; color: var(--mute); font: 500 clamp(18px, 1.6vw, 22px)/1.25 var(--display); }
 .lane b { display: block; font: 500 clamp(18px, 1.6vw, 22px)/1.25 var(--display); letter-spacing: -.02em; }
 .lane li > span { display: block; margin-top: 6px; font-size: 15px; line-height: 1.5; color: var(--soft); }
-.pull { margin: clamp(48px, 6vw, 96px) 0 0; padding: 0; }
-.pull p { margin: 0; max-width: 22em; font: 500 clamp(22px, 2.5vw, 34px)/1.2 var(--display); letter-spacing: -.03em; }
-html[data-lang="zh"] .pull p { max-width: 22em; line-height: 1.45; letter-spacing: -.01em; font-size: clamp(21px, 2.3vw, 31px); }
-.shots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(18px, 2vw, 28px) clamp(8px, 1vw, 14px); }
+.shots { margin-top: clamp(32px, 4vw, 56px); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(18px, 2vw, 28px) clamp(8px, 1vw, 14px); }
 .shots img { display: block; width: 100%; height: auto; border-radius: clamp(8px, 1vw, 14px); }
 .shots figcaption { margin-top: 8px; font-size: 15px; color: var(--soft); }
 
@@ -315,7 +306,7 @@ html[data-lang="zh"] .pull p { max-width: 22em; line-height: 1.45; letter-spacin
 .citebar { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-top: 28px; }
 .citebar output { color: var(--mute); font-size: 15px; }
 
-@media (max-width: 1000px) { .part, .readmore .pull { grid-template-columns: minmax(0, 1fr); gap: 18px; } .part h3 br { display: none; } .readmore .part .side { position: static; } .readmore .pull p { grid-column: 1; } .feat { grid-template-columns: repeat(2, minmax(0, 1fr)); } .num.c5 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .res li > * { grid-template-columns: minmax(0, 1fr) auto; } .res small, .res span { grid-column: 1; } .res em { grid-column: 2; grid-row: 1 / span 3; align-self: center; } }
+@media (max-width: 1000px) { .part { grid-template-columns: minmax(0, 1fr); gap: 18px; } .part .body, .part .point { grid-column: 1; grid-row: auto; } .part .point { position: static; } .feat { grid-template-columns: repeat(2, minmax(0, 1fr)); } .num.c5 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .res li > * { grid-template-columns: minmax(0, 1fr) auto; } .res small, .res span { grid-column: 1; } .res em { grid-column: 2; grid-row: 1 / span 3; align-self: center; } }
 @media (max-width: 760px) {
   .hero { bottom: calc(14vh + env(safe-area-inset-bottom, 0px)); }
   .scenes { gap: 4px; }
@@ -358,16 +349,15 @@ html[data-lang="zh"] .pull p { max-width: 22em; line-height: 1.45; letter-spacin
       <p class="say"><span class="zh">ESEnv-2k 开源 2,000 个房间级（Room-level）仿真环境，面向机器人智能体（Robot-Use Agent）与基础模型的预训练、后训练与评测。</span><span class="en">ESEnv-2k is an open-source collection of 2,000 room-level simulation environments for pre-training, post-training, and evaluating robot-use agents and foundation models.</span></p>
       <p class="saysub"><span class="zh">每个环境均由 EmbodiedSmith 根据文本描述生成（Text-to-Sim），而非对真实场景的重建（Real-to-Sim）；环境经物理仿真验证，可支撑多类任务。</span><span class="en">Each environment is generated from a text description by EmbodiedSmith (Text-to-Sim) rather than reconstructed from a real scene (Real-to-Sim), verified in physics simulation, and reusable across many kinds of tasks.</span></p>
     <nav class="index" aria-label="On this page">
-      <a href="#examples"><span class="zh">环境示例</span><span class="en">Environment examples</span></a><a href="#features"><span class="zh">数据集</span><span class="en">The dataset</span></a><a href="#why"><span class="zh">为何生成</span><span class="en">Why generation</span></a><a href="#method"><span class="zh">构建流程</span><span class="en">Construction</span></a><a href="#gallery"><span class="zh">全部环境</span><span class="en">All environments</span></a><a href="#resources"><span class="zh">资源</span><span class="en">Resources</span></a><a href="#cite"><span class="zh">引用</span><span class="en">Cite</span></a>
+      <a href="#examples"><span class="zh">环境示例</span><span class="en">Examples</span></a><a href="#background"><span class="zh">背景</span><span class="en">Background</span></a><a href="#challenges"><span class="zh">挑战</span><span class="en">Challenges</span></a><a href="#why"><span class="zh">两种范式</span><span class="en">Two paradigms</span></a><a href="#executable"><span class="zh">可执行</span><span class="en">Executable</span></a><a href="#method"><span class="zh">构建流程</span><span class="en">Construction</span></a><a href="#features">ESEnv-2k</a><a href="#resources"><span class="zh">资源</span><span class="en">Resources</span></a><a href="#cite"><span class="zh">引用</span><span class="en">Cite</span></a>
     </nav>
     </div>
 </div>
 
-<main>
-<section class="band" id="examples">
+<main class="post">
+<section class="band flow" id="examples">
   <div class="wrap">
     <div class="headrow">
-      <p class="eyebrow"><span class="zh">环境示例</span><span class="en">Environment examples</span></p>
       <h2><span class="zh">环境示例</span><span class="en">Environment examples</span></h2>
       <p class="lede"><span class="zh">家具、电器与小物件均为独立的仿真物体，机器人可在环境中执行开合、抓取与放置。每个环境都附有机器人在其中执行任务的仿真录像，切换到 3D 可自行拖动查看。</span><span class="en">Furniture, appliances, and small items are separate simulated bodies, so robots can open and close doors and drawers, pick objects up, and put them elsewhere. Each environment comes with a simulation recording of a robot doing a task there; switch to 3D to turn the room yourself.</span></p>
     </div>
@@ -392,47 +382,26 @@ html[data-lang="zh"] .pull p { max-width: 22em; line-height: 1.45; letter-spacin
   </div>
 </section>
 
-<section class="band wash" id="features">
+<section class="band flow" id="background">
   <div class="wrap">
-    <div class="headrow">
-      <p class="eyebrow"><span class="zh">数据集</span><span class="en">The dataset</span></p>
-      <h2><span class="zh">2,000 个环境，<br>首批开源 200 个</span><span class="en">2,000 environments, 200 in the first release</span></h2>
-      <p class="lede"><span class="zh">ESEnv-2k 包含由 EmbodiedSmith 生成的 2,000 个环境，用于后训练，以及在未见环境中评测泛化能力。单个环境可支撑多类任务的轨迹生成。我们计划将环境规模进一步扩展至约 10 万个。</span><span class="en">ESEnv-2k comprises 2,000 environments generated with EmbodiedSmith, for post-training and for evaluating generalization to unseen environments. A single environment supports trajectory generation across multiple task types. We plan to scale the collection to around 100k environments.</span></p>
-    </div>
-    <figure class="lead"><img src="../img/blog_lead.webp" alt="A meeting room from the dataset: a long table set with a laptop, bottles, notepads and pens, blue chairs behind it and a sideboard by the wall." width="1760" height="754" loading="lazy"><figcaption class="cap"><span class="zh">数据集中的会议室环境，路径追踪渲染。桌面上的每件物品均为可单独抓取的仿真物体。</span><span class="en">The meeting-room environment from the dataset, path-traced. Every item on the table is a separate simulated object that can be picked up.</span></figcaption></figure>
-    <ul class="feat">
-      <li><h3><span class="zh">2,000 个环境</span><span class="en">2,000 environments</span></h3><p><span class="zh">2,000 个环境已全部构建完成，即 200 个基础环境 × 每个 10 个变体。首批开源其中 200 个（20 个基础环境 × 10 个变体），其余将陆续开源。</span><span class="en">All 2,000 environments have been built: 200 base environments × 10 variants each. The first release open-sources 200 of them (20 base environments × 10 variants); the rest will follow.</span></p></li>
-      <li><h3><span class="zh">完整的房间级环境</span><span class="en">Complete room-level environments</span></h3><p><span class="zh">从厨房、客厅到办公室、商店与工厂车间，每个均为完整的房间级环境。</span><span class="en">Each is a complete room-scale environment, ranging from kitchens and living rooms to offices, shops and a factory floor.</span></p></li>
-      <li><h3><span class="zh">单环境 · 多任务轨迹生成</span><span class="en">One environment, multi-task trajectory generation</span></h3><p><span class="zh">同一环境可复用于多类操作任务的轨迹生成，无需为每类任务单独构建环境。</span><span class="en">Each environment can be reused to generate trajectories for multiple manipulation task types, with no need to build a separate environment per task.</span></p></li>
-      <li><h3><span class="zh">三类用途</span><span class="en">Three uses</span></h3><p><span class="zh">大模型与具身基础模型的预训练、大模型的强化学习（RL）后训练，以及模型评测。未见过的环境可用作留出测试集。</span><span class="en">Pretraining for large models and embodied foundation models, reinforcement-learning (RL) post-training for large models, and evaluation. Unseen environments can serve as a held-out test set.</span></p></li>
-    </ul>
-    <details class="readmore"><summary><span class="zh">展开阅读数据集介绍</span><span class="en">Read more about the dataset</span></summary>
-      <section class="part">
-        <div class="side">
-          <h3><span class="zh">数据集的<br>覆盖范围</span><span class="en">What the dataset covers</span></h3>
+  <div class="part">
+      <h2><span class="zh">从计算机智能体到机器人智能体</span><span class="en">From computer agents to robot agents</span></h2>
+      <aside class="point"><small><span class="zh">要点</span><span class="en">Key point</span></small><p><span class="zh">机器人智能体正沿着计算机智能体的路线演进，但多一重约束：必须在受几何与物理规律约束的环境中交互。</span><span class="en">Robot agents are following the path of computer-use agents, with one more constraint: they act in a world governed by geometry and physics.</span></p></aside>
+      <div class="body">
+        <div class="zh" lang="zh-Hans">
+        <p>随着基础模型的快速发展，AI Agent 正在从传统的自动化工具演变为能够自主理解目标、规划行动并与外部环境交互的智能系统。这一转变首先在计算机操作领域展现出来。早期的计算机自动化主要依赖预定义脚本、固定 API 和人工设计的工作流。随着大语言模型（LLM）的出现，智能体开始能够理解自然语言指令、调用软件工具并完成多步骤任务。</p>
+        <p>近年来，Computer-use Agents 进一步发展为能够通过屏幕截图感知图形界面，并利用鼠标和键盘直接操作计算机的智能体。从 WebArena、OSWorld 等交互式评测基准，到 Claude Computer Use 和 OpenAI Operator 等系统，计算机智能体正逐渐发展为能够自主操作复杂数字环境的通用系统。</p>
+        <p>机器人领域也正在经历类似的转变。早期的大模型机器人研究主要探索如何利用语言模型理解高层指令并调用预定义技能，例如 SayCan 和 Code as Policies。随后，VoxPoser 等工作进一步连接语言推理、视觉定位与空间规划，实现闭环机器人执行。这些探索推动了 <strong>Agentic Robotics</strong> 的兴起：基础模型作为高层智能体，自主组织感知、规划与控制工具，以完成复杂的长时程任务。</p>
+        <p>然而，与运行在数字环境中的计算机智能体不同，机器人必须在受到几何和物理规律约束的真实环境中进行交互，处理碰撞、物体接触和动力学等复杂问题。因此，规模化、可交互且能够验证任务结果的仿真环境，成为发展高能力机器人智能体的重要基础。</p>
         </div>
-        <div class="body">
-          <div class="zh" lang="zh-Hans">
-          <p>因此，基于 EmbodiedSmith 的环境生成管线，我们构建了 <strong>ESEnv-2k</strong>，一个包含 2,000 个具身仿真环境的环境集合，旨在为通用具身智能体的训练与评估提供规模化、多样化的环境资源。ESEnv-2k 覆盖家庭生活、办公教育、商业服务、物流仓储及工业作业等多种环境，并进一步扩展至柔性物体与流体交互等复杂物理环境。在此基础上，环境不限定机器人构型，并支持抓取放置、物体整理、工具使用、柔性物体操作和流体操控等多种技能。</p>
-          <p>通过在环境类型、物体资产、空间布局、机器人构型和物理交互等多个维度引入多样性，ESEnv-2k 不再局限于少量预定义任务环境，而是提供了一个可扩展、可定制的具身仿真环境空间。我们希望通过开放 ESEnv-2k，为具身智能体的规模化后训练提供更加丰富的交互环境，并支持在未见环境、物体组合和任务条件下系统评估其泛化能力。</p>
-          </div>
-          <div class="en" lang="en">
-          <p>Using the EmbodiedSmith generation pipeline, we introduce <strong>ESEnv-2k</strong>, a collection of 2,000 embodied simulation environments for training and evaluating general-purpose embodied agents. ESEnv-2k covers diverse settings, including household, workplace, educational, retail, logistics, and industrial environments, and extends to complex interactions involving deformable objects and fluids. It places no restriction on robot embodiment and supports skills such as pick-and-place, object rearrangement, tool use, deformable object manipulation, and fluid interaction.</p>
-          <p>By introducing diversity across environment categories, object assets, spatial layouts, robot embodiments, and physical interactions, ESEnv-2k moves beyond a limited collection of predefined benchmark environments toward a scalable and customizable space of embodied environments. We aim to provide richer interactive environments for large-scale agent post-training and a foundation for systematically evaluating generalization across unseen environments, object configurations, and task conditions.</p>
-          </div>
+        <div class="en" lang="en">
+        <p>With the rapid advancement of foundation models, AI agents are evolving from conventional automation tools into systems capable of autonomously understanding goals, planning actions, and interacting with external environments. This transition first became prominent in computer-use applications. Early computer automation relied on predefined scripts, fixed APIs, and handcrafted workflows. With the emergence of large language models (LLMs), agents began to interpret natural language instructions, invoke software tools, and execute multi-step tasks.</p>
+        <p>More recently, Computer-use Agents have further evolved to perceive graphical interfaces through screenshots and directly operate computers using mouse and keyboard actions. From interactive benchmarks such as WebArena and OSWorld to systems such as Claude Computer Use and OpenAI Operator, computer agents are moving toward general-purpose systems capable of autonomously operating complex digital environments.</p>
+        <p>A similar transition is taking place in robotics. Early LLM-driven robotics explored how language models could understand high-level instructions and invoke predefined skills, as demonstrated by SayCan and Code as Policies. Subsequent work, such as VoxPoser, further connected language reasoning, visual grounding, and spatial planning to enable closed-loop robotic execution. These developments are driving the emergence of <strong>Agentic Robotics</strong>, where foundation models act as high-level agents that orchestrate perception, planning, and control tools to accomplish complex, long-horizon tasks.</p>
+        <p>However, unlike computer-use agents operating in digital environments, robots must interact with continuous physical worlds governed by geometric and physical constraints, including collisions, object contacts, and dynamics. This makes scalable, interactive, and verifiable simulation environments essential for developing capable robotic agents.</p>
         </div>
-      </section>
-    </details>
+      </div>
   </div>
-</section>
-
-<section class="band" id="why">
-  <div class="wrap">
-    <div class="headrow">
-      <p class="eyebrow"><span class="zh">为何生成</span><span class="en">Why generation</span></p>
-      <h2><span class="zh"><span class="nw">机器人智能体</span>的瓶颈<br>在于环境</span><span class="en">Environments are the bottleneck for robot agents</span></h2>
-      <p class="lede"><span class="zh">机器人智能体在受几何与物理规律约束的环境中行动，因此需要大规模、可交互、且能验证任务结果的仿真环境。</span><span class="en">Robot agents act in a world governed by geometry and physics, so they need simulation environments that are large in scale, interactive, and able to verify task outcomes.</span></p>
-    </div>
     <figure class="diagram">
         <div class="lanes">
           <div class="lane"><small><span class="zh">数字环境</span><span class="en">Digital environments</span></small><ol>
@@ -446,91 +415,72 @@ html[data-lang="zh"] .pull p { max-width: 22em; line-height: 1.45; letter-spacin
         </div>
         <figcaption class="cap"><span class="zh">两条演进路线相似，但机器人智能体多一重约束：其环境受几何与物理规律支配。</span><span class="en">The two paths are similar, but robot agents face one additional constraint: their environments are governed by geometry and physics.</span></figcaption>
     </figure>
-    <section class="part">
-        <div class="side">
-          <h3><span class="zh">为何选择生成，<br>而非重建</span><span class="en">Why generation rather than reconstruction</span></h3>
-        </div>
-        <div class="body">
-          <p><span class="zh">基于真实数据重建环境，规模受限于数据供给；基于文本描述与任务需求生成环境，可按需扩展，但生成的环境必须支持机器人实际执行任务。</span><span class="en">Reconstructing environments from real data is limited by data availability. Generating them from text descriptions and task requirements scales on demand, but the generated environments must support real task execution by a robot.</span></p>
-        </div>
-    </section>
-    <details class="readmore"><summary><span class="zh">展开阅读完整论述</span><span class="en">Read the full argument</span></summary>
-      <section class="part">
-        <div class="side">
-          <h3><span class="zh">从计算机智能体<br>到机器人智能体</span><span class="en">From computer agents to robot agents</span></h3>
-        </div>
-        <div class="body">
-          <div class="zh" lang="zh-Hans">
-          <p>随着基础模型的快速发展，AI Agent 正在从传统的自动化工具演变为能够自主理解目标、规划行动并与外部环境交互的智能系统。这一转变首先在计算机操作领域展现出来。早期的计算机自动化主要依赖预定义脚本、固定 API 和人工设计的工作流。随着大语言模型（LLM）的出现，智能体开始能够理解自然语言指令、调用软件工具并完成多步骤任务。</p>
-          <p>近年来，Computer-use Agents 进一步发展为能够通过屏幕截图感知图形界面，并利用鼠标和键盘直接操作计算机的智能体。从 WebArena、OSWorld 等交互式评测基准，到 Claude Computer Use 和 OpenAI Operator 等系统，计算机智能体正逐渐发展为能够自主操作复杂数字环境的通用系统。</p>
-          <p>机器人领域也正在经历类似的转变。早期的大模型机器人研究主要探索如何利用语言模型理解高层指令并调用预定义技能，例如 SayCan 和 Code as Policies。随后，VoxPoser 等工作进一步连接语言推理、视觉定位与空间规划，实现闭环机器人执行。这些探索推动了 <strong>Agentic Robotics</strong> 的兴起：基础模型作为高层智能体，自主组织感知、规划与控制工具，以完成复杂的长时程任务。</p>
-          <p>然而，与运行在数字环境中的计算机智能体不同，机器人必须在受到几何和物理规律约束的真实环境中进行交互，处理碰撞、物体接触和动力学等复杂问题。因此，规模化、可交互且能够验证任务结果的仿真环境，成为发展高能力机器人智能体的重要基础。</p>
-          </div>
-          <div class="en" lang="en">
-          <p>With the rapid advancement of foundation models, AI agents are evolving from conventional automation tools into systems capable of autonomously understanding goals, planning actions, and interacting with external environments. This transition first became prominent in computer-use applications. Early computer automation relied on predefined scripts, fixed APIs, and handcrafted workflows. With the emergence of large language models (LLMs), agents began to interpret natural language instructions, invoke software tools, and execute multi-step tasks.</p>
-          <p>More recently, Computer-use Agents have further evolved to perceive graphical interfaces through screenshots and directly operate computers using mouse and keyboard actions. From interactive benchmarks such as WebArena and OSWorld to systems such as Claude Computer Use and OpenAI Operator, computer agents are moving toward general-purpose systems capable of autonomously operating complex digital environments.</p>
-          <p>A similar transition is taking place in robotics. Early LLM-driven robotics explored how language models could understand high-level instructions and invoke predefined skills, as demonstrated by SayCan and Code as Policies. Subsequent work, such as VoxPoser, further connected language reasoning, visual grounding, and spatial planning to enable closed-loop robotic execution. These developments are driving the emergence of <strong>Agentic Robotics</strong>, where foundation models act as high-level agents that orchestrate perception, planning, and control tools to accomplish complex, long-horizon tasks.</p>
-          <p>However, unlike computer-use agents operating in digital environments, robots must interact with continuous physical worlds governed by geometric and physical constraints, including collisions, object contacts, and dynamics. This makes scalable, interactive, and verifiable simulation environments essential for developing capable robotic agents.</p>
-          </div>
-        </div>
-      </section>
-      <section class="part">
-        <div class="side">
-          <h3><span class="zh">环境难以<br>规模化构建</span><span class="en">Environments are hard to build at scale</span></h3>
-        </div>
-        <div class="body">
-          <div class="zh" lang="zh-Hans">
-          <p>尽管这一方向展现出巨大的潜力，智能体机器人的规模化发展仍然面临两大挑战。<strong>首先，仿真环境难以低成本地规模化构建。</strong>现有机器人基准，包括 LIBERO、RoboCasa、RoboTwin 和 RoboDojo，大多依赖人工设计环境、预定义任务配置以及针对具体任务编写的成功判定标准，因此难以将环境和任务覆盖范围扩展到更大规模。</p>
-          <p>尽管近期已有工作尝试利用大语言模型或真实世界视频自动生成任务与仿真环境，例如 Real2Gym 和 Gym-Anything for Robotics，但大规模构建具备真实物理属性且能够实际执行的仿真环境仍然具有较高难度。与能够从已有代码仓库中直接提取的软件工程任务不同，机器人仿真环境不仅需要构建环境与物体资产，还需要保证物理交互的一致性，并建立可靠的任务验证机制，因此其生成过程更加复杂。</p>
-          <p><strong>其次，现有的评测方式难以证明真正的泛化能力。</strong>由于多样化的环境稀缺，训练和评测往往在相近的环境分布和任务配置下进行，性能的提升可能只是对熟悉环境的适应，而不是可迁移的具身能力。要应对这两个挑战，既需要可规模化的环境生成，也需要在真正没见过的环境、物体配置和任务上进行评测。</p>
-          </div>
-          <div class="en" lang="en">
-          <p>Despite this potential, scaling Agentic Robotics faces two major challenges. <strong>First, environment construction remains costly and difficult to scale.</strong> Existing benchmarks, including LIBERO, RoboCasa, RoboTwin, and RoboDojo, largely rely on manually designed environments, predefined task configurations, and handcrafted success criteria.</p>
-          <p>Although recent efforts such as Real2Gym and Gym-Anything for Robotics explore automated environment and task generation, constructing large collections of physically plausible and executable environments remains challenging. Unlike software tasks that can be mined from existing code repositories, robotic environments require environment construction, asset configuration, physical modeling, and reliable task verification.</p>
-          <p><strong>Second, existing evaluation protocols provide limited evidence of genuine generalization.</strong> Due to the scarcity of diverse environments, training and evaluation often take place under closely related environment distributions and task configurations. Consequently, performance improvements may reflect adaptation to familiar environments rather than transferable embodied capabilities. Addressing these challenges requires scalable environment generation and evaluation across genuinely unseen environments, object configurations, and tasks.</p>
-          </div>
-        </div>
-      </section>
-      <section class="part">
-        <div class="side">
-          <h3><span class="zh">两种构建范式</span><span class="en">Two paradigms for building environments</span></h3>
-        </div>
-        <div class="body">
-          <div class="zh" lang="zh-Hans">
-          <p>从环境构建的角度来看，现有具身仿真环境的自动化生成主要呈现出两种范式：<strong>Real-to-Sim</strong> 和 <strong>Text-to-Sim</strong>。Real-to-Sim 以真实世界的视频、扫描数据或实际交互轨迹为基础，通过几何重建、资产恢复和物理属性建模，将现实环境转化为可交互的仿真环境，例如 RoboUniverse。这种范式能够直接利用真实世界中的环境结构、物体外观和交互数据，使生成的环境具有明确的现实依据，并为模拟真实物体及其交互行为提供参考。</p>
-          <p>然而，这种环境构建方式仍然受到真实数据供给的制约。一方面，大规模扩展环境通常需要持续采集真实环境或获取覆盖不同物体、布局和交互行为的视频数据，难以按照特定研究需求快速补充稀缺环境和长尾任务。另一方面，真实数据所包含的信息并不总是足以完整恢复仿真环境：<strong class="key">视频往往只能体现场景的局部观测，难以覆盖整个场景</strong>；其次，视频中的遮挡、视角限制和运动模糊可能导致几何信息缺失，复杂环境中的物体接触关系、隐含结构及物理属性也难以仅从视觉观测中准确恢复。</p>
-          </div>
-          <div class="en" lang="en">
-          <p>Automated embodied environment generation can be broadly categorized into two paradigms: <strong>Real-to-Sim</strong> and <strong>Text-to-Sim</strong>. Real-to-Sim reconstructs interactive simulation environments from real-world videos, scans, or recorded interactions, as demonstrated by RoboUniverse. It preserves real-world environment characteristics and provides valuable references for physical interactions, but its scalability depends on the availability of real-world data. Acquiring diverse environments and interactions requires continuous data collection. <strong class="key">Videos usually capture only part of a scene and rarely cover all of it</strong>, and reconstruction quality can also suffer from occlusions, incomplete geometry, and difficulties in recovering physical properties.</p>
-          <p>In contrast, Text-to-Sim generates environments directly from natural language descriptions and task requirements. By composing reusable assets and varying environment layouts, object configurations, and environmental attributes, it enables more flexible environment customization and scalable exploration of environment distributions beyond those captured by existing real-world data.</p>
-          </div>
-        </div>
-      </section>
-      <blockquote class="pull"><p><span class="zh">视觉上合理的环境并不必然意味着机器人能够在其中可靠地执行操作。</span><span class="en">Generating visually plausible environments alone is insufficient for embodied interaction.</span></p></blockquote>
-      <section class="part">
-        <div class="side">
-          <h3><span class="zh">生成之后，<br>还须可执行</span><span class="en">From generated to executable</span></h3>
-        </div>
-        <div class="body">
-          <div class="zh" lang="zh-Hans">
-          <p>相比之下，<strong>Text-to-Sim</strong> 将环境构建从对已有真实环境的重建转变为由语言描述和任务需求驱动的主动生成。它可以根据指定的环境类型、物体类别、数量、空间关系和环境属性，直接构建满足要求的仿真环境，而不必依赖逐一采集和重建对应的真实环境。通过复用已有资产、程序化环境构建以及不同物体和布局的组合，Text-to-Sim 能够以较低的边际成本持续扩展环境规模，并主动探索真实数据中尚未充分覆盖的环境和物体组合。</p>
-          <p>这种生成方式还提供了更直接的环境控制能力：研究者不仅可以指定需要出现哪些物体，还可以控制它们的位置、朝向、相对距离和功能关系，从而构造具有特定操作条件的环境，并系统地改变环境属性以形成不同的训练和测试分布。</p>
-          <p>当然，生成式环境构建也带来了新的挑战：生成的环境需要保证资产几何的一致性、物体之间的合理空间关系以及碰撞和物理属性的正确性；视觉上合理的环境并不必然意味着机器人能够在其中可靠地执行操作。因此，如何将环境生成与下游任务需求、机器人执行和物理反馈相结合，是实现规模化、高质量具身仿真环境生成的关键。</p>
-          <p><strong>EmbodiedSmith</strong> 沿着这一方向进一步将物体资产、环境构建和任务生成整合到统一的生成管线中，通过环境生成与任务规划、执行之间的递归反馈和优化，使环境不仅能够根据需求灵活构造，还能够围绕实际机器人任务进行调整，并支持多种机器人构型和更加丰富的物理交互。</p>
-          </div>
-          <div class="en" lang="en">
-          <p>Nevertheless, generating visually plausible environments alone is insufficient for embodied interaction. Generated environments must also maintain geometric consistency, physically meaningful properties, and executable interactions. <strong>EmbodiedSmith</strong> addresses this challenge by integrating asset, environment, and task generation into a unified pipeline. Through recursive refinement between environment generation, task planning, and physical execution, task requirements guide environment construction, while execution feedback enables targeted environment modifications and replanning. This allows the generation of diverse environments while accounting for downstream robotic execution, different robot embodiments, and richer physical interactions.</p>
-          </div>
-        </div>
-      </section>
-    </details>
   </div>
 </section>
 
-<section class="band wash" id="method">
+<section class="band flow" id="challenges">
+  <div class="wrap">
+  <div class="part">
+      <h2><span class="zh">环境难以规模化构建</span><span class="en">Environments are hard to build at scale</span></h2>
+      <aside class="point"><small><span class="zh">要点</span><span class="en">Key point</span></small><p><span class="zh">两大挑战：仿真环境难以低成本地规模化构建；现有评测方式难以证明真正的泛化能力。</span><span class="en">Two challenges: environment construction is costly and hard to scale, and existing evaluation gives limited evidence of genuine generalization.</span></p></aside>
+      <div class="body">
+        <div class="zh" lang="zh-Hans">
+        <p>尽管这一方向展现出巨大的潜力，智能体机器人的规模化发展仍然面临两大挑战。<strong>首先，仿真环境难以低成本地规模化构建。</strong>现有机器人基准，包括 LIBERO、RoboCasa、RoboTwin 和 RoboDojo，大多依赖人工设计环境、预定义任务配置以及针对具体任务编写的成功判定标准，因此难以将环境和任务覆盖范围扩展到更大规模。</p>
+        <p>尽管近期已有工作尝试利用大语言模型或真实世界视频自动生成任务与仿真环境，例如 Real2Gym 和 Gym-Anything for Robotics，但大规模构建具备真实物理属性且能够实际执行的仿真环境仍然具有较高难度。与能够从已有代码仓库中直接提取的软件工程任务不同，机器人仿真环境不仅需要构建环境与物体资产，还需要保证物理交互的一致性，并建立可靠的任务验证机制，因此其生成过程更加复杂。</p>
+        <p><strong>其次，现有的评测方式难以证明真正的泛化能力。</strong>由于多样化的环境稀缺，训练和评测往往在相近的环境分布和任务配置下进行，性能的提升可能只是对熟悉环境的适应，而不是可迁移的具身能力。要应对这两个挑战，既需要可规模化的环境生成，也需要在真正没见过的环境、物体配置和任务上进行评测。</p>
+        </div>
+        <div class="en" lang="en">
+        <p>Despite this potential, scaling Agentic Robotics faces two major challenges. <strong>First, environment construction remains costly and difficult to scale.</strong> Existing benchmarks, including LIBERO, RoboCasa, RoboTwin, and RoboDojo, largely rely on manually designed environments, predefined task configurations, and handcrafted success criteria.</p>
+        <p>Although recent efforts such as Real2Gym and Gym-Anything for Robotics explore automated environment and task generation, constructing large collections of physically plausible and executable environments remains challenging. Unlike software tasks that can be mined from existing code repositories, robotic environments require environment construction, asset configuration, physical modeling, and reliable task verification.</p>
+        <p><strong>Second, existing evaluation protocols provide limited evidence of genuine generalization.</strong> Due to the scarcity of diverse environments, training and evaluation often take place under closely related environment distributions and task configurations. Consequently, performance improvements may reflect adaptation to familiar environments rather than transferable embodied capabilities. Addressing these challenges requires scalable environment generation and evaluation across genuinely unseen environments, object configurations, and tasks.</p>
+        </div>
+      </div>
+  </div>
+  </div>
+</section>
+
+<section class="band flow" id="why">
+  <div class="wrap">
+  <div class="part">
+      <h2><span class="zh">两种构建范式</span><span class="en">Two paradigms for building environments</span></h2>
+      <aside class="point"><small><span class="zh">要点</span><span class="en">Key point</span></small><p><span class="zh">重建受限于真实数据的供给；按文本描述与任务需求生成可按需扩展，但生成的环境必须支持机器人实际执行任务。</span><span class="en">Reconstruction is limited by the supply of real data. Generation from text scales on demand, but the result must support real task execution by a robot.</span></p></aside>
+      <div class="body">
+        <div class="zh" lang="zh-Hans">
+        <p>从环境构建的角度来看，现有具身仿真环境的自动化生成主要呈现出两种范式：<strong>Real-to-Sim</strong> 和 <strong>Text-to-Sim</strong>。Real-to-Sim 以真实世界的视频、扫描数据或实际交互轨迹为基础，通过几何重建、资产恢复和物理属性建模，将现实环境转化为可交互的仿真环境，例如 RoboUniverse。这种范式能够直接利用真实世界中的环境结构、物体外观和交互数据，使生成的环境具有明确的现实依据，并为模拟真实物体及其交互行为提供参考。</p>
+        <p>然而，这种环境构建方式仍然受到真实数据供给的制约。一方面，大规模扩展环境通常需要持续采集真实环境或获取覆盖不同物体、布局和交互行为的视频数据，难以按照特定研究需求快速补充稀缺环境和长尾任务。另一方面，真实数据所包含的信息并不总是足以完整恢复仿真环境：<strong class="key">视频往往只能体现场景的局部观测，难以覆盖整个场景</strong>；其次，视频中的遮挡、视角限制和运动模糊可能导致几何信息缺失，复杂环境中的物体接触关系、隐含结构及物理属性也难以仅从视觉观测中准确恢复。</p>
+        </div>
+        <div class="en" lang="en">
+        <p>Automated embodied environment generation can be broadly categorized into two paradigms: <strong>Real-to-Sim</strong> and <strong>Text-to-Sim</strong>. Real-to-Sim reconstructs interactive simulation environments from real-world videos, scans, or recorded interactions, as demonstrated by RoboUniverse. It preserves real-world environment characteristics and provides valuable references for physical interactions, but its scalability depends on the availability of real-world data. Acquiring diverse environments and interactions requires continuous data collection. <strong class="key">Videos usually capture only part of a scene and rarely cover all of it</strong>, and reconstruction quality can also suffer from occlusions, incomplete geometry, and difficulties in recovering physical properties.</p>
+        <p>In contrast, Text-to-Sim generates environments directly from natural language descriptions and task requirements. By composing reusable assets and varying environment layouts, object configurations, and environmental attributes, it enables more flexible environment customization and scalable exploration of environment distributions beyond those captured by existing real-world data.</p>
+        </div>
+      </div>
+  </div>
+  </div>
+</section>
+
+<section class="band flow" id="executable">
+  <div class="wrap">
+  <div class="part">
+      <h2><span class="zh">生成之后，还须可执行</span><span class="en">From generated to executable</span></h2>
+      <aside class="point"><small><span class="zh">要点</span><span class="en">Key point</span></small><p><span class="zh">视觉上合理的环境并不必然意味着机器人能够在其中可靠地执行操作。</span><span class="en">Generating visually plausible environments alone is insufficient for embodied interaction.</span></p></aside>
+      <div class="body">
+        <div class="zh" lang="zh-Hans">
+        <p>相比之下，<strong>Text-to-Sim</strong> 将环境构建从对已有真实环境的重建转变为由语言描述和任务需求驱动的主动生成。它可以根据指定的环境类型、物体类别、数量、空间关系和环境属性，直接构建满足要求的仿真环境，而不必依赖逐一采集和重建对应的真实环境。通过复用已有资产、程序化环境构建以及不同物体和布局的组合，Text-to-Sim 能够以较低的边际成本持续扩展环境规模，并主动探索真实数据中尚未充分覆盖的环境和物体组合。</p>
+        <p>这种生成方式还提供了更直接的环境控制能力：研究者不仅可以指定需要出现哪些物体，还可以控制它们的位置、朝向、相对距离和功能关系，从而构造具有特定操作条件的环境，并系统地改变环境属性以形成不同的训练和测试分布。</p>
+        <p>当然，生成式环境构建也带来了新的挑战：生成的环境需要保证资产几何的一致性、物体之间的合理空间关系以及碰撞和物理属性的正确性；视觉上合理的环境并不必然意味着机器人能够在其中可靠地执行操作。因此，如何将环境生成与下游任务需求、机器人执行和物理反馈相结合，是实现规模化、高质量具身仿真环境生成的关键。</p>
+        <p><strong>EmbodiedSmith</strong> 沿着这一方向进一步将物体资产、环境构建和任务生成整合到统一的生成管线中，通过环境生成与任务规划、执行之间的递归反馈和优化，使环境不仅能够根据需求灵活构造，还能够围绕实际机器人任务进行调整，并支持多种机器人构型和更加丰富的物理交互。</p>
+        </div>
+        <div class="en" lang="en">
+        <p>Nevertheless, generating visually plausible environments alone is insufficient for embodied interaction. Generated environments must also maintain geometric consistency, physically meaningful properties, and executable interactions. <strong>EmbodiedSmith</strong> addresses this challenge by integrating asset, environment, and task generation into a unified pipeline. Through recursive refinement between environment generation, task planning, and physical execution, task requirements guide environment construction, while execution feedback enables targeted environment modifications and replanning. This allows the generation of diverse environments while accounting for downstream robotic execution, different robot embodiments, and richer physical interactions.</p>
+        </div>
+      </div>
+  </div>
+  </div>
+</section>
+
+<section class="band flow" id="method">
   <div class="wrap">
     <div class="headrow">
-      <p class="eyebrow"><span class="zh">构建流程</span><span class="en">Construction</span></p>
       <h2><span class="zh">从一句描述到机器人<span class="nw">可执行任务</span>的环境</span><span class="en">From one sentence to a robot-ready environment</span></h2>
       <p class="lede"><span class="zh">所有环境均经由同一条分阶段流水线生成，未通过物理或可达性验证的环境不予发布。</span><span class="en">Every environment is produced by the same staged pipeline. Environments that fail physics or reachability verification are not released.</span></p>
     </div>
@@ -552,22 +502,39 @@ html[data-lang="zh"] .pull p { max-width: 22em; line-height: 1.45; letter-spacin
   </div>
 </section>
 
-<section class="band" id="gallery">
+<section class="band flow" id="features">
   <div class="wrap">
-    <div class="headrow">
-      <p class="eyebrow"><span class="zh">全部环境</span><span class="en">All environments</span></p>
-      <h2><span class="zh">全部 20 个基础环境</span><span class="en">All 20 base environments</span></h2>
-      <p class="lede"><span class="zh">首批开源的 20 个基础环境（共 200 个环境），每个展示一个变体。</span><span class="en">The 20 base environments in the first release (200 environments in all), one variant of each.</span></p>
-    </div>
-    <figure class="wide">
+  <div class="part">
+      <h2><span class="zh">2,000 个环境，首批开源 200 个</span><span class="en">2,000 environments, 200 in the first release</span></h2>
+      <aside class="point"><small><span class="zh">要点</span><span class="en">Key point</span></small><p><span class="zh">ESEnv-2k 不局限于少量预定义任务环境，而是一个可扩展、可定制的具身仿真环境空间。</span><span class="en">ESEnv-2k moves beyond a limited set of predefined benchmark environments toward a scalable, customizable space of embodied environments.</span></p></aside>
+      <div class="body">
+        <div class="zh" lang="zh-Hans">
+        <p>因此，基于 EmbodiedSmith 的环境生成管线，我们构建了 <strong>ESEnv-2k</strong>，一个包含 2,000 个具身仿真环境的环境集合，旨在为通用具身智能体的训练与评估提供规模化、多样化的环境资源。ESEnv-2k 覆盖家庭生活、办公教育、商业服务、物流仓储及工业作业等多种环境，并进一步扩展至柔性物体与流体交互等复杂物理环境。在此基础上，环境不限定机器人构型，并支持抓取放置、物体整理、工具使用、柔性物体操作和流体操控等多种技能。</p>
+        <p>通过在环境类型、物体资产、空间布局、机器人构型和物理交互等多个维度引入多样性，ESEnv-2k 不再局限于少量预定义任务环境，而是提供了一个可扩展、可定制的具身仿真环境空间。我们希望通过开放 ESEnv-2k，为具身智能体的规模化后训练提供更加丰富的交互环境，并支持在未见环境、物体组合和任务条件下系统评估其泛化能力。</p>
+        </div>
+        <div class="en" lang="en">
+        <p>Using the EmbodiedSmith generation pipeline, we introduce <strong>ESEnv-2k</strong>, a collection of 2,000 embodied simulation environments for training and evaluating general-purpose embodied agents. ESEnv-2k covers diverse settings, including household, workplace, educational, retail, logistics, and industrial environments, and extends to complex interactions involving deformable objects and fluids. It places no restriction on robot embodiment and supports skills such as pick-and-place, object rearrangement, tool use, deformable object manipulation, and fluid interaction.</p>
+        <p>By introducing diversity across environment categories, object assets, spatial layouts, robot embodiments, and physical interactions, ESEnv-2k moves beyond a limited collection of predefined benchmark environments toward a scalable and customizable space of embodied environments. We aim to provide richer interactive environments for large-scale agent post-training and a foundation for systematically evaluating generalization across unseen environments, object configurations, and task conditions.</p>
+        </div>
+      </div>
+  </div>
+    <figure class="lead"><img src="../img/blog_lead.webp" alt="A meeting room from the dataset: a long table set with a laptop, bottles, notepads and pens, blue chairs behind it and a sideboard by the wall." width="1760" height="754" loading="lazy"><figcaption class="cap"><span class="zh">数据集中的会议室环境，路径追踪渲染。桌面上的每件物品均为可单独抓取的仿真物体。</span><span class="en">The meeting-room environment from the dataset, path-traced. Every item on the table is a separate simulated object that can be picked up.</span></figcaption></figure>
+    <ul class="feat">
+      <li><h3><span class="zh">2,000 个环境</span><span class="en">2,000 environments</span></h3><p><span class="zh">2,000 个环境已全部构建完成，即 200 个基础环境 × 每个 10 个变体。首批开源其中 200 个（20 个基础环境 × 10 个变体），其余将陆续开源，并计划进一步扩展至约 10 万个。</span><span class="en">All 2,000 environments have been built: 200 base environments × 10 variants each. The first release open-sources 200 of them (20 base environments × 10 variants); the rest will follow. We plan to scale the collection to around 100k environments.</span></p></li>
+      <li><h3><span class="zh">完整的房间级环境</span><span class="en">Complete room-level environments</span></h3><p><span class="zh">从厨房、客厅到办公室、商店与工厂车间，每个均为完整的房间级环境。</span><span class="en">Each is a complete room-scale environment, ranging from kitchens and living rooms to offices, shops and a factory floor.</span></p></li>
+      <li><h3><span class="zh">单环境 · 多任务轨迹生成</span><span class="en">One environment, multi-task trajectory generation</span></h3><p><span class="zh">同一环境可复用于多类操作任务的轨迹生成，无需为每类任务单独构建环境。</span><span class="en">Each environment can be reused to generate trajectories for multiple manipulation task types, with no need to build a separate environment per task.</span></p></li>
+      <li><h3><span class="zh">三类用途</span><span class="en">Three uses</span></h3><p><span class="zh">大模型与具身基础模型的预训练、大模型的强化学习（RL）后训练，以及模型评测。未见过的环境可用作留出测试集。</span><span class="en">Pretraining for large models and embodied foundation models, reinforcement-learning (RL) post-training for large models, and evaluation. Unseen environments can serve as a held-out test set.</span></p></li>
+    </ul>
+    <div class="sub" id="gallery">
+      <h3><span class="zh">全部 20 个基础环境</span><span class="en">All 20 base environments</span></h3>
+      <p class="cap"><span class="zh">首批开源的 20 个基础环境（共 200 个环境），每个展示一个变体。</span><span class="en">The 20 base environments in the first release (200 environments in all), one variant of each.</span></p>
       <div class="shots"><figure><img src="../img/blog_scene_kitchen.webp" alt="Kitchen & Dining, path-traced in Isaac Sim" width="960" height="540" loading="lazy"><figcaption><span class="zh">厨房与餐厅</span><span class="en">Kitchen & Dining</span></figcaption></figure><figure><img src="../img/blog_scene_hotel.webp" alt="Hotel Room, path-traced in Isaac Sim" width="960" height="540" loading="lazy"><figcaption><span class="zh">酒店客房</span><span class="en">Hotel Room</span></figcaption></figure><figure><img src="../img/blog_scene_living.webp" alt="Living Room & Study, path-traced in Isaac Sim" width="960" height="540" loading="lazy"><figcaption><span class="zh">客厅与书房</span><span class="en">Living Room & Study</span></figcaption></figure><figure><img src="../img/blog_scene_laundry.webp" alt="Laundry Room, path-traced in Isaac Sim" width="960" height="540" loading="lazy"><figcaption><span class="zh">洗衣房</span><span class="en">Laundry Room</span></figcaption></figure><figure><img src="../img/blog_scene_meeting.webp" alt="Meeting Room, path-traced in Isaac Sim" width="960" height="540" loading="lazy"><figcaption><span class="zh">会议室</span><span class="en">Meeting Room</span></figcaption></figure><figure><img src="../img/blog_scene_cafeteria.webp" alt="Cafeteria, path-traced in Isaac Sim" width="960" height="540" loading="lazy"><figcaption><span class="zh">食堂</span><span class="en">Cafeteria</span></figcaption></figure><figure><img src="../img/blog_scene_retail.webp" alt="Retail Store, path-traced in Isaac Sim" width="960" height="540" loading="lazy"><figcaption><span class="zh">零售店</span><span class="en">Retail Store</span></figcaption></figure><figure><img src="../img/blog_scene_factory.webp" alt="Factory Floor, path-traced in Isaac Sim" width="960" height="540" loading="lazy"><figcaption><span class="zh">工厂车间</span><span class="en">Factory Floor</span></figcaption></figure><figure><img src="../img/blog_scene_classroom.webp" alt="Classroom, path-traced in Isaac Sim" width="960" height="540" loading="lazy"><figcaption><span class="zh">教室</span><span class="en">Classroom</span></figcaption></figure><figure><img src="../img/blog_scene_gameroom.webp" alt="Game Room, path-traced in Isaac Sim" width="960" height="540" loading="lazy"><figcaption><span class="zh">游戏室</span><span class="en">Game Room</span></figcaption></figure><figure><img src="../img/scene_es12.webp" alt="Dining Room, path-traced in Isaac Sim" width="960" height="540" loading="lazy"><figcaption><span class="zh">餐厅</span><span class="en">Dining Room</span></figcaption></figure><figure><img src="../img/scene_es13.webp" alt="Tea Room & Pantry, path-traced in Isaac Sim" width="960" height="540" loading="lazy"><figcaption><span class="zh">茶水间</span><span class="en">Tea Room & Pantry</span></figcaption></figure><figure><img src="../img/scene_es14.webp" alt="Laundry & Linen Room, path-traced in Isaac Sim" width="960" height="540" loading="lazy"><figcaption><span class="zh">洗衣与布草间</span><span class="en">Laundry & Linen Room</span></figcaption></figure><figure><img src="../img/scene_es15.webp" alt="Study Room, path-traced in Isaac Sim" width="960" height="540" loading="lazy"><figcaption><span class="zh">书房</span><span class="en">Study Room</span></figcaption></figure><figure><img src="../img/scene_es16.webp" alt="Repair Workshop, path-traced in Isaac Sim" width="960" height="540" loading="lazy"><figcaption><span class="zh">维修车间</span><span class="en">Repair Workshop</span></figcaption></figure><figure><img src="../img/scene_es17.webp" alt="Home Interior, path-traced in Isaac Sim" width="960" height="540" loading="lazy"><figcaption><span class="zh">家居室内</span><span class="en">Home Interior</span></figcaption></figure><figure><img src="../img/scene_es18.webp" alt="Retail Market, path-traced in Isaac Sim" width="960" height="540" loading="lazy"><figcaption><span class="zh">零售市场</span><span class="en">Retail Market</span></figcaption></figure><figure><img src="../img/scene_es19.webp" alt="Library & Office, path-traced in Isaac Sim" width="960" height="540" loading="lazy"><figcaption><span class="zh">图书馆与办公室</span><span class="en">Library & Office</span></figcaption></figure><figure><img src="../img/scene_es20.webp" alt="Cafe, path-traced in Isaac Sim" width="960" height="540" loading="lazy"><figcaption><span class="zh">咖啡馆</span><span class="en">Cafe</span></figcaption></figure><figure><img src="../img/scene_es21.webp" alt="Restaurant, path-traced in Isaac Sim" width="960" height="540" loading="lazy"><figcaption><span class="zh">餐馆</span><span class="en">Restaurant</span></figcaption></figure></div>
-    </figure>
+    </div>
   </div>
 </section>
 
 <section class="band wash" id="resources">
   <div class="wrap">
-    <p class="eyebrow"><span class="zh">资源</span><span class="en">Resources</span></p>
     <h2><span class="zh">论文与发布材料</span><span class="en">Paper and release materials</span></h2>
     <ul class="res">
       <li><a href="https://arxiv.org/abs/2610.07969"><small>arXiv:2610.07969</small><b><span class="zh">EmbodiedSmith 论文</span><span class="en">EmbodiedSmith paper</span></b><span><span class="zh">生成这些环境的引擎。</span><span class="en">The engine that generates these environments.</span></span><em aria-hidden="true">↗</em></a></li>
@@ -580,7 +547,6 @@ html[data-lang="zh"] .pull p { max-width: 22em; line-height: 1.45; letter-spacin
 <section class="band" id="cite">
   <div class="wrap split">
     <div>
-      <p class="eyebrow"><span class="zh">引用</span><span class="en">Cite</span></p>
       <h2><span class="zh">引用</span><span class="en">Cite EmbodiedSmith</span></h2>
       <p class="lede"><span class="zh">使用 ESEnv-2k 时，请引用引擎论文。</span><span class="en">If you use ESEnv-2k, please cite the engine paper.</span></p>
       <div class="citebar"><button class="btn" type="button" id="copy"><span class="zh">复制 BibTeX</span><span class="en">Copy BibTeX</span></button><output id="copied" aria-live="polite"></output></div>
