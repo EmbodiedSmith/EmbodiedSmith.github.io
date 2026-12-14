@@ -173,7 +173,8 @@ def svg(nid, zh, en, meta, furn, tasks, walls):
     inner = ''.join(f'M{P(a, c)[0]} {P(a, c)[1]}L{P(b, e)[0]} {P(b, e)[1]}' for a, c, b, e in walls)
     # no count when the scene file marks nothing as movable: "0 task objects" reads as a claim
     count = (f' · {len(tasks)} 件任务物体', f' · {len(tasks)} task object' + 's' * (len(tasks) != 1)) if tasks else ('', '')
-    title = (f'Floor plan of dataset environment {nid}, {en}, {w:.1f} by {d:.1f} metres, drawn from the environment file: '
+    num = f'{int(nid) - (int(nid) > 11):02d}'   # the site numbers 01-20: es11 was taken off, so dataset 12-21 show as 11-20
+    title = (f'Floor plan of dataset environment {num}, {en}, {w:.1f} by {d:.1f} metres, drawn from the environment file: '
              f'{len(furn)} pieces of furniture' + (f' and {len(tasks)} task objects.' if tasks else '.'))
     return (
         f'<svg class="plan" viewBox="0 0 {VIEW_W} {VIEW_H}" role="img" aria-labelledby="plan-t"><title id="plan-t">{title}</title>'
@@ -184,8 +185,8 @@ def svg(nid, zh, en, meta, furn, tasks, walls):
         f'<rect class="floor" x="{rx0}" y="{ry0}" width="{rw}" height="{rh}"/><rect class="grid" x="{rx0}" y="{ry0}" width="{rw}" height="{rh}"/>'
         f'<g clip-path="url(#plan-clip)">{"".join(p for _, p in sorted(pieces, key=lambda z: z[0]))}</g>'   # pieces kept by their centre can reach past a cut side
         f'<path class="wall" d="M{rx0} {round(ry0 + rh, 1)}V{ry0}h{rw}v{rh}{inner}"/><g class="task sm">{dots}</g>'
-        f'<text class="lbl sub zh" x="{X0}" y="30" text-anchor="start">{zh} · 数据集环境 {nid}</text>'
-        f'<text class="lbl sub en" x="{X0}" y="30" text-anchor="start">{en} · dataset environment {nid}</text>'
+        f'<text class="lbl sub zh" x="{X0}" y="30" text-anchor="start">{zh} · 数据集环境 {num}</text>'
+        f'<text class="lbl sub en" x="{X0}" y="30" text-anchor="start">{en} · dataset environment {num}</text>'
         f'<text class="lbl sub zh" x="{X1}" y="30" text-anchor="end">{w:.1f} × {d:.1f} 米{count[0]}</text>'
         f'<text class="lbl sub en" x="{X1}" y="30" text-anchor="end">{w:.1f} × {d:.1f} m{count[1]}</text>'
         f'<g class="north"><path transform="rotate({round(-math.degrees(math.atan2(-nx, ny)))} 610 455)" d="M610 465V445M605.5 450.5L610 445l4.5 5.5"/>'
