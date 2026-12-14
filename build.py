@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the EmbodiedSmith Lab site. In the nav: Home, Envs, World, Data (a link to the dataset), Evaluation (coming, no page yet).
+"""Build the EmbodiedSmith Lab site. In the nav: Home, Envs, World.
 
   index.html            Home, from home.html: its sections and the particle section (engine.js), under a cover that
                         is the world as a turntable (the marked parts of world.html + scenery.js, walking switched off).
