@@ -478,7 +478,7 @@ figure.diagram { margin: clamp(30px, 3.4vw, 44px) 0 0; }
           <p>However, unlike computer-use agents operating in digital environments, robots must interact with continuous physical worlds governed by geometric and physical constraints, including collisions, object contacts, and dynamics. This makes scalable, interactive, and verifiable simulation environments essential for developing capable robotic agents.</p>
           </div>
         </div>
-        <aside class="point"><small><span class="zh">要点</span><span class="en">Key point</span></small><p><span class="zh">机器人智能体正沿着计算机智能体的路线演进，但多一重约束：必须在受几何与物理规律约束的环境中交互。</span><span class="en">Robot agents are following the path of computer-use agents, with one more constraint: they act in a world governed by geometry and physics.</span></p></aside>
+        <aside class="point"><small><span class="zh">要点</span><span class="en">Key point</span></small><p><span class="zh">机器人智能体正沿着计算机智能体的路线演进，但必须在受几何与物理规律约束的环境中交互，因此需要规模化、可交互且能验证任务结果的仿真环境。</span><span class="en">Robot agents are following the path of computer-use agents, but they act in a world governed by geometry and physics, so they need simulation environments that are scalable, interactive, and verifiable.</span></p></aside>
     </div>
       <figure class="diagram">
         <div class="lanes">
@@ -536,7 +536,7 @@ figure.diagram { margin: clamp(30px, 3.4vw, 44px) 0 0; }
           <p>Nevertheless, generating visually plausible environments alone is insufficient for embodied interaction. Generated environments must also maintain geometric consistency, physically meaningful properties, and executable interactions. <strong>EmbodiedSmith</strong> addresses this challenge by integrating asset, environment, and task generation into a unified pipeline. Through recursive refinement between environment generation, task planning, and physical execution, task requirements guide environment construction, while execution feedback enables targeted environment modifications and replanning. This allows the generation of diverse environments while accounting for downstream robotic execution, different robot embodiments, and richer physical interactions.</p>
           </div>
         </div>
-        <aside class="point"><small><span class="zh">要点</span><span class="en">Key point</span></small><p><span class="zh">视觉上合理的环境并不必然意味着机器人能够在其中可靠地执行操作。</span><span class="en">Generating visually plausible environments alone is insufficient for embodied interaction.</span></p></aside>
+        <aside class="point"><small><span class="zh">要点</span><span class="en">Key point</span></small><p><span class="zh">视觉上合理并不等于机器人能够可靠执行。EmbodiedSmith 让环境生成与任务规划、执行相互反馈，使环境围绕实际机器人任务调整。</span><span class="en">A visually plausible environment is not enough: a robot must be able to act in it. EmbodiedSmith refines each environment through feedback between generation, task planning, and physical execution.</span></p></aside>
     </div>
     </div>
 </section>
