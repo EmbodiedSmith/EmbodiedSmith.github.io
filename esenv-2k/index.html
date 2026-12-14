@@ -285,31 +285,20 @@ html[data-lang="zh"] .part h3 { line-height: 1.3; letter-spacing: -.01em; }
 .side .lane li + li::before { content: "↓"; position: static; display: block; margin: 6px 0; font-size: 17px; }
 .side .lane b { font-size: 17px; line-height: 1.3; }
 .side .lane li > span { margin-top: 3px; font-size: 14px; }
-.side .vs { grid-template-columns: minmax(0, 1fr); gap: 22px; }
-.side .vs > div { padding-top: 14px; }
-.side .vs > div.ours { padding-top: 12px; }
-.side .vs h4 { font-size: clamp(20px, 2vw, 24px); margin-bottom: 8px; }
-.side .vs dl > div { grid-template-columns: 4.8em minmax(0, 1fr); gap: 4px 14px; padding: 9px 0; }
-.side .vs dd { font-size: 15px; line-height: 1.5; }
 .part .body { max-width: 43em; font-size: clamp(17px, 1.3vw, 19px); line-height: 1.7; }
-/* read-more parts: no figure beside the text, so heading on top and the text across the full width */
+/* read-more parts: no figure beside the text, so heading on top and the text in one column below it */
 .readmore .part { grid-template-columns: minmax(0, 1fr); gap: clamp(16px, 2vw, 26px); }
 .readmore .part h3 br { display: none; }
-.readmore .part .body { max-width: none; font-size: clamp(16px, 1.15vw, 18px); }
-@media (min-width: 900px) { .readmore .part .body > div { columns: 2; column-gap: clamp(32px, 4.5vw, 72px); } }
+.readmore .part .body { font-size: clamp(16px, 1.15vw, 18px); }
 html[data-lang="zh"] .part .body { max-width: 37em; line-height: 1.95; }
-html[data-lang="zh"] .readmore .part .body { max-width: none; }
 .part .body p { margin: 0 0 1.3em; }
 .part .body p:last-child { margin: 0; }
 .part .body strong { font-weight: 600; }
 .part .body strong.key { color: var(--hot); }   /* the one point a section wants read first */
 #background .headrow { align-items: start; }
 .headside figure { margin: clamp(24px, 3vw, 40px) 0 0; }
-.headside img, .gen img { display: block; width: 100%; height: auto; border-radius: clamp(8px, 1vw, 14px); }
-.headside .cap, .gen .cap { margin-top: 12px; }
-.vs + .gen { margin: clamp(28px, 3vw, 44px) 0 0; }
-.gen .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-@media (max-width: 760px) { .gen .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.headside img { display: block; width: 100%; height: auto; border-radius: clamp(8px, 1vw, 14px); }
+.headside .cap { margin-top: 12px; }
 figure.diagram { margin: clamp(36px, 4.5vw, 64px) 0 0; }
 figure.diagram .cap { margin-top: 14px; }
 details.readmore { margin-top: clamp(28px, 3vw, 44px); }
@@ -327,16 +316,6 @@ details.readmore > summary:hover, details.readmore > summary:focus-visible { bor
 .lane li + li::before { content: "→"; position: absolute; left: clamp(-42px, -3vw, -26px); top: 0; color: var(--mute); font: 500 clamp(18px, 1.6vw, 22px)/1.25 var(--display); }
 .lane b { display: block; font: 500 clamp(18px, 1.6vw, 22px)/1.25 var(--display); letter-spacing: -.02em; }
 .lane li > span { display: block; margin-top: 6px; font-size: 15px; line-height: 1.5; color: var(--soft); }
-.vs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 80px); }
-.vs > div { border-top: 1px solid var(--ink); padding-top: 20px; }
-.vs > div.ours { border-top: 3px solid var(--hot); padding-top: 18px; }
-.vs small { display: block; color: var(--mute); font-size: 15px; margin-bottom: 6px; }
-.vs .ours small { color: var(--hot-ink); font-weight: 600; }
-.vs h4 { font: 500 clamp(24px, 2.6vw, 36px)/1.15 var(--display); letter-spacing: -.03em; margin: 0 0 18px; }
-.vs dl { margin: 0; }
-.vs dl > div { display: grid; grid-template-columns: minmax(3.5em, 5.5em) minmax(0, 1fr); gap: 4px 20px; padding: 14px 0; border-top: 1px solid var(--rule); }
-.vs dt { font-weight: 600; }
-.vs dd { margin: 0; color: var(--soft); font-size: 16px; }
 .pull { margin: clamp(48px, 6vw, 96px) 0 0; padding: 0; }
 .pull p { margin: 0; max-width: 20em; font: 500 clamp(28px, 4vw, 60px)/1.08 var(--display); letter-spacing: -.04em; }
 html[data-lang="zh"] .pull p { max-width: 16em; line-height: 1.3; letter-spacing: -.01em; font-size: clamp(26px, 3.6vw, 54px); }
@@ -365,7 +344,7 @@ html[data-lang="zh"] .pull p { max-width: 16em; line-height: 1.3; letter-spacing
   .scenes { gap: 4px; }
   .pair { display: block; } .pair figure + figure { margin-top: 28px; }   /* stacked as blocks: as a one-column grid the row left out the plan's caption and the room drew over it */
   .pair .plate.room3d { overflow: hidden; }
-  .under, .pair, .notes, .split, .vs, .lane, .lane ol { grid-template-columns: minmax(0, 1fr); }
+  .under, .pair, .notes, .split, .lane, .lane ol { grid-template-columns: minmax(0, 1fr); }
   .lane li + li::before { content: "↓"; position: static; display: block; margin-bottom: 6px; }
   .shots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .side .lanes { grid-template-columns: minmax(0, 1fr); }
@@ -411,7 +390,7 @@ html[data-lang="zh"] .pull p { max-width: 16em; line-height: 1.3; letter-spacing
         <div class="cta">
           <a class="btn" href="https://arxiv.org/abs/2610.07969">arXiv ↗</a>
           <a class="btn" aria-disabled="true">GitHub · <span class="zh">即将发布</span><span class="en">soon</span></a>
-          <a class="btn" aria-disabled="true"><span class="zh">数据集</span><span class="en">Dataset</span> · <span class="zh">即将发布</span><span class="en">soon</span></a>
+          <a class="btn" href="https://huggingface.co/datasets/ES-Lab/ESEnv-2k"><span class="zh">数据集</span><span class="en">Dataset</span> ↗</a>
         </div>
       </div>
     <nav class="index" aria-label="On this page">
@@ -580,32 +559,6 @@ html[data-lang="zh"] .pull p { max-width: 16em; line-height: 1.3; letter-spacing
       <h2><span class="zh">为何选择生成，<br>而非重建</span><span class="en">Why generation rather than reconstruction</span></h2>
       <p class="lede"><span class="zh">基于真实数据重建环境，规模受限于数据供给；基于文本描述与任务需求生成环境，可按需扩展，但生成的环境必须支持机器人实际执行任务。</span><span class="en">Reconstructing environments from real data is limited by data availability. Generating them from text descriptions and task requirements scales on demand, but the generated environments must support real task execution by a robot.</span></p>
     </div>
-    <figure class="diagram">
-        <div class="vs">
-          <div>
-            <small><span class="zh">从真实数据重建</span><span class="en">Reconstructed from real data</span></small>
-            <h4>Real-to-Sim</h4>
-            <dl>
-              <div><dt><span class="zh">来源</span><span class="en">Source</span></dt><dd><span class="zh">真实环境的视频、扫描或交互记录。</span><span class="en">Videos, scans, or interaction recordings of real environments.</span></dd></div>
-              <div><dt><span class="zh">优势</span><span class="en">Strength</span></dt><dd><span class="zh">环境结构与物体外观具有现实依据。</span><span class="en">Environment structure and object appearance are grounded in reality.</span></dd></div>
-              <div><dt><span class="zh">局限</span><span class="en">Limitation</span></dt><dd><span class="zh">规模取决于可采集的真实数据量；遮挡与几何缺失使物理属性难以恢复。</span><span class="en">Scale depends on how much real data can be collected; occlusion and incomplete geometry make physical properties hard to recover.</span></dd></div>
-            </dl>
-          </div>
-          <div class="ours">
-            <small><span class="zh">ESEnv-2k 的做法</span><span class="en">How ESEnv-2k is built</span></small>
-            <h4>Text-to-Sim</h4>
-            <dl>
-              <div><dt><span class="zh">来源</span><span class="en">Source</span></dt><dd><span class="zh">语言描述与任务需求。</span><span class="en">Language descriptions and task requirements.</span></dd></div>
-              <div><dt><span class="zh">优势</span><span class="en">Strength</span></dt><dd><span class="zh">可指定物体及其位置、朝向与相互关系，按需补充稀缺环境，边际成本低。</span><span class="en">Objects and their positions, orientations, and relations can be specified; rare environments can be added on demand at low marginal cost.</span></dd></div>
-              <div><dt><span class="zh">挑战</span><span class="en">Challenge</span></dt><dd><span class="zh">资产几何、空间关系、碰撞体与物理属性均须正确，机器人才能在环境中执行任务。</span><span class="en">Asset geometry, spatial relations, collision geometry, and physical properties must all be correct before a robot can execute tasks in the environment.</span></dd></div>
-            </dl>
-          </div>
-        </div>
-        <figure class="gen">
-            <div class="tiles"><figure><img src="../img/blog_var_01.webp" alt="Meeting room variant 1: pale tiled floor, dark red table" width="560" height="315" loading="lazy"></figure><figure><img src="../img/blog_var_02.webp" alt="Meeting room variant 2: wooden plank floor, lighter table" width="560" height="315" loading="lazy"></figure><figure><img src="../img/blog_var_04.webp" alt="Meeting room variant 4: yellow parquet floor, black table" width="560" height="315" loading="lazy"></figure><figure><img src="../img/blog_var_10.webp" alt="Meeting room variant 10: patterned floor, pale table" width="560" height="315" loading="lazy"></figure></div>
-            <figcaption class="cap"><span class="zh">同一会议室环境的四个变体，地板材质、家具款式与物体摆放各不相同。</span><span class="en">Four variants of the same meeting room, differing in floor material, furniture models, and object placement.</span></figcaption>
-        </figure>
-    </figure>
     <details class="readmore"><summary><span class="zh">展开阅读完整论述</span><span class="en">Read the full argument</span></summary>
       <section class="part">
         <div class="side">
@@ -644,7 +597,7 @@ html[data-lang="zh"] .pull p { max-width: 16em; line-height: 1.3; letter-spacing
     <ul class="res">
       <li><a href="https://arxiv.org/abs/2610.07969"><small>arXiv:2610.07969</small><b><span class="zh">EmbodiedSmith 论文</span><span class="en">EmbodiedSmith paper</span></b><span><span class="zh">生成这些环境的引擎。</span><span class="en">The engine that generates these environments.</span></span><em aria-hidden="true">↗</em></a></li>
       <li><div><small><span class="zh">代码</span><span class="en">Code</span></small><b>GitHub</b><span><span class="zh">用于加载环境的工具与示例。</span><span class="en">Tools and examples for loading the environments.</span></span><em><span class="zh">即将开放</span><span class="en">Coming soon</span></em></div></li>
-      <li><div><small><span class="zh">环境</span><span class="en">Environments</span></small><b><span class="zh">数据集</span><span class="en">Dataset</span></b><span><span class="zh">首批开源 200 个环境的环境包。</span><span class="en">Environment packages for the 200 environments in the first release.</span></span><em><span class="zh">即将开放</span><span class="en">Coming soon</span></em></div></li>
+      <li><a href="https://huggingface.co/datasets/ES-Lab/ESEnv-2k"><small>Hugging Face</small><b><span class="zh">数据集</span><span class="en">Dataset</span></b><span><span class="zh">首批开源 200 个环境的环境包。</span><span class="en">Environment packages for the 200 environments in the first release.</span></span><em aria-hidden="true">↗</em></a></li>
     </ul>
   </div>
 </section>
@@ -672,7 +625,7 @@ html[data-lang="zh"] .pull p { max-width: 16em; line-height: 1.3; letter-spacing
     <p><span class="zh">封面环境与可旋转查看的房间均来自 ESEnv-2k 数据集。</span><span class="en">The cover environments and the rotatable rooms all come from the ESEnv-2k dataset.</span></p>
     <p><span class="zh">本页长段正文来自团队 Blog，标题、配图及各节导语为网页所加。</span><span class="en">The long passages on this page are from the team's blog post; the headings, figures, and section leads were added for the web page.</span></p>
     <p><span class="zh">轨迹数据与评测将在后续版本中发布。</span><span class="en">Trajectory data and evaluation will follow in later releases.</span></p>
-    <div class="row"><a href="../">EmbodiedSmith Lab</a><a href="https://arxiv.org/abs/2610.07969"><span class="zh">论文</span><span class="en">Paper</span> ↗</a></div>
+    <div class="row"><a href="../">EmbodiedSmith Lab</a><a href="https://arxiv.org/abs/2610.07969"><span class="zh">论文</span><span class="en">Paper</span> ↗</a><a href="https://huggingface.co/datasets/ES-Lab/ESEnv-2k"><span class="zh">数据集</span><span class="en">Dataset</span> ↗</a></div>
   </div>
 </footer>
 

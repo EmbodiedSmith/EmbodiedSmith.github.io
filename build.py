@@ -84,6 +84,7 @@ def fill(s, **kw):
 shared = (SITE / 'shared.css').read_text()
 
 PAPER = 'https://arxiv.org/abs/2610.07969'
+DATASET = 'https://huggingface.co/datasets/ES-Lab/ESEnv-2k'
 ES_ROOMS = (('es01', '厨房与餐厅', 'Kitchen & Dining'), ('es02', '酒店客房', 'Hotel Room'), ('es03', '客厅与书房', 'Living Room & Study'), ('es04', '洗衣房', 'Laundry Room'), ('es05', '会议室', 'Meeting Room'), ('es06', '食堂', 'Cafeteria'), ('es07', '零售店', 'Retail Store'), ('es08', '工厂车间', 'Factory Floor'), ('es09', '教室', 'Classroom'), ('es10', '游戏室', 'Game Room'), ('es12', '餐厅', 'Dining Room'), ('es13', '茶水间', 'Tea Room & Pantry'), ('es14', '洗衣与布草间', 'Laundry & Linen Room'), ('es15', '书房', 'Study Room'), ('es16', '维修车间', 'Repair Workshop'), ('es17', '家居室内', 'Home Interior'), ('es18', '零售市场', 'Retail Market'), ('es19', '图书馆与办公室', 'Library & Office'), ('es20', '咖啡馆', 'Cafe'), ('es21', '餐馆', 'Restaurant'))
 
 def nav(cur, home_url, env_url, world_url):
@@ -123,7 +124,8 @@ def home(home_url, env_url, world_url, img, rooms):
     title = '[[为机器人学习<br>生成仿真世界||Simulated worlds<br>for robot learning]]'
     lead = '[[环境、轨迹、评测，出自同一套引擎，并在仿真中逐一验证。||Environments, trajectories and evaluation from one engine, each verified in simulation.]]'
     cta = (f'  <div class="cta"><a class="btn" href="{env_url}">[[查看 ESEnv-2k||Explore ESEnv-2k]] →</a>'
-           f'<a class="more" href="{world_url}">[[走进这个世界||Walk into this world]] →</a></div>\n')
+           f'<a class="more" href="{world_url}">[[走进这个世界||Walk into this world]] →</a>'
+           f'<a class="more" href="{DATASET}">[[数据集||Dataset]] ↗</a></div>\n')
     kicker = (f'  <a class="kicker" href="{env_url}"><b>ESEnv-2k</b><span>Scaling Room-level Simulated Environment '
               'for Robot-Use Agent and Frontier Model via Text-to-simulation</span></a>\n')   # the paper title, same in both languages
     page = (part(w, 'WORLD_CSS') + '<style>\n' + shared + part(h, 'HOME_CSS') + '</style>\n{{LANG_INIT}}\n{{NAV}}\n'
