@@ -23,3 +23,5 @@ for n in 1 2 3 4 5 6 7 8 9 10; do enc "es$(printf %02d $n)" "2-EX$((n + 6))" 0 9
 # es06 and es07 re-recorded again without object jitter (EX12/EX13-cameras zips, the agentview_left camera; the demo uses the same takes)
 enc es06 EX12-agentview_left 0 99 1
 enc es07 EX13-agentview_left 0 99 1
+# es16 (Repair Workshop) re-recorded: arrives cut to length, real speed (no x in CLIPS)
+enc es16 repair-workshop-v2 0 99 1
