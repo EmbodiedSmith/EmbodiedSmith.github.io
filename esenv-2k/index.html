@@ -169,7 +169,7 @@ footer.site .row { display: flex; flex-wrap: wrap; gap: 10px 28px; border-top: 1
 .intro { padding-top: clamp(40px, 5vw, 80px); padding-bottom: 0; }
 .intro .say { margin-top: 0; }
 
-.post > .flow:first-child { padding-top: clamp(40px, 5vw, 72px); }   /* follows the cover's own bottom space */
+#features { padding-top: clamp(40px, 5vw, 72px); }   /* follows the cover's own bottom space */
 #examples .stage3d { margin-top: clamp(8px, 2vw, 28px); container-type: size; max-width: 1280px; margin-inline: auto; }   /* same width as the text column (.wrap), so the clip lines up with the heading */
 @media (min-width: 761px) { #examples .stage3d { height: auto; aspect-ratio: 16 / 9; } }   /* exactly the clip's shape at the text column's width: the clip fills it edge to edge, whatever the window's height */
 /* Robot clips: a 16:9 box as large as the stage allows, over the 3D canvas. Rooms with a clip get a ▶ in the bar. */
@@ -232,7 +232,7 @@ html[data-lang="zh"] .say { line-height: 1.5; letter-spacing: -.005em; }
 .plan .lbl.sub { font-size: 12.5px; font-weight: 400; fill: var(--mute); }
 .plan .v { writing-mode: vertical-rl; text-orientation: upright; }
 .plan .north path { fill: none; stroke: var(--mute); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
-@container (max-width: 500px) { .plan .lbl { display: none; } }
+@container (max-width: 440px) { .plan .lbl { display: none; } }
 .cap .key { display: inline-block; white-space: nowrap; margin-right: 14px; }
 .cap .key i { display: inline-block; width: 15px; height: 10px; margin-right: 6px; vertical-align: -1px; border: 1.3px solid var(--ink); border-radius: 2px; background: var(--wash); }
 .cap .key .k-sup { background: repeating-linear-gradient(45deg, var(--mute) 0 1px, var(--wash) 1px 4px); }
@@ -244,7 +244,7 @@ html[data-lang="zh"] .say { line-height: 1.5; letter-spacing: -.005em; }
 
 .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); align-items: start; }
 .split pre.code { margin-top: 32px; }
-#cite pre.code { white-space: pre; overflow-x: auto; }   /* BibTeX keeps its lines; it scrolls sideways on a narrow screen */
+#cite pre.code { white-space: pre; overflow-x: auto; margin-top: 28px; }   /* BibTeX keeps its lines; it scrolls sideways on a narrow screen */
 
 .num.c5 { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(16px, 2vw, 32px); }
 .num.c5 h3 { margin: 0; font-size: clamp(18px, 1.7vw, 24px); }
@@ -265,12 +265,12 @@ figure.wide, figure.lead { margin: clamp(30px, 3.4vw, 44px) 0 0; }
 .post, .intro { --col: 720px; }
 .post .wrap, .intro .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, var(--col)) minmax(0, 1fr); }
 .post .wrap > *, .intro .wrap > * { grid-column: 2; min-width: 0; }
-.post .wrap > :is(.pair, .stagebar, #gallery) { grid-column: 1 / -1; }
+.post .wrap > :is(.pair, .stagebar), .post .wrap > #gallery { grid-column: 1 / -1; }   /* #gallery apart: inside :is() its id would outweigh the wide-screen rule below */
 #gallery > h3, #gallery > .cap { max-width: var(--col); margin-inline: auto; }
-#cite .wrap { display: block; max-width: var(--col); }
-.post > .flow { padding-block: 0 clamp(48px, 6vw, 88px); }
-.post > .flow > .wrap:first-child { border-top: 1px solid var(--rule); padding-top: clamp(40px, 5vw, 72px); }
-.post > .flow:first-child > .wrap:first-child { border-top: 0; padding-top: 0; }   /* the page index above it already ends in a rule */
+.post .flow { padding-block: 0 clamp(48px, 6vw, 88px); }
+.post .flow > .wrap:first-child { border-top: 1px solid var(--rule); padding-top: clamp(40px, 5vw, 72px); }
+#features > .wrap:first-child { border-top: 0; padding-top: 0; }   /* the page index above it already ends in a rule */
+.rail { display: none; }
 .post h2 { font-size: clamp(26px, 2.6vw, 34px); line-height: 1.2; max-width: none; }
 html[data-lang="zh"] .post h2 { font-size: clamp(25px, 2.4vw, 32px); line-height: 1.38; }
 .post h2::before { counter-increment: sec; content: counter(sec, decimal-leading-zero); display: block; margin-bottom: 10px; font: 500 14px/1 var(--display); letter-spacing: 0; color: var(--hot-ink); font-variant-numeric: tabular-nums; }
@@ -291,7 +291,7 @@ html[data-lang="zh"] .part .body { line-height: 1.9; }
 .point p { margin: 0; font: 500 clamp(17px, 1.3vw, 18px)/1.5 var(--display); letter-spacing: -.01em; }
 html[data-lang="zh"] .point p { line-height: 1.7; letter-spacing: 0; }
 .avail { margin: clamp(24px, 2.6vw, 34px) 0 0; color: var(--soft); }
-.avail .more { margin-left: 14px; color: var(--ink); }
+.avail .more { margin-right: 14px; color: var(--ink); white-space: nowrap; }   /* space after, not before: a link that wraps starts its line flush */
 #stagebar > [aria-label="View"] { flex-basis: 100%; }   /* its own row, directly under the clip */
 /* Construction steps: one numbered list in the column, then the two guarantees. */
 .part .steps { margin: 0; grid-template-columns: minmax(0, 1fr); gap: 0; }
@@ -332,6 +332,57 @@ figure.diagram { margin: clamp(30px, 3.4vw, 44px) 0 0; }
 .citebar { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-top: 28px; }
 .citebar output { color: var(--mute); font-size: 15px; }
 
+/* A wide screen has room beside the column, and uses it: the chapter index stays in view on the left, each part's key point
+   sits in the margin on the right, and figures span text and margin. Text keeps its measure; the page fills out. */
+@media (min-width: 1320px) {
+  .post .wrap, .intro .wrap { grid-template-columns: 180px minmax(0, 1fr) 260px; column-gap: clamp(44px, 4.4vw, 64px); }
+  .intro .wrap > *, .post .wrap > :is(.part, .feat, .res, figure.lead), .read .wrap > :is(.pair, .stagebar) { grid-column: 2 / 4; }
+  .index { display: none; }                      /* the side index takes over */
+  .say { font-size: clamp(30px, 2.4vw, 36px); line-height: 1.22; max-width: 28em; } html[data-lang="zh"] .say { line-height: 1.45; max-width: 26em; }
+  .saysub { max-width: 40em; }
+  .intro { padding-bottom: clamp(40px, 5vw, 72px); }
+  /* chapter hairline: over text and margin, not across the side index */
+  .post .flow > .wrap:first-child, #features > .wrap:first-child { border-top: 0; padding-top: 0; }
+  .post .flow > .wrap:first-child::before { content: ""; grid-column: 2 / 4; border-top: 1px solid var(--rule); margin-bottom: clamp(40px, 5vw, 72px); }
+  #features { padding-top: 0; }
+  .feat { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .part { grid-template-columns: subgrid; column-gap: normal; }
+  .part > * { grid-column: 1; }
+  .part > .body { grid-row: 2; font-size: clamp(17px, 1.18vw, 18px); }
+  .part > .point { grid-column: 2; grid-row: 2; align-self: start; position: sticky; top: 112px; margin-top: .3em; }
+  .part > .steps { grid-row: 1; }
+  .part > .notes { grid-column: 2; grid-row: 1; align-self: start; margin: 0; }
+  #examples .wrap > .cap { grid-column: 1 / -1; justify-self: center; max-width: 720px; }   /* centred under the full-width stage */
+  #gallery { display: grid; grid-template-columns: subgrid; }
+  #gallery > h3, #gallery > .cap { grid-column: 2 / 4; max-width: none; margin-inline: 0; }
+  #gallery > .shots { grid-column: 1 / -1; }
+  /* The side index: one box in a cell that spans the four chapters that are read, so it travels with them and stops at their end,
+     before the full-width stage. */
+  .read { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .read > section { grid-column: 1; } #features { grid-row: 1; } #why { grid-row: 2; } #method { grid-row: 3; } #coverage { grid-row: 4; }
+  .rail { display: block; grid-column: 1; grid-row: 1 / span 4; align-self: start; justify-self: start; position: sticky; top: 112px; z-index: 2;
+          width: 180px; margin: clamp(40px, 5vw, 72px) 0 clamp(48px, 6vw, 88px) max(5vw, calc((100% - 1280px) / 2)); }
+  .rail ol { list-style: none; margin: 0; padding: 0; counter-reset: toc; }
+  .rail a { display: flex; gap: 10px; padding: 6px 0; font-size: 14.5px; line-height: 1.4; color: var(--mute); text-decoration: none; }
+  .rail a::before { counter-increment: toc; content: counter(toc, decimal-leading-zero); font: 500 12.5px/1.65 var(--display); font-variant-numeric: tabular-nums; }
+  .rail a:hover, .rail a[aria-current] { color: var(--ink); }
+  .rail a[aria-current]::before { color: var(--hot-ink); }
+}
+/* A large monitor: the page grows with it (to 1440px) and the type steps up, so the text keeps about the same number of characters a line. */
+@media (min-width: 1700px) {
+  .post, .intro { --wrap: clamp(1280px, 66vw, 1440px); }
+  .post .wrap, .intro .wrap { max-width: var(--wrap); grid-template-columns: 200px minmax(0, 1fr) 300px; }
+  #examples .stage3d { max-width: var(--wrap); }
+  .rail { width: 200px; margin-left: max(5vw, calc((100% - var(--wrap)) / 2)); }
+  .rail a { font-size: 15.5px; }
+  .say { font-size: 40px; } .saysub, .post .lede { font-size: 19.5px; }
+  .post h2 { font-size: 38px; } html[data-lang="zh"] .post h2 { font-size: 36px; }
+  .sub h3, .figh { font-size: 26px; }
+  .part > .body, .point p { font-size: 19px; }
+  .feat h3, .steps h3, .steps li::before { font-size: 21px; } .notes h3 { font-size: 20px; }
+  .feat p, .steps p, .notes p, .avail, .res li > * > span { font-size: 17px; }
+  .cap, .lead figcaption { font-size: 15.5px; } .sub .cap { font-size: 17px; }
+}
 @media (max-width: 1000px) { .num.c5 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 760px) {
   .hero { bottom: calc(14vh + env(safe-area-inset-bottom, 0px)); }
@@ -373,7 +424,7 @@ figure.diagram { margin: clamp(30px, 3.4vw, 44px) 0 0; }
 
 <div class="band intro">
     <div class="wrap">
-      <p class="say"><span class="zh">ESEnv-2k 开源 2,000 个房间级（Room-level）仿真环境，面向机器人智能体（Robot-Use Agent）与基础模型的预训练、后训练与评测。</span><span class="en">ESEnv-2k is an open-source collection of 2,000 room-level simulation environments for pre-training, post-training, and evaluating robot-use agents and foundation models.</span></p>
+      <p class="say"><span class="zh">ESEnv-2k 开源 2,000 个房间级（Room-level）仿真环境，面向机器人智能体（Robot-Use Agent）与基础模型的预训练、后训练与评测。</span><span class="en">ESEnv-2k is an open-source collection of 2,000 <span class="nw">room-level</span> simulation environments for <span class="nw">pre-training</span>, <span class="nw">post-training</span>, and evaluating <span class="nw">robot-use</span> agents and foundation models.</span></p>
       <p class="saysub"><span class="zh">每个环境均由 EmbodiedSmith 根据文本描述生成（Text-to-Sim），而非对真实场景的重建（Real-to-Sim）；环境经物理仿真验证，可支撑多类任务。</span><span class="en">Each environment is generated from a text description by EmbodiedSmith (Text-to-Sim) rather than reconstructed from a real scene (Real-to-Sim), verified in physics simulation, and reusable across many kinds of tasks.</span></p>
     <nav class="index" aria-label="On this page">
       <a href="#features"><span class="zh">一览</span><span class="en">At a glance</span></a><a href="#why"><span class="zh">为何生成</span><span class="en">Why generation</span></a><a href="#method"><span class="zh">构建流程</span><span class="en">Construction</span></a><a href="#coverage"><span class="zh">覆盖范围</span><span class="en">Coverage</span></a><a href="#examples"><span class="zh">环境示例</span><span class="en">Examples</span></a><a href="#resources"><span class="zh">资源</span><span class="en">Resources</span></a><a href="#cite"><span class="zh">引用</span><span class="en">Cite</span></a>
@@ -382,6 +433,11 @@ figure.diagram { margin: clamp(30px, 3.4vw, 44px) 0 0; }
 </div>
 
 <main class="post">
+<div class="read">
+<nav class="rail" aria-label="Chapters"><ol>
+  <li><a href="#features"><span class="zh">一览</span><span class="en">At a glance</span></a></li><li><a href="#why"><span class="zh">为何生成</span><span class="en">Why generation</span></a></li><li><a href="#method"><span class="zh">构建流程</span><span class="en">Construction</span></a></li><li><a href="#coverage"><span class="zh">覆盖范围</span><span class="en">Coverage</span></a></li>
+  <li><a href="#examples"><span class="zh">环境示例</span><span class="en">Examples</span></a></li><li><a href="#resources"><span class="zh">资源</span><span class="en">Resources</span></a></li><li><a href="#cite"><span class="zh">引用</span><span class="en">Cite</span></a></li>
+</ol></nav>
 <section class="band flow" id="features">
   <div class="wrap">
     <div class="headrow">
@@ -528,6 +584,7 @@ figure.diagram { margin: clamp(30px, 3.4vw, 44px) 0 0; }
   </div>
 </section>
 
+</div>
 <section class="band flow" id="examples">
   <div class="wrap">
     <div class="headrow">
@@ -572,7 +629,7 @@ figure.diagram { margin: clamp(30px, 3.4vw, 44px) 0 0; }
 </section>
 
 <section class="band" id="cite">
-  <div class="wrap split">
+  <div class="wrap">
     <div>
       <h2><span class="zh">引用</span><span class="en">Cite EmbodiedSmith</span></h2>
       <p class="lede"><span class="zh">使用 ESEnv-2k 时，请引用引擎论文。</span><span class="en">If you use ESEnv-2k, please cite the engine paper.</span></p>
@@ -776,6 +833,14 @@ figure.diagram { margin: clamp(30px, 3.4vw, 44px) 0 0; }
   new IntersectionObserver((es) => { inView = es[0].isIntersecting; sync(); }, { rootMargin: '300px' }).observe(box.parentElement);
   room = (new URLSearchParams(location.search).get('room')) || bar.querySelector('[data-room][aria-pressed="true"]')?.dataset.room;
   sync();
+}
+// The side index marks the chapter being read: the one crossing a thin band a third of the way down the window.
+{
+  const links = [...document.querySelectorAll('.rail a')];
+  const spy = new IntersectionObserver((es) => {
+    for (const e of es) if (e.isIntersecting) for (const a of links) a.toggleAttribute('aria-current', a.hash === '#' + e.target.id);
+  }, { rootMargin: '-35% 0px -60% 0px' });
+  for (const s of document.querySelectorAll('.read > section')) spy.observe(s);
 }
 // The pipeline section: the scene buttons above the floor plan also switch the plan. Plans come from
 // tools/make_plans.py (img/plans/<id>.svg), fetched on first use; es05's is inlined by build.py.
