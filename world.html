@@ -38,9 +38,7 @@ body::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height
 
 nav.top { position: fixed; z-index: 30; top: calc(14px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); width: min(1080px, calc(100% - 2 * max(16px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)))); display: flex; align-items: center; gap: clamp(12px, 2.2vw, 30px); padding: 9px 10px 9px 22px; border-radius: 999px; color: var(--ink); background: var(--glass); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); border: 1px solid var(--glass-line); box-shadow: 0 1px 2px rgba(0,0,0,.05), 0 10px 34px -12px rgba(0,0,0,.22); }
 nav.top .name { font: 600 17px/1 var(--display); letter-spacing: -.025em; text-decoration: none; margin-right: auto; white-space: nowrap; }
-nav.top a, nav.top .later { text-decoration: none; font-size: 15px; white-space: nowrap; }
-nav.top .later { opacity: .5; }
-nav.top .later sup { font-size: 11px; margin-left: 3px; }
+nav.top a { text-decoration: none; font-size: 15px; white-space: nowrap; }
 nav.top a:hover { color: var(--hot); }
 nav.top a[aria-current] { box-shadow: 0 2px 0 var(--hot); }
 .themebtn { display: grid; place-items: center; flex: none; width: 34px; height: 34px; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: none; color: inherit; cursor: pointer; margin-right: calc(-1 * clamp(4px, 1.4vw, 18px)); }
@@ -96,7 +94,7 @@ html[data-lang="zh"] .panel.home h1 { line-height: 1.14; letter-spacing: -.01em;
   .keys { margin-left: auto; white-space: normal; text-align: right; flex: 1 1 0; }
   .panel { bottom: calc(138px + env(safe-area-inset-bottom, 0px)); }
   .panel p { font-size: 15px; }
-  nav.top { gap: 14px; padding-left: 16px; } nav.top .later { display: none; }
+  nav.top { gap: 14px; padding-left: 16px; }
 }
 @media (max-height: 520px) { h1, .panel.home h1 { font-size: 40px; margin-bottom: 6px; } .panel .lead { display: none; } }
 @media (max-width: 520px) { nav.top .name { display: none; } nav.top .lang { margin-left: auto; } }

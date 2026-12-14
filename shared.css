@@ -24,11 +24,9 @@ img { max-width: 100%; }
 
 nav.top { position: fixed; z-index: 30; top: calc(14px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); width: min(1080px, calc(100% - 2 * max(16px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)))); display: flex; align-items: center; gap: clamp(12px, 2.2vw, 30px); padding: 9px 10px 9px 22px; border-radius: 999px; color: var(--ink); background: var(--glass); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); border: 1px solid var(--glass-line); box-shadow: 0 1px 2px rgba(0,0,0,.05), 0 10px 34px -12px rgba(0,0,0,.22); }
 nav.top .name { font: 600 17px/1 var(--display); letter-spacing: -.025em; text-decoration: none; margin-right: auto; white-space: nowrap; }
-nav.top a, nav.top .later { text-decoration: none; font-size: 15px; white-space: nowrap; }
+nav.top a { text-decoration: none; font-size: 15px; white-space: nowrap; }
 nav.top a:hover { color: var(--hot); }
 nav.top a[aria-current] { box-shadow: 0 2px 0 var(--hot); }
-nav.top .later { opacity: .5; }
-nav.top .later sup { font-size: 11px; margin-left: 3px; }
 .themebtn { display: grid; place-items: center; flex: none; width: 34px; height: 34px; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: none; color: inherit; cursor: pointer; margin-right: calc(-1 * clamp(4px, 1.4vw, 18px)); }
 .themebtn:hover { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
 .themebtn svg { width: 17px; height: 17px; }
@@ -36,7 +34,7 @@ nav.top .later sup { font-size: 11px; margin-left: 3px; }
 :root[data-theme="dark"] .themebtn .sun { display: block; }
 .lang { font: 600 13px/1 var(--text); color: var(--on-ink); background: var(--ink); border: 0; border-radius: 999px; padding: 0 14px; cursor: pointer; min-height: 34px; white-space: nowrap; }
 .lang:hover { background: var(--hot); }
-@media (max-width: 760px) { nav.top { gap: 14px; padding-left: 16px; } nav.top .later { display: none; } }
+@media (max-width: 760px) { nav.top { gap: 14px; padding-left: 16px; } }
 @media (max-width: 520px) { nav.top .name { display: none; } nav.top .opt:first-of-type { margin-right: 0; } nav.top .lang { margin-left: auto; } }
 
 .btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 20px; border-radius: 999px; font: 500 15px/1 var(--text); text-decoration: none; border: 1px solid var(--ink); background: var(--ink); color: var(--on-ink); cursor: pointer; white-space: nowrap; transition: background .2s, color .2s, border-color .2s; }

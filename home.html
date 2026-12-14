@@ -15,7 +15,7 @@ body::after { content: none; }
 .cover .panel { position: absolute; bottom: calc(clamp(30px, 6vh, 64px) + env(safe-area-inset-bottom, 0px)); }
 .cover::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 40%; pointer-events: none; z-index: 1;
   background: linear-gradient(to top, var(--paper), color-mix(in srgb, var(--paper) 72%, transparent) 40%, transparent); }
-@media (max-width: 760px) { nav.top .opt { display: inline; } nav.top .later { display: none; } }
+@media (max-width: 760px) { nav.top .opt { display: inline; } }
 /* Wide screens: the text gets a clear column on the left and the town the rest, so no word sits on a roof.
    The column is the page colour, fading out to the right; world.html centres the town in what is left and keeps room names out of the column. */
 @media (min-width: 861px) {

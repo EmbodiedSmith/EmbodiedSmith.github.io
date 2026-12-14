@@ -88,16 +88,14 @@ DATASET = 'https://huggingface.co/datasets/ES-Lab/ESEnv-2k'
 ES_ROOMS = (('es01', '厨房与餐厅', 'Kitchen & Dining'), ('es02', '酒店客房', 'Hotel Room'), ('es03', '客厅与书房', 'Living Room & Study'), ('es04', '洗衣房', 'Laundry Room'), ('es05', '会议室', 'Meeting Room'), ('es06', '食堂', 'Cafeteria'), ('es07', '零售店', 'Retail Store'), ('es08', '工厂车间', 'Factory Floor'), ('es09', '教室', 'Classroom'), ('es10', '游戏室', 'Game Room'), ('es12', '餐厅', 'Dining Room'), ('es13', '茶水间', 'Tea Room & Pantry'), ('es14', '洗衣与布草间', 'Laundry & Linen Room'), ('es15', '书房', 'Study Room'), ('es16', '维修车间', 'Repair Workshop'), ('es17', '家居室内', 'Home Interior'), ('es18', '零售市场', 'Retail Market'), ('es19', '图书馆与办公室', 'Library & Office'), ('es20', '咖啡馆', 'Cafe'), ('es21', '餐馆', 'Restaurant'))
 
 def nav(cur, home_url, env_url, world_url):
-    """The capsule nav, the same on every page: Home, Envs, World, Data (coming), Evaluation (coming), then theme and language."""
+    """The capsule nav, the same on every page: Home, Envs, World, then theme and language."""
     def a(key, url, zh, en):
         here = ' aria-current="page"' if key == cur else ''
         return f'  <a class="opt" href="{"#" if key == cur else url}"{here}>[[{zh}||{en}]]</a>\n'
     return i18n('<nav class="top" id="nav" aria-label="Site">\n'
                 f'  <a class="name" href="{"#" if cur == "home" else home_url}">EmbodiedSmith Lab</a>\n'
                 + a('home', home_url, '首页', 'Home') + a('env', env_url, '环境', 'Envs') + a('world', world_url, '世界', 'World')
-                + '  <span class="opt later">[[数据||Data]]<sup>[[即将发布||soon]]</sup></span>\n'
-                + '  <span class="opt later">[[评测||Evaluation]]<sup>[[即将发布||soon]]</sup></span>\n'
-                f'  {THEME_BTN}\n'
+                + f'  {THEME_BTN}\n'
                 '  <button class="lang" type="button" aria-label="Switch language / 切换语言">[[EN||中文]]</button>\n</nav>')
 
 def world_src():
