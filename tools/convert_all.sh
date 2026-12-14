@@ -19,6 +19,8 @@ fi
 # 04: eight washer towers of 310k triangles each; at the usual 200k for the whole room they crumple (torn panels,
 # smeared doors). 700k leaves each about 60k. --outwards: their casings are double skins that cross once decimated, see face_outwards.
 : "${EXTRA_es04:=--tris 700000 --outwards 1}"
+# 16 (V24 rebuild, white tile walls): 1.5 clips the walls; 1.0 sits with 13-15 (convert.py takes the last --exp).
+: "${EXTRA_es16:=--fill 150 --exp 1.0}"
 # 13-16 ship with one weak lamp or none: a 150 W ceiling panel (convert.py --fill) lights them like the other rooms.
 for n in 13 14 15 16; do v=EXTRA_es$n; [ -n "${!v:-}" ] || printf -v "$v" %s "--fill 150"; done
 exp_of() { case $1 in 03) echo -0.6 ;; 11|13|14|15|16) echo 1.5 ;; *) echo 0 ;; esac; }
