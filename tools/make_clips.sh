@@ -20,3 +20,6 @@ enc es20 6b0b2d1e1677e366a538193744d588aa 0 999 3
 enc es21 9666eff9228b96f22d176b3c64351fa9 0 999 5
 # 2-EX7..2-EX16 (re-recorded without arm jitter, replacing EX7..EX16) arrive cut to length: whole file, real speed (no x in CLIPS).
 for n in 1 2 3 4 5 6 7 8 9 10; do enc "es$(printf %02d $n)" "2-EX$((n + 6))" 0 99 1; done
+# es06 and es07 re-recorded again without object jitter (EX12/EX13-cameras zips, the agentview_left camera; the demo uses the same takes)
+enc es06 EX12-agentview_left 0 99 1
+enc es07 EX13-agentview_left 0 99 1
