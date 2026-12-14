@@ -196,12 +196,6 @@ footer.site .row { display: flex; flex-wrap: wrap; gap: 10px 28px; border-top: 1
 @media (max-width: 760px) { #examples.robot .stage3d { height: auto; aspect-ratio: 16 / 9; } .clipbox { border-radius: 10px; } .clipbox .task { font-size: 13px; left: 10px; bottom: 24px; right: 58px; } .clipbox .pp { bottom: 20px; } }   /* phones: no empty band under the clip */
 .say { font: 500 clamp(22px, 2.7vw, 40px)/1.2 var(--display); letter-spacing: -.028em; max-width: 31em; margin: clamp(40px, 5vw, 80px) 0 0; }
 html[data-lang="zh"] .say { line-height: 1.45; letter-spacing: -.005em; }
-.under { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px clamp(28px, 6vw, 96px); align-items: end; margin-top: clamp(36px, 4.4vw, 64px); }
-.stat { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 0; list-style: none; padding: 0; margin: 0; }
-.stat li { border-left: 1px solid var(--line); padding: 4px 0 4px clamp(12px, 1.6vw, 22px); }
-.stat b { display: block; font: 500 clamp(34px, 4.6vw, 68px)/1 var(--display); letter-spacing: -.05em; }
-.stat li > span { display: block; margin-top: 8px; color: var(--mute); font-size: 15px; }
-.under .cta { margin: 0; gap: 10px; justify-content: flex-end; }
 
 .seg { display: inline-flex; background: var(--paper); border-radius: 999px; padding: 3px; }
 .seg button { font: 600 14px/1 var(--text); border: 0; background: none; color: var(--ink); padding: 9px 15px; border-radius: 999px; cursor: pointer; min-height: 36px; white-space: nowrap; }
@@ -344,12 +338,11 @@ html[data-lang="zh"] .pull p { max-width: 16em; line-height: 1.3; letter-spacing
   .scenes { gap: 4px; }
   .pair { display: block; } .pair figure + figure { margin-top: 28px; }   /* stacked as blocks: as a one-column grid the row left out the plan's caption and the room drew over it */
   .pair .plate.room3d { overflow: hidden; }
-  .under, .pair, .notes, .split, .lane, .lane ol { grid-template-columns: minmax(0, 1fr); }
+  .pair, .notes, .split, .lane, .lane ol { grid-template-columns: minmax(0, 1fr); }
   .lane li + li::before { content: "↓"; position: static; display: block; margin-bottom: 6px; }
   .shots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .side .lanes { grid-template-columns: minmax(0, 1fr); }
   .table { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-inline: 3%; }
-  .under .cta { justify-content: flex-start; }
 }
 @media (max-width: 760px) { .cols4.c3 { grid-template-columns: minmax(0, 1fr); } .num.c5 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 520px) { .feat { grid-template-columns: minmax(0, 1fr); } .cols4 { grid-template-columns: minmax(0, 1fr); } }
@@ -362,6 +355,7 @@ html[data-lang="zh"] .pull p { max-width: 16em; line-height: 1.3; letter-spacing
   <a class="opt" href="../"><span class="zh">首页</span><span class="en">Home</span></a>
   <a class="opt" href="#" aria-current="page"><span class="zh">环境</span><span class="en">Envs</span></a>
   <a class="opt" href="../world/"><span class="zh">世界</span><span class="en">World</span></a>
+  <span class="opt later"><span class="zh">数据</span><span class="en">Data</span><sup><span class="zh">即将发布</span><span class="en">soon</span></sup></span>
   <span class="opt later"><span class="zh">评测</span><span class="en">Evaluation</span><sup><span class="zh">即将发布</span><span class="en">soon</span></sup></span>
   <button class="themebtn" type="button" aria-label="Switch between light and dark / 切换浅色与深色" title="Light / dark"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></button>
   <button class="lang" type="button" aria-label="Switch language / 切换语言"><span class="zh">EN</span><span class="en">中文</span></button>
@@ -379,20 +373,7 @@ html[data-lang="zh"] .pull p { max-width: 16em; line-height: 1.3; letter-spacing
 
 <div class="band intro">
     <div class="wrap">
-      <p class="say"><span class="zh">2,000 个可交互仿真环境，用于机器人预训练、后训练与评测，均由 EmbodiedSmith 从文本生成并经物理仿真验证；单个环境可生成多类任务的轨迹。</span><span class="en">2,000 interactive simulation environments for robot pretraining, post-training and evaluation, generated from text by EmbodiedSmith and verified in physics. Each yields trajectories for many tasks.</span></p>
-      <div class="under">
-        <ul class="stat">
-          <li><b>2,000</b><span><span class="zh">个环境</span><span class="en">environments</span></span></li>
-          <li><b>200</b><span><span class="zh">首批开源环境</span><span class="en">environments in the first release</span></span></li>
-          <li><b>~100k</b><span><span class="zh">计划扩展的环境规模</span><span class="en">environments planned</span></span></li>
-          <li><b>3</b><span><span class="zh">机器人构型</span><span class="en">robot embodiments</span></span></li>
-        </ul>
-        <div class="cta">
-          <a class="btn" href="https://arxiv.org/abs/2610.07969">arXiv ↗</a>
-          <a class="btn" aria-disabled="true">GitHub · <span class="zh">即将发布</span><span class="en">soon</span></a>
-          <a class="btn" href="https://huggingface.co/datasets/ES-Lab/ESEnv-2k"><span class="zh">数据集</span><span class="en">Dataset</span> ↗</a>
-        </div>
-      </div>
+      <p class="say"><span class="zh">2,000 个开源的房间级（Room-level）仿真环境，服务机器人智能体（Robot-Use Agent）与基础模型的预训练、后训练与评测。环境由 EmbodiedSmith 以 Text-to-Sim 方式从文本生成，而非 Real-to-Sim 重建，并经物理仿真验证；每个环境都支持多类任务。</span><span class="en">2,000 open-source room-level simulation environments for pre-training, post-training and evaluation of robot-use agents and foundation models. EmbodiedSmith generates each one from text (Text-to-Sim, not Real-to-Sim reconstruction) and verifies it in physics simulation; every environment supports many kinds of tasks.</span></p>
     <nav class="index" aria-label="On this page">
       <a href="#examples"><span class="zh">环境示例</span><span class="en">Environment examples</span></a><a href="#features">ESEnv-2k</a><a href="#method"><span class="zh">构建流程</span><span class="en">Construction</span></a><a href="#background"><span class="zh">背景</span><span class="en">Background</span></a><a href="#why"><span class="zh">为何生成</span><span class="en">Why generation</span></a><a href="#resources"><span class="zh">资源</span><span class="en">Resources</span></a>
     </nav>
