@@ -27,9 +27,9 @@ body::after { content: none; }
   .cover .panel.home .note { position: absolute; left: 0; bottom: calc(26px + env(safe-area-inset-bottom, 0px)); max-width: 30em; margin: 0; }
 }
 
-/* One engine, three outputs: the section is tall and its content pins, so scrolling through it takes a cloud of
-   points from the engine's ring into each output in turn (engine.js). */
-section.engine3 { position: relative; height: 430vh; scroll-margin-top: 0; }
+/* One engine, its environments: the section is tall and its content pins, so scrolling through it takes a cloud of
+   points from the engine's ring into a room (engine.js). About 80vh of scrolling per step in the list. */
+section.engine3 { position: relative; height: 260vh; scroll-margin-top: 0; }
 .engine3 .pin { position: sticky; top: 0; height: 100svh; min-height: 600px; overflow: hidden; }
 .engine3 .e3stage { position: absolute; inset: 0 0 0 30%; }
 .engine3 canvas { display: block; width: 100%; height: 100%; }
@@ -49,7 +49,7 @@ section.engine3 { position: relative; height: 430vh; scroll-margin-top: 0; }
 .engine3 ol button[aria-pressed="true"] i { color: var(--hot-ink); }
 .engine3 ol p { grid-column: 2 / -1; margin: 0; font-size: 16px; line-height: 1.5; color: var(--soft); max-height: 0; opacity: 0; overflow: hidden; transition: max-height .5s ease, opacity .4s ease, margin .5s ease; }
 .engine3 ol button[aria-pressed="true"] p { max-height: 6em; opacity: 1; margin-top: 8px; }
-.engine3 ol .ref { display: block; margin-left: calc(2.6em + 8px); font: 500 14px/1.4 var(--text); color: var(--hot-ink); text-decoration: none; max-height: 0; opacity: 0; overflow: hidden; visibility: hidden; transition: max-height .5s ease, opacity .4s ease, padding .5s ease, visibility 0s .5s; }   /* the paper, under step 00 while it is open */
+.engine3 ol .ref { display: block; margin-left: calc(2.6em + 8px); font: 500 14px/1.4 var(--text); color: var(--hot-ink); text-decoration: none; max-height: 0; opacity: 0; overflow: hidden; visibility: hidden; transition: max-height .5s ease, opacity .4s ease, padding .5s ease, visibility 0s .5s; }   /* a step's link (the paper, the dataset), shown while that step is open */
 .engine3 ol button[aria-pressed="true"] + .ref { max-height: 3em; opacity: 1; padding-bottom: 14px; margin-top: -6px; visibility: visible; transition-delay: 0s; }
 .engine3 ol .ref:hover { text-decoration: underline; }
 .table4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: clamp(32px, 4vw, 64px) -1% 0; }
@@ -74,17 +74,15 @@ section.engine3 { position: relative; height: 430vh; scroll-margin-top: 0; }
 <main class="site">
 <section class="engine3" id="work" aria-labelledby="e3h">
   <div class="pin">
-    <div class="e3stage"><canvas id="e3" role="img" aria-label="A ring of flowing points, the engine, that reforms into a room, then arcs of robot motion, then a wall of test results."></canvas></div>
+    <div class="e3stage"><canvas id="e3" role="img" aria-label="A ring of flowing points, the engine, that reforms into a room."></canvas></div>
     <div class="band copy"><div class="wrap">
       <div>
-        <h2 id="e3h">[[一套引擎，<br>三类产出||One engine,<br>three outputs]]</h2>
-        <p class="lede">[[实验室依托 EmbodiedSmith 引擎，陆续发布环境、轨迹与评测三类成果。首批发布的是仿真环境。||Built on the EmbodiedSmith engine, the lab releases three kinds of output: environments, trajectories, and evaluation. Environments come first.]]</p>
+        <h2 id="e3h">[[引擎<br>与环境||Engine and<br>environments]]</h2>
+        <p class="lede">[[实验室依托 EmbodiedSmith 引擎构建仿真环境，首个数据集是 ESEnv-2k。||Built on the EmbodiedSmith engine, the lab builds simulation environments. ESEnv-2k is the first dataset.]]</p>
       </div>
       <ol id="e3steps">
         <li><button type="button" aria-pressed="true"><i>00</i><b>[[引擎||Engine]]</b><em>EmbodiedSmith</em><p>[[根据文本描述生成环境，并在物理仿真中逐一验证。||Generates environments from text descriptions and verifies each one in physics simulation.]]</p></button><a class="ref" href="https://arxiv.org/abs/2610.07969">arXiv:2610.07969 ↗</a></li>
-        <li><button type="button" aria-pressed="false"><i>01</i><b>[[环境||Environments]]</b><em>ESEnv-2k</em><p>[[2,000 个仿真环境，均由文本描述生成，并通过物理稳定性与可达性验证。||2,000 simulation environments, each generated from a text description and verified for physical stability and reachability.]]</p></button></li>
-        <li><button type="button" aria-pressed="false"><i>02</i><b>[[轨迹||Trajectories]]</b><em>[[即将发布||Coming soon]]</em><p>[[机器人在这些环境中执行任务的轨迹数据，仅保留在仿真中执行成功的样本。||Robot trajectories collected in these environments, retaining only episodes that succeed in simulation.]]</p></button></li>
-        <li><button type="button" aria-pressed="false"><i>03</i><b>[[评测||Evaluation]]</b><em>[[即将发布||Coming soon]]</em><p>[[在模型未见过的环境与任务上进行评测。||Evaluation on environments and tasks unseen during training.]]</p></button></li>
+        <li><button type="button" aria-pressed="false"><i>01</i><b>[[环境||Environments]]</b><em>ESEnv-2k</em><p>[[2,000 个仿真环境，均由文本描述生成，并通过物理稳定性与可达性验证。||2,000 simulation environments, each generated from a text description and verified for physical stability and reachability.]]</p></button><a class="ref" href="https://huggingface.co/datasets/ES-Lab/ESEnv-2k">Hugging Face: ES-Lab/ESEnv-2k ↗</a></li>
       </ol>
     </div></div>
   </div>

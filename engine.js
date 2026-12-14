@@ -1,4 +1,4 @@
-// "One engine, three outputs": a cloud of points. It starts as the engine, a ring of strands that keeps flowing round
+// The home page engine section: a cloud of points, one stop per step in the list (two now: the engine, then environments). It starts as the engine, a ring of strands that keeps flowing round
 // its own loop (step 00 in the list), and as you scroll it settles into each output in turn: a room (environments), arcs of motion
 // (trajectories), a drum of test tiles (evaluation). In the dark theme the ring is drawn additively, so it glows.
 // Markup: <section class="engine3"><div class="pin">… <canvas id="e3"> … <ol id="e3steps">.
@@ -161,8 +161,9 @@ function engine3() {
     dirty = true; };
   document.addEventListener('es-theme', () => requestAnimationFrame(colours));
 
+  const stops = steps.length, last = stops - 1;   // one stop per step in the list; the shapes past the last step are built but never reached
   let dirty = true, visible = true, s = 0, target = 0, turn = 0, W = 0, H = 0, picked = -2;
-  const q = new URLSearchParams(location.search).get('e3'), held = q === null ? null : Math.min(3, Math.max(0, +q || 0));   // ?e3=2 holds the third shape (for checking)
+  const q = new URLSearchParams(location.search).get('e3'), held = q === null ? null : Math.min(last, Math.max(0, +q || 0));   // ?e3=2 holds the third shape (for checking)
   if (held !== null) { target = s = held; }
   function fit() {
     const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h || (w === W && h === H)) return;
@@ -176,7 +177,7 @@ function engine3() {
   const span = () => Math.max(root.offsetHeight - innerHeight, 1);
   steps.forEach((b, i) => b.addEventListener('click', () => {
     if (reduce || span() < 40) { target = i; mark(i); return; }                 // not pinned: just show that shape
-    scrollTo({ top: root.getBoundingClientRect().top + scrollY + span() * (i + 0.3) / 4, behavior: 'smooth' });
+    scrollTo({ top: root.getBoundingClientRect().top + scrollY + span() * (i + 0.3) / stops, behavior: 'smooth' });
   }));
   const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
@@ -185,9 +186,9 @@ function engine3() {
     if (!visible || document.hidden) return;
     fit();
     const pinned = !reduce && span() > 40 && held === null;
-    if (pinned) {                                                              // scroll through the section: four stops, one turn
-      const p = Math.min(1, Math.max(0, -root.getBoundingClientRect().top / span())), f = p * 4, i = Math.min(3, Math.floor(f));
-      target = i < 3 ? i + ss(0.58, 0.98, f - i) : 3; turn = p * Math.PI * 2;
+    if (pinned) {                                                              // scroll through the section: one stop per step, one turn
+      const p = Math.min(1, Math.max(0, -root.getBoundingClientRect().top / span())), f = p * stops, i = Math.min(last, Math.floor(f));
+      target = i < last ? i + ss(0.58, 0.98, f - i) : last; turn = p * Math.PI * 2;
       mark(Math.round(target));                                                 // step 00 is the engine itself
     }
     if (Math.abs(target - s) > 1e-4) { s += (target - s) * (reduce ? 1 : 0.12); dirty = true; }

@@ -121,7 +121,7 @@ def home(home_url, env_url, world_url, img, rooms):
     """The home page: home.html's sections under a cover made of the world's parts (a turntable; see COVER in world.html)."""
     w, h = world_src(), i18n((SITE / 'home.html').read_text())
     title = '[[为机器人学习<br>生成仿真世界||Simulated worlds<br>for robot learning]]'
-    lead = '[[环境、轨迹、评测，出自同一套引擎，并在仿真中逐一验证。||Environments, trajectories and evaluation from one engine, each verified in simulation.]]'
+    lead = '[[由文本描述生成的仿真环境，并在物理仿真中逐一验证。||Simulation environments generated from text descriptions, each verified in physics simulation.]]'
     cta = (f'  <div class="cta"><a class="btn" href="{env_url}">[[查看 ESEnv-2k||Explore ESEnv-2k]] →</a>'
            f'<a class="more" href="{world_url}">[[走进这个世界||Walk into this world]] →</a>'
            f'<a class="more" href="{DATASET}">[[数据集||Dataset]] ↗</a></div>\n')
