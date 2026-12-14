@@ -265,7 +265,7 @@ figure.wide, figure.lead { margin: clamp(30px, 3.4vw, 44px) 0 0; }
 .post, .intro { --col: 720px; }
 .post .wrap, .intro .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, var(--col)) minmax(0, 1fr); }
 .post .wrap > *, .intro .wrap > * { grid-column: 2; min-width: 0; }
-.post .wrap > :is(.pair, .stagebar), .post .wrap > #gallery { grid-column: 1 / -1; }   /* #gallery apart: inside :is() its id would outweigh the wide-screen rule below */
+.post .wrap > :is(.pair, .stagebar, .stage3d), .post .wrap > #gallery { grid-column: 1 / -1; }   /* #gallery apart: inside :is() its id would outweigh the wide-screen rule below */
 #gallery > h3, #gallery > .cap { max-width: var(--col); margin-inline: auto; }
 .post .flow { padding-block: 0 clamp(48px, 6vw, 88px); }
 .post .flow > .wrap:first-child { border-top: 1px solid var(--rule); padding-top: clamp(40px, 5vw, 72px); }
@@ -336,7 +336,7 @@ figure.diagram { margin: clamp(30px, 3.4vw, 44px) 0 0; }
    sits in the margin on the right, and figures span text and margin. Text keeps its measure; the page fills out. */
 @media (min-width: 1320px) {
   .post .wrap, .intro .wrap { grid-template-columns: 180px minmax(0, 1fr) 260px; column-gap: clamp(44px, 4.4vw, 64px); }
-  .intro .wrap > *, .post .wrap > :is(.part, .feat, .res, figure.lead), .read .wrap > :is(.pair, .stagebar) { grid-column: 2 / 4; }
+  .intro .wrap > *, .post .wrap > :is(.part, .feat, .res, figure.lead), .post .wrap > :is(.pair, .stagebar, .stage3d), .post .wrap > #gallery, #examples .wrap > .cap { grid-column: 2 / 4; }
   .index { display: none; }                      /* the side index takes over */
   .say { font-size: clamp(30px, 2.4vw, 36px); line-height: 1.22; max-width: 28em; } html[data-lang="zh"] .say { line-height: 1.45; max-width: 26em; }
   .saysub { max-width: 40em; }
@@ -352,10 +352,7 @@ figure.diagram { margin: clamp(30px, 3.4vw, 44px) 0 0; }
   .part > .point { grid-column: 2; grid-row: 2; align-self: start; position: sticky; top: 112px; margin-top: .3em; }
   .part > .steps { grid-row: 1; }
   .part > .notes { grid-column: 2; grid-row: 1; align-self: start; margin: 0; }
-  #examples .wrap > .cap { grid-column: 1 / -1; justify-self: center; max-width: 720px; }   /* centred under the full-width stage */
-  #gallery { display: grid; grid-template-columns: subgrid; }
-  #gallery > h3, #gallery > .cap { grid-column: 2 / 4; max-width: none; margin-inline: 0; }
-  #gallery > .shots { grid-column: 1 / -1; }
+  #gallery > h3, #gallery > .cap { max-width: none; margin-inline: 0; }
   /* citation: its note beside the BibTeX, across text and margin like the resources above it */
   #cite .wrap { grid-template-columns: 180px minmax(0, .7fr) minmax(0, 1.3fr); }
   #cite .wrap > pre { grid-column: 3; margin-top: 0; }
@@ -375,7 +372,6 @@ figure.diagram { margin: clamp(30px, 3.4vw, 44px) 0 0; }
 @media (min-width: 1700px) {
   .post, .intro { --wrap: clamp(1280px, 66vw, 1440px); }
   .post .wrap, .intro .wrap { max-width: var(--wrap); grid-template-columns: 200px minmax(0, 1fr) 300px; }
-  #examples .stage3d { max-width: var(--wrap); }
   #cite .wrap { grid-template-columns: 200px minmax(0, .7fr) minmax(0, 1.3fr); }
   .rail { width: 200px; margin-left: max(5vw, calc((100% - var(--wrap)) / 2)); }
   .rail a { font-size: 15.5px; }
@@ -410,7 +406,7 @@ figure.diagram { margin: clamp(30px, 3.4vw, 44px) 0 0; }
   <a class="opt" href="../"><span class="zh">首页</span><span class="en">Home</span></a>
   <a class="opt" href="#" aria-current="page"><span class="zh">环境</span><span class="en">Envs</span></a>
   <a class="opt" href="../world/"><span class="zh">世界</span><span class="en">World</span></a>
-  <a class="opt ext" href="https://huggingface.co/datasets/ES-Lab/ESEnv-2k"><span class="zh">数据</span><span class="en">Data</span> ↗</a>
+  <span class="opt later"><span class="zh">数据</span><span class="en">Data</span><sup><span class="zh">即将发布</span><span class="en">soon</span></sup></span>
   <span class="opt later"><span class="zh">评测</span><span class="en">Evaluation</span><sup><span class="zh">即将发布</span><span class="en">soon</span></sup></span>
   <button class="themebtn" type="button" aria-label="Switch between light and dark / 切换浅色与深色" title="Light / dark"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></button>
   <button class="lang" type="button" aria-label="Switch language / 切换语言"><span class="zh">EN</span><span class="en">中文</span></button>
@@ -594,7 +590,6 @@ figure.diagram { margin: clamp(30px, 3.4vw, 44px) 0 0; }
       <h2><span class="zh">环境示例</span><span class="en">Environment examples</span></h2>
       <p class="lede"><span class="zh">家具、电器与小物件均为独立的仿真物体，机器人可在环境中执行开合、抓取与放置。每个环境都附有机器人在其中执行任务的仿真录像，切换到 3D 可自行拖动查看。</span><span class="en">Furniture, appliances, and small items are separate simulated bodies, so robots can open and close doors and drawers, pick objects up, and put them elsewhere. Each environment comes with a simulation recording of a robot doing a task there; switch to 3D to turn the room yourself.</span></p>
     </div>
-  </div>
   <div class="stage3d" data-base="../rooms/" data-bar="stagebar" data-lazy>
     <canvas tabindex="0" role="img" aria-label="A room shown in 3D. Drag it, or use the arrow keys, to turn it."></canvas>
     <p class="status" aria-live="polite" hidden></p>
@@ -605,7 +600,6 @@ figure.diagram { margin: clamp(30px, 3.4vw, 44px) 0 0; }
       <input type="range" class="seek" min="0" max="1000" value="0" step="1" aria-label="Seek">
     </div>
   </div>
-  <div class="wrap">
     <div class="stagebar" id="stagebar">
       <div role="group" aria-label="View"><button type="button" data-mode="robot" aria-pressed="false" hidden><span class="zh">机器人</span><span class="en">Robot</span></button><button type="button" data-view="iso" aria-pressed="true"><span class="zh">3D 视图</span><span class="en">3D</span></button><button type="button" data-view="top" aria-pressed="false"><span class="zh">俯视</span><span class="en">Top</span></button></div>
       <div role="group" aria-label="Environment"><button type="button" data-room="es01" aria-pressed="true"><span class="zh">厨房与餐厅</span><span class="en">Kitchen & Dining</span></button><button type="button" data-room="es02" aria-pressed="false"><span class="zh">酒店客房</span><span class="en">Hotel Room</span></button><button type="button" data-room="es03" aria-pressed="false"><span class="zh">客厅与书房</span><span class="en">Living Room & Study</span></button><button type="button" data-room="es04" aria-pressed="false"><span class="zh">洗衣房</span><span class="en">Laundry Room</span></button><button type="button" data-room="es05" aria-pressed="false"><span class="zh">会议室</span><span class="en">Meeting Room</span></button><button type="button" data-room="es06" aria-pressed="false"><span class="zh">食堂</span><span class="en">Cafeteria</span></button><button type="button" data-room="es07" aria-pressed="false"><span class="zh">零售店</span><span class="en">Retail Store</span></button><button type="button" data-room="es08" aria-pressed="false"><span class="zh">工厂车间</span><span class="en">Factory Floor</span></button><button type="button" data-room="es09" aria-pressed="false"><span class="zh">教室</span><span class="en">Classroom</span></button><button type="button" data-room="es10" aria-pressed="false"><span class="zh">游戏室</span><span class="en">Game Room</span></button><button type="button" data-room="es12" aria-pressed="false"><span class="zh">餐厅</span><span class="en">Dining Room</span></button><button type="button" data-room="es13" aria-pressed="false"><span class="zh">茶水间</span><span class="en">Tea Room & Pantry</span></button><button type="button" data-room="es14" aria-pressed="false"><span class="zh">洗衣与布草间</span><span class="en">Laundry & Linen Room</span></button><button type="button" data-room="es15" aria-pressed="false"><span class="zh">书房</span><span class="en">Study Room</span></button><button type="button" data-room="es16" aria-pressed="false"><span class="zh">维修车间</span><span class="en">Repair Workshop</span></button><button type="button" data-room="es17" aria-pressed="false"><span class="zh">家居室内</span><span class="en">Home Interior</span></button><button type="button" data-room="es18" aria-pressed="false"><span class="zh">零售市场</span><span class="en">Retail Market</span></button><button type="button" data-room="es19" aria-pressed="false"><span class="zh">图书馆与办公室</span><span class="en">Library & Office</span></button><button type="button" data-room="es20" aria-pressed="false"><span class="zh">咖啡馆</span><span class="en">Cafe</span></button><button type="button" data-room="es21" aria-pressed="false"><span class="zh">餐馆</span><span class="en">Restaurant</span></button></div>
