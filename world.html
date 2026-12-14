@@ -627,7 +627,7 @@ function placeTags(w, h) {
   forward(cur.yaw, cur.pitch, fw);
   const indoors = !COVER && !!roomAt(cur.p);        // walls all round: no labels
   const cand = [];
-  const head = COVER ? $('title').getBoundingClientRect() : null;   // the cover's headline: a label under it shows through the letters
+  const head = COVER && w > 860 ? { left: 0, right: w * 0.4, top: 0, bottom: h } : COVER ? $('title').getBoundingClientRect() : null;   // the cover's text: wide, a clear column on the left (home.html); narrow, the headline, where a label would show through the letters
   for (const r of rooms) {
     if (!r.mesh) continue;
     r.wbox ||= new THREE.Box3().setFromObject(r.mesh);
@@ -657,8 +657,9 @@ function resize() {
   const first = !W; W = w; H = h;
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.setSize(w, h, false);
   camera.aspect = w / h; camera.fov = baseFov();
-  // the title and the dock sit bottom-left, so the picture is centred a little right of and above the middle
-  OFF.x = w > 860 ? (COVER ? 0.17 : 0.15) : 0; OFF.y = w > 860 ? (COVER ? 0.05 : 0.08) : 0.13;
+  // the walk-in page: the title and the dock sit bottom-left, so the picture is centred a little right of and above the middle.
+  // the cover, wide: the text has the left 40% to itself (home.html), so the town is centred in what is left
+  OFF.x = w > 860 ? (COVER ? 0.2 : 0.15) : 0; OFF.y = w > 860 ? (COVER ? 0 : 0.08) : 0.13;
   camera.setViewOffset(w, h, -w * OFF.x, h * OFF.y, w, h);
   if (COVER) table.drawn = NaN;
   else if (!first && above && !tween && laidOut) flyTo(overviewPose(), true);    // from the air, keep the whole world in view when the window changes

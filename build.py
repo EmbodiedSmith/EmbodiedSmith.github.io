@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Build the EmbodiedSmith Lab site. Four entries in the nav: Home, Envs, World, Evaluation (coming, no page yet).
+"""Build the EmbodiedSmith Lab site. In the nav: Home, Envs, World, Data (a link to the dataset), Evaluation (coming, no page yet).
 
   index.html            Home, from home.html: its sections and the particle section (engine.js), under a cover that
                         is the world as a turntable (the marked parts of world.html + scenery.js, walking switched off).
   world/index.html      World: the same scene as a walk-in page, from world.html + scenery.js.
-  esenv-2k/index.html   Envs: the ESEnv-2k page, from env.html: a cover of scene videos (media/), the sections, the
-                        particle figures of the embodiments (figures.js), the 3D room stages (viewer.js).
+  esenv-2k/index.html   Envs: the ESEnv-2k page, from env.html: a cover of scene videos (media/), the sections,
+                        the 3D room stages (viewer.js).
 
 shared.css is inlined into the Home and Envs pages; the World page carries its own short stylesheet.
 three.js r170 is in vendor/three/ and reached through an import map, so the pages need no CDN.
@@ -88,14 +88,14 @@ DATASET = 'https://huggingface.co/datasets/ES-Lab/ESEnv-2k'
 ES_ROOMS = (('es01', '厨房与餐厅', 'Kitchen & Dining'), ('es02', '酒店客房', 'Hotel Room'), ('es03', '客厅与书房', 'Living Room & Study'), ('es04', '洗衣房', 'Laundry Room'), ('es05', '会议室', 'Meeting Room'), ('es06', '食堂', 'Cafeteria'), ('es07', '零售店', 'Retail Store'), ('es08', '工厂车间', 'Factory Floor'), ('es09', '教室', 'Classroom'), ('es10', '游戏室', 'Game Room'), ('es12', '餐厅', 'Dining Room'), ('es13', '茶水间', 'Tea Room & Pantry'), ('es14', '洗衣与布草间', 'Laundry & Linen Room'), ('es15', '书房', 'Study Room'), ('es16', '维修车间', 'Repair Workshop'), ('es17', '家居室内', 'Home Interior'), ('es18', '零售市场', 'Retail Market'), ('es19', '图书馆与办公室', 'Library & Office'), ('es20', '咖啡馆', 'Cafe'), ('es21', '餐馆', 'Restaurant'))
 
 def nav(cur, home_url, env_url, world_url):
-    """The capsule nav, the same on every page: Home, Envs, World, Data and Evaluation (coming), then theme and language."""
+    """The capsule nav, the same on every page: Home, Envs, World, Data (the dataset on Hugging Face), Evaluation (coming), then theme and language."""
     def a(key, url, zh, en):
         here = ' aria-current="page"' if key == cur else ''
         return f'  <a class="opt" href="{"#" if key == cur else url}"{here}>[[{zh}||{en}]]</a>\n'
     return i18n('<nav class="top" id="nav" aria-label="Site">\n'
                 f'  <a class="name" href="{"#" if cur == "home" else home_url}">EmbodiedSmith Lab</a>\n'
                 + a('home', home_url, '首页', 'Home') + a('env', env_url, '环境', 'Envs') + a('world', world_url, '世界', 'World')
-                + '  <span class="opt later">[[数据||Data]]<sup>[[即将发布||soon]]</sup></span>\n'
+                + f'  <a class="opt ext" href="{DATASET}">[[数据||Data]] ↗</a>\n'
                 + '  <span class="opt later">[[评测||Evaluation]]<sup>[[即将发布||soon]]</sup></span>\n'
                 f'  {THEME_BTN}\n'
                 '  <button class="lang" type="button" aria-label="Switch language / 切换语言">[[EN||中文]]</button>\n</nav>')
@@ -140,7 +140,6 @@ def env_body(home_url, img, rooms, world_url, media):
     src = re.sub(r'^<!--.*?-->\n', '', (SITE / 'env.html').read_text(), count=1, flags=re.S)
     src = i18n(src)
     src = sub1(src, '/*SHARED*/\n', shared, 'shared css')
-    src = sub1(src, '/*FIGURES*/', (SITE / 'figures.js').read_text(), 'figures')
     return viewer(fill(src, HOME=home_url, IMG=img, ROOMS=rooms, MEDIA=media, NAV=nav('env', home_url, '#', world_url), ROOM_BUTTONS=room_buttons(), PLAN_BUTTONS=room_buttons('es05', plans=True), PLAN05=(SITE / 'img' / 'plans' / 'es05.svg').read_text(encoding='utf-8'),
                        LANG_INIT=LANG_INIT, LANG_TOGGLE=LANG_TOGGLE))
 

@@ -136,7 +136,7 @@ html[data-lang="zh"] .panel.home h1 { line-height: 1.14; letter-spacing: -.01em;
   <a class="opt" href="../"><span class="zh">首页</span><span class="en">Home</span></a>
   <a class="opt" href="../esenv-2k/"><span class="zh">环境</span><span class="en">Envs</span></a>
   <a class="opt" href="#" aria-current="page"><span class="zh">世界</span><span class="en">World</span></a>
-  <span class="opt later"><span class="zh">数据</span><span class="en">Data</span><sup><span class="zh">即将发布</span><span class="en">soon</span></sup></span>
+  <a class="opt ext" href="https://huggingface.co/datasets/ES-Lab/ESEnv-2k"><span class="zh">数据</span><span class="en">Data</span> ↗</a>
   <span class="opt later"><span class="zh">评测</span><span class="en">Evaluation</span><sup><span class="zh">即将发布</span><span class="en">soon</span></sup></span>
   <button class="themebtn" type="button" aria-label="Switch between light and dark / 切换浅色与深色" title="Light / dark"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></button>
   <button class="lang" type="button" aria-label="Switch language / 切换语言"><span class="zh">EN</span><span class="en">中文</span></button>
@@ -999,7 +999,7 @@ function placeTags(w, h) {
   forward(cur.yaw, cur.pitch, fw);
   const indoors = !COVER && !!roomAt(cur.p);        // walls all round: no labels
   const cand = [];
-  const head = COVER ? $('title').getBoundingClientRect() : null;   // the cover's headline: a label under it shows through the letters
+  const head = COVER && w > 860 ? { left: 0, right: w * 0.4, top: 0, bottom: h } : COVER ? $('title').getBoundingClientRect() : null;   // the cover's text: wide, a clear column on the left (home.html); narrow, the headline, where a label would show through the letters
   for (const r of rooms) {
     if (!r.mesh) continue;
     r.wbox ||= new THREE.Box3().setFromObject(r.mesh);
@@ -1029,8 +1029,9 @@ function resize() {
   const first = !W; W = w; H = h;
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.setSize(w, h, false);
   camera.aspect = w / h; camera.fov = baseFov();
-  // the title and the dock sit bottom-left, so the picture is centred a little right of and above the middle
-  OFF.x = w > 860 ? (COVER ? 0.17 : 0.15) : 0; OFF.y = w > 860 ? (COVER ? 0.05 : 0.08) : 0.13;
+  // the walk-in page: the title and the dock sit bottom-left, so the picture is centred a little right of and above the middle.
+  // the cover, wide: the text has the left 40% to itself (home.html), so the town is centred in what is left
+  OFF.x = w > 860 ? (COVER ? 0.2 : 0.15) : 0; OFF.y = w > 860 ? (COVER ? 0 : 0.08) : 0.13;
   camera.setViewOffset(w, h, -w * OFF.x, h * OFF.y, w, h);
   if (COVER) table.drawn = NaN;
   else if (!first && above && !tween && laidOut) flyTo(overviewPose(), true);    // from the air, keep the whole world in view when the window changes

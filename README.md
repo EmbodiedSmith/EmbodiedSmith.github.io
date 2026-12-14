@@ -50,7 +50,6 @@ home.html env.html world.html   三个页面的源文件
 shared.css               Home 和 Envs 共用的样式（World 的样式在 world.html 里）
 viewer.js                3D 房间展示（Envs、Home）
 engine.js                Home 的粒子一节
-figures.js               Envs 里三种机器人构型的粒子图
 scenery.js               World 里的广场、路灯、长椅、树、路上的汽车、周围的建筑
 img/                     Envs 页的配图（数据集渲染图的裁切）
 media/                   Envs 封面的场景视频（01、03、05、07）和静帧（01–10）

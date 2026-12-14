@@ -16,6 +16,16 @@ body::after { content: none; }
 .cover::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 40%; pointer-events: none; z-index: 1;
   background: linear-gradient(to top, var(--paper), color-mix(in srgb, var(--paper) 72%, transparent) 40%, transparent); }
 @media (max-width: 760px) { nav.top .opt { display: inline; } nav.top .later { display: none; } }
+/* Wide screens: the text gets a clear column on the left and the town the rest, so no word sits on a roof.
+   The column is the page colour, fading out to the right; world.html centres the town in what is left and keeps room names out of the column. */
+@media (min-width: 861px) {
+  .cover::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background: linear-gradient(to right, var(--paper) 30%, color-mix(in srgb, var(--paper) 82%, transparent) 40%, transparent 56%); }
+  .cover .panel.home { top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; max-width: min(34em, 36vw); padding-top: 40px; }
+  .cover .panel.home::before { content: none; }
+  .cover .panel.home h1 { font-size: clamp(36px, 4.4vw, 72px); }
+  .cover .panel.home .note { position: absolute; left: 0; bottom: calc(26px + env(safe-area-inset-bottom, 0px)); max-width: 30em; margin: 0; }
+}
 
 /* One engine, three outputs: the section is tall and its content pins, so scrolling through it takes a cloud of
    points from the engine's ring into each output in turn (engine.js). */
@@ -44,11 +54,11 @@ section.engine3 { position: relative; height: 430vh; scroll-margin-top: 0; }
 .engine3 ol .ref:hover { text-decoration: underline; }
 .table4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: clamp(32px, 4vw, 64px) -1% 0; }
 .table4 img { display: block; width: 106%; max-width: none; margin-left: -3%; height: auto; }
-.figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 24px clamp(24px, 4vw, 64px); align-items: end; border-top: 1px solid var(--ink); padding-top: 24px; margin-top: clamp(32px, 4vw, 56px); }
+.figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) auto; gap: 24px clamp(24px, 4vw, 64px); align-items: end; border-top: 1px solid var(--ink); padding-top: 24px; margin-top: clamp(32px, 4vw, 56px); }
 .figs b { display: block; font: 500 clamp(44px, 6.4vw, 96px)/1 var(--display); letter-spacing: -.05em; white-space: nowrap; }
 .figs div > span { display: block; margin-top: 8px; color: var(--soft); font-size: 16px; }
 @media (max-width: 760px) { .figs b { font-size: 34px; letter-spacing: -.04em; } .figs { column-gap: 16px; align-items: start; } }
-@media (max-width: 900px) { .figs { grid-template-columns: repeat(3, minmax(0, 1fr)); } .figs .btn { grid-column: 1 / -1; justify-self: start; } }
+@media (max-width: 900px) { .figs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .figs .btn { grid-column: 1 / -1; justify-self: start; } }
 @media (max-width: 760px) {
   .engine3 .e3stage { inset: 14% 0 42% 0; }
   .engine3 .copy { padding-top: 88px; padding-bottom: 28px; }
@@ -80,6 +90,21 @@ section.engine3 { position: relative; height: 430vh; scroll-margin-top: 0; }
   </div>
 </section>
 
+<section class="band wash" id="engine">
+  <div class="wrap">
+    <div class="headrow">
+      <h2>[[引擎的工作原理||How the engine works]]</h2>
+      <p class="lede">[[给定一条任务描述和目标机器人，EmbodiedSmith 的环境生成与任务生成相互校验、迭代修正，直至结果通过仿真验证。||Given a task description and a target robot, EmbodiedSmith's environment generation and task generation cross-check and refine each other until the result is verified in simulation.]]</p>
+    </div>
+    <ol class="num c3">
+      <li><h3>[[输入||Input]]</h3><p>[[一条自然语言任务描述，以及执行该任务的机器人。||A natural-language task description and the robot that will perform it.]]</p></li>
+      <li><h3>[[生成||Generate]]</h3><p>[[环境生成负责资产、布局与物理属性；任务生成负责技能、成功判据与机器人动作。两者循环迭代。||Environment generation handles assets, layout, and physics; task generation handles skills, success criteria, and robot motion. The two iterate in a loop.]]</p></li>
+      <li><h3>[[输出||Output]]</h3><p>[[经过验证的环境、任务配置与机器人轨迹，可在 Isaac Sim 中运行。||Verified environments, task configurations, and robot trajectories that run in Isaac Sim.]]</p></li>
+    </ol>
+    <div class="cta"><a class="more" href="https://arxiv.org/abs/2610.07969">[[在 arXiv 上阅读 EmbodiedSmith 论文||Read the EmbodiedSmith paper on arXiv]] ↗</a></div>
+  </div>
+</section>
+
 <section class="band" id="esenv">
   <div class="wrap">
     <div class="headrow">
@@ -99,24 +124,8 @@ section.engine3 { position: relative; height: 430vh; scroll-margin-top: 0; }
     <div class="figs">
       <div><b>2,000</b><span>[[仿真环境||simulation environments]]</span></div>
       <div><b>200</b><span>[[首批开源环境||environments in the first release]]</span></div>
-      <div><b>3</b><span>[[机器人构型||robot embodiments]]</span></div>
       <a class="btn" href="{{ENV}}">[[了解 ESEnv-2k||Explore ESEnv-2k]] →</a>
     </div>
-  </div>
-</section>
-
-<section class="band" id="engine">
-  <div class="wrap">
-    <div class="headrow">
-      <h2>[[引擎的工作原理||How the engine works]]</h2>
-      <p class="lede">[[给定一条任务描述和目标机器人，EmbodiedSmith 的环境生成与任务生成相互校验、迭代修正，直至结果通过仿真验证。||Given a task description and a target robot, EmbodiedSmith's environment generation and task generation cross-check and refine each other until the result is verified in simulation.]]</p>
-    </div>
-    <ol class="num c3">
-      <li><h3>[[输入||Input]]</h3><p>[[一条自然语言任务描述，以及执行该任务的机器人。||A natural-language task description and the robot that will perform it.]]</p></li>
-      <li><h3>[[生成||Generate]]</h3><p>[[环境生成负责资产、布局与物理属性；任务生成负责技能、成功判据与机器人动作。两者循环迭代。||Environment generation handles assets, layout, and physics; task generation handles skills, success criteria, and robot motion. The two iterate in a loop.]]</p></li>
-      <li><h3>[[输出||Output]]</h3><p>[[经过验证的环境、任务配置与机器人轨迹，可在 Isaac Sim 中运行。||Verified environments, task configurations, and robot trajectories that run in Isaac Sim.]]</p></li>
-    </ol>
-    <div class="cta"><a class="more" href="https://arxiv.org/abs/2610.07969">[[在 arXiv 上阅读 EmbodiedSmith 论文||Read the EmbodiedSmith paper on arXiv]] ↗</a></div>
   </div>
 </section>
 

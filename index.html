@@ -186,20 +186,24 @@ section[id] { scroll-margin-top: 96px; }
 h1, h2 { font-family: var(--display); font-weight: 500; letter-spacing: -.045em; margin: 0; text-wrap: balance; }   /* no one-word last line ("in") */
 p { text-wrap: pretty; }   /* no lone last word or character ("境。") */
 html[data-lang="zh"] h1, html[data-lang="zh"] h2 { letter-spacing: -.01em; }
-h2 { font-size: clamp(36px, 5.6vw, 84px); line-height: 1; max-width: 14em; }
-html[data-lang="zh"] h2 { line-height: 1.16; font-size: clamp(34px, 5vw, 76px); }
+h2 { font-size: clamp(32px, 4.2vw, 60px); line-height: 1.05; max-width: 18em; }
+html[data-lang="zh"] h2 { line-height: 1.22; font-size: clamp(30px, 3.8vw, 54px); }
 h3 { font: 500 20px/1.3 var(--text); margin: 0 0 8px; }
-.lede { font-size: clamp(18px, 1.5vw, 21px); color: var(--soft); max-width: 40em; margin: 22px 0 0; }
+.lede { font-size: clamp(17px, 1.4vw, 20px); color: var(--soft); max-width: 38em; margin: 22px 0 0; }
+/* Section label above a heading: the section's number and its name, the same as in the page index. */
+main { counter-reset: sec; }
+.eyebrow { display: flex; align-items: baseline; gap: 12px; margin: 0 0 clamp(14px, 1.6vw, 22px); font: 500 14px/1.2 var(--display); color: var(--mute); }
+.eyebrow::before { counter-increment: sec; content: counter(sec, decimal-leading-zero); color: var(--hot-ink); font-variant-numeric: tabular-nums; }
 .mute { color: var(--mute); }
 .cap { margin: 16px 0 0; font-size: 14px; color: var(--mute); }
-.headrow { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 20px clamp(28px, 6vw, 96px); align-items: end; }
-.headrow .lede { margin: 0; }
+/* Section head: label, heading, one lead paragraph, in one column on the page's left edge. */
+.headrow .lede { margin-top: clamp(16px, 1.8vw, 24px); }
 
 .num { counter-reset: n; list-style: none; padding: 0; margin: clamp(40px, 5vw, 72px) 0 0; display: grid; gap: clamp(28px, 3vw, 48px); }
 .num.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .num.c4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .num li { counter-increment: n; border-top: 1px solid var(--ink); padding-top: 18px; }
-.num li::before { content: counter(n, decimal-leading-zero); display: block; font: 500 15px/1 var(--display); color: var(--hot-ink); margin-bottom: clamp(28px, 4vw, 56px); }
+.num li::before { content: counter(n, decimal-leading-zero); display: block; font: 500 15px/1 var(--display); color: var(--hot-ink); margin-bottom: clamp(16px, 1.8vw, 24px); }
 .num h3 { font: 500 clamp(22px, 2vw, 28px)/1.2 var(--display); letter-spacing: -.02em; margin-bottom: 12px; }
 .num p { margin: 0; color: var(--soft); font-size: 16px; }
 
@@ -216,7 +220,7 @@ footer.site a { color: #fff; }
 footer.site .row { display: flex; flex-wrap: wrap; gap: 10px 28px; border-top: 1px solid #2f3138; padding-top: 20px; margin-top: 28px; }
 
 @media (max-width: 1000px) { .num.c4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 760px) { .headrow, .num.c3, .num.c4 { grid-template-columns: minmax(0, 1fr); } .num li::before { margin-bottom: 20px; } body { font-size: 16px; } }
+@media (max-width: 760px) { .num.c3, .num.c4 { grid-template-columns: minmax(0, 1fr); } .num li::before { margin-bottom: 20px; } body { font-size: 16px; } }
 /* Room stage: a room floating on the page with no frame; viewer.js drives it. */
 .stage3d { position: relative; width: 100%; height: clamp(300px, 50vw, 72vh); }
 .stage3d canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; outline: none; transition: opacity .35s; }
@@ -243,6 +247,16 @@ body::after { content: none; }
 .cover::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 40%; pointer-events: none; z-index: 1;
   background: linear-gradient(to top, var(--paper), color-mix(in srgb, var(--paper) 72%, transparent) 40%, transparent); }
 @media (max-width: 760px) { nav.top .opt { display: inline; } nav.top .later { display: none; } }
+/* Wide screens: the text gets a clear column on the left and the town the rest, so no word sits on a roof.
+   The column is the page colour, fading out to the right; world.html centres the town in what is left and keeps room names out of the column. */
+@media (min-width: 861px) {
+  .cover::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background: linear-gradient(to right, var(--paper) 30%, color-mix(in srgb, var(--paper) 82%, transparent) 40%, transparent 56%); }
+  .cover .panel.home { top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; max-width: min(34em, 36vw); padding-top: 40px; }
+  .cover .panel.home::before { content: none; }
+  .cover .panel.home h1 { font-size: clamp(36px, 4.4vw, 72px); }
+  .cover .panel.home .note { position: absolute; left: 0; bottom: calc(26px + env(safe-area-inset-bottom, 0px)); max-width: 30em; margin: 0; }
+}
 
 /* One engine, three outputs: the section is tall and its content pins, so scrolling through it takes a cloud of
    points from the engine's ring into each output in turn (engine.js). */
@@ -271,11 +285,11 @@ section.engine3 { position: relative; height: 430vh; scroll-margin-top: 0; }
 .engine3 ol .ref:hover { text-decoration: underline; }
 .table4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: clamp(32px, 4vw, 64px) -1% 0; }
 .table4 img { display: block; width: 106%; max-width: none; margin-left: -3%; height: auto; }
-.figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 24px clamp(24px, 4vw, 64px); align-items: end; border-top: 1px solid var(--ink); padding-top: 24px; margin-top: clamp(32px, 4vw, 56px); }
+.figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) auto; gap: 24px clamp(24px, 4vw, 64px); align-items: end; border-top: 1px solid var(--ink); padding-top: 24px; margin-top: clamp(32px, 4vw, 56px); }
 .figs b { display: block; font: 500 clamp(44px, 6.4vw, 96px)/1 var(--display); letter-spacing: -.05em; white-space: nowrap; }
 .figs div > span { display: block; margin-top: 8px; color: var(--soft); font-size: 16px; }
 @media (max-width: 760px) { .figs b { font-size: 34px; letter-spacing: -.04em; } .figs { column-gap: 16px; align-items: start; } }
-@media (max-width: 900px) { .figs { grid-template-columns: repeat(3, minmax(0, 1fr)); } .figs .btn { grid-column: 1 / -1; justify-self: start; } }
+@media (max-width: 900px) { .figs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .figs .btn { grid-column: 1 / -1; justify-self: start; } }
 @media (max-width: 760px) {
   .engine3 .e3stage { inset: 14% 0 42% 0; }
   .engine3 .copy { padding-top: 88px; padding-bottom: 28px; }
@@ -292,7 +306,7 @@ section.engine3 { position: relative; height: 430vh; scroll-margin-top: 0; }
   <a class="opt" href="#" aria-current="page"><span class="zh">首页</span><span class="en">Home</span></a>
   <a class="opt" href="esenv-2k/"><span class="zh">环境</span><span class="en">Envs</span></a>
   <a class="opt" href="world/"><span class="zh">世界</span><span class="en">World</span></a>
-  <span class="opt later"><span class="zh">数据</span><span class="en">Data</span><sup><span class="zh">即将发布</span><span class="en">soon</span></sup></span>
+  <a class="opt ext" href="https://huggingface.co/datasets/ES-Lab/ESEnv-2k"><span class="zh">数据</span><span class="en">Data</span> ↗</a>
   <span class="opt later"><span class="zh">评测</span><span class="en">Evaluation</span><sup><span class="zh">即将发布</span><span class="en">soon</span></sup></span>
   <button class="themebtn" type="button" aria-label="Switch between light and dark / 切换浅色与深色" title="Light / dark"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></button>
   <button class="lang" type="button" aria-label="Switch language / 切换语言"><span class="zh">EN</span><span class="en">中文</span></button>
@@ -327,6 +341,21 @@ section.engine3 { position: relative; height: 430vh; scroll-margin-top: 0; }
   </div>
 </section>
 
+<section class="band wash" id="engine">
+  <div class="wrap">
+    <div class="headrow">
+      <h2><span class="zh">引擎的工作原理</span><span class="en">How the engine works</span></h2>
+      <p class="lede"><span class="zh">给定一条任务描述和目标机器人，EmbodiedSmith 的环境生成与任务生成相互校验、迭代修正，直至结果通过仿真验证。</span><span class="en">Given a task description and a target robot, EmbodiedSmith's environment generation and task generation cross-check and refine each other until the result is verified in simulation.</span></p>
+    </div>
+    <ol class="num c3">
+      <li><h3><span class="zh">输入</span><span class="en">Input</span></h3><p><span class="zh">一条自然语言任务描述，以及执行该任务的机器人。</span><span class="en">A natural-language task description and the robot that will perform it.</span></p></li>
+      <li><h3><span class="zh">生成</span><span class="en">Generate</span></h3><p><span class="zh">环境生成负责资产、布局与物理属性；任务生成负责技能、成功判据与机器人动作。两者循环迭代。</span><span class="en">Environment generation handles assets, layout, and physics; task generation handles skills, success criteria, and robot motion. The two iterate in a loop.</span></p></li>
+      <li><h3><span class="zh">输出</span><span class="en">Output</span></h3><p><span class="zh">经过验证的环境、任务配置与机器人轨迹，可在 Isaac Sim 中运行。</span><span class="en">Verified environments, task configurations, and robot trajectories that run in Isaac Sim.</span></p></li>
+    </ol>
+    <div class="cta"><a class="more" href="https://arxiv.org/abs/2610.07969"><span class="zh">在 arXiv 上阅读 EmbodiedSmith 论文</span><span class="en">Read the EmbodiedSmith paper on arXiv</span> ↗</a></div>
+  </div>
+</section>
+
 <section class="band" id="esenv">
   <div class="wrap">
     <div class="headrow">
@@ -346,24 +375,8 @@ section.engine3 { position: relative; height: 430vh; scroll-margin-top: 0; }
     <div class="figs">
       <div><b>2,000</b><span><span class="zh">仿真环境</span><span class="en">simulation environments</span></span></div>
       <div><b>200</b><span><span class="zh">首批开源环境</span><span class="en">environments in the first release</span></span></div>
-      <div><b>3</b><span><span class="zh">机器人构型</span><span class="en">robot embodiments</span></span></div>
       <a class="btn" href="esenv-2k/"><span class="zh">了解 ESEnv-2k</span><span class="en">Explore ESEnv-2k</span> →</a>
     </div>
-  </div>
-</section>
-
-<section class="band" id="engine">
-  <div class="wrap">
-    <div class="headrow">
-      <h2><span class="zh">引擎的工作原理</span><span class="en">How the engine works</span></h2>
-      <p class="lede"><span class="zh">给定一条任务描述和目标机器人，EmbodiedSmith 的环境生成与任务生成相互校验、迭代修正，直至结果通过仿真验证。</span><span class="en">Given a task description and a target robot, EmbodiedSmith's environment generation and task generation cross-check and refine each other until the result is verified in simulation.</span></p>
-    </div>
-    <ol class="num c3">
-      <li><h3><span class="zh">输入</span><span class="en">Input</span></h3><p><span class="zh">一条自然语言任务描述，以及执行该任务的机器人。</span><span class="en">A natural-language task description and the robot that will perform it.</span></p></li>
-      <li><h3><span class="zh">生成</span><span class="en">Generate</span></h3><p><span class="zh">环境生成负责资产、布局与物理属性；任务生成负责技能、成功判据与机器人动作。两者循环迭代。</span><span class="en">Environment generation handles assets, layout, and physics; task generation handles skills, success criteria, and robot motion. The two iterate in a loop.</span></p></li>
-      <li><h3><span class="zh">输出</span><span class="en">Output</span></h3><p><span class="zh">经过验证的环境、任务配置与机器人轨迹，可在 Isaac Sim 中运行。</span><span class="en">Verified environments, task configurations, and robot trajectories that run in Isaac Sim.</span></p></li>
-    </ol>
-    <div class="cta"><a class="more" href="https://arxiv.org/abs/2610.07969"><span class="zh">在 arXiv 上阅读 EmbodiedSmith 论文</span><span class="en">Read the EmbodiedSmith paper on arXiv</span> ↗</a></div>
   </div>
 </section>
 
@@ -1656,7 +1669,7 @@ function placeTags(w, h) {
   forward(cur.yaw, cur.pitch, fw);
   const indoors = !COVER && !!roomAt(cur.p);        // walls all round: no labels
   const cand = [];
-  const head = COVER ? $('title').getBoundingClientRect() : null;   // the cover's headline: a label under it shows through the letters
+  const head = COVER && w > 860 ? { left: 0, right: w * 0.4, top: 0, bottom: h } : COVER ? $('title').getBoundingClientRect() : null;   // the cover's text: wide, a clear column on the left (home.html); narrow, the headline, where a label would show through the letters
   for (const r of rooms) {
     if (!r.mesh) continue;
     r.wbox ||= new THREE.Box3().setFromObject(r.mesh);
@@ -1686,8 +1699,9 @@ function resize() {
   const first = !W; W = w; H = h;
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.setSize(w, h, false);
   camera.aspect = w / h; camera.fov = baseFov();
-  // the title and the dock sit bottom-left, so the picture is centred a little right of and above the middle
-  OFF.x = w > 860 ? (COVER ? 0.17 : 0.15) : 0; OFF.y = w > 860 ? (COVER ? 0.05 : 0.08) : 0.13;
+  // the walk-in page: the title and the dock sit bottom-left, so the picture is centred a little right of and above the middle.
+  // the cover, wide: the text has the left 40% to itself (home.html), so the town is centred in what is left
+  OFF.x = w > 860 ? (COVER ? 0.2 : 0.15) : 0; OFF.y = w > 860 ? (COVER ? 0 : 0.08) : 0.13;
   camera.setViewOffset(w, h, -w * OFF.x, h * OFF.y, w, h);
   if (COVER) table.drawn = NaN;
   else if (!first && above && !tween && laidOut) flyTo(overviewPose(), true);    // from the air, keep the whole world in view when the window changes
